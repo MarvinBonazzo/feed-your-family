@@ -1,0 +1,23 @@
+# Strumenti e ambienti locali
+.tools/
+.venv/
+node_modules/
+.wrangler/
+.claude/
+
+# Build e risultati dei test
+dist/
+test-results/
+playwright-report/
+prove/
+
+# Materiale di lavorazione pesante
+sorgenti_pesanti/
+modelli_vocali/
+*.blend1
+
+# Log e segreti
+*.log
+.env
+.env.*
+.dev.vars
