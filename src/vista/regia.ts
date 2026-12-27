@@ -88,7 +88,7 @@ export class Regia {
     E.passo(meta, dt, 16);
   }
   /** porta le due teste a toccarsi: chi è più alto si abbassa da solo perché si sposta il corpo, non la testa */
-  private accosta(w: number, dist = 0.355): void {
+  private accosta(w: number, dist = 0.386): void {
     const { E, A } = this, e = E.giunto('testa'), a = A.giunto('testa'), gap = a[0] - e[0] - dist;
     this.stretto += (gap - this.stretto) * 0.35;
     E.x += this.stretto * 0.5 * w * 0.3; A.x -= this.stretto * 0.5 * w * 0.3;
@@ -123,7 +123,7 @@ export class Regia {
     this.eroe.visibile = this.amata.visibile = true;
     A.affanno = 0.3;
     const verso = (a: Attore, m: number, k = 9): void => { a.imba += (m - a.imba) * (1 - Math.exp(-k * dt)); }, ge = (x: number): void => { tmpE.metti('guarda', x, 0, -0.9); }, ga = (x: number): void => { tmpA.metti('guarda', x, 0, -0.9); };
-    const baciano = (b: boolean): void => { eroe.faccia = b ? { occhi: 'chiusi', bocca: 0.12, ciglia: 0.2 } : { occhi: 'aperti', bocca: t < 2 ? 0.35 : 0, ciglia: 0.35 }; amata.faccia = b ? { occhi: 'chiusi', bocca: 0.12, ciglia: 0.2 } : { occhi: 'aperti', bocca: 0, ciglia: 0.4 }; };
+    const baciano = (b: boolean): void => { eroe.faccia = b ? { occhi: 'chiusi', bocca: 0.12, ciglia: 0.75 } : { occhi: 'aperti', bocca: t < 2 ? 0.35 : 0, ciglia: 0.35 }; amata.faccia = b ? { occhi: 'chiusi', bocca: 0.12, ciglia: 0.75 } : { occhi: 'aperti', bocca: 0, ciglia: 0.4 }; };
     if (t < T) {
       this.arriva(dt, T, cx - 0.62, cz);
       A.x = cx + 0.3 + 0.32 * liscio(t / T);

@@ -187,6 +187,8 @@ export class Omino {
     /** quanto è largo il busto visto da qui: di fianco si assottiglia */
     const largo = (fronte: number, lato: number): number => Math.sqrt((fronte * faccia) ** 2 + (lato * Math.sqrt(1 - faccia * faccia)) ** 2);
 
+    // di fianco la gamba più vicina sporge verso chi guarda: gonna e giacca devono restarle davanti
+    const sporge = (fin: number): number => { let m = 0; for (const l of ['S', 'D'] as const) { const h = J(`anca${l}`), k = J(`ginocchio${l}`); m = Math.max(m, h[2] - bac[2], (h[2] + (k[2] - h[2]) * fin) - bac[2]); } return Math.min(0.2, m); };
     // ---- gambe
     const f = a.forme;
     for (const l of ['S', 'D'] as const) {
@@ -212,13 +214,13 @@ export class Omino {
     if (f.bacino) this.stoffa([mix(bac, vita, f.bacino.su), bac, sotto(f.bacino.giu)], (u) => largo(f.bacino!.largo * (1 - 0.1 * u), f.bacino!.largo * 0.72), davanti ? ZONE.bacinoA : ZONE.bacinoD, 41, { bias: 0.03 });
     if (f.gonna) {
       const s = f.gonna, k1 = J('ginocchioS'), k2 = J('ginocchioD'), apre = Math.min(0.5, Math.hypot(k1[0] - k2[0], k1[1] - k2[1]) * 0.75);
-      this.stoffa([mix(bac, vita, 0.55), bac, sotto(s.lunga * 0.5), sotto(s.lunga)], (u) => largo(0.27, 0.22) + (s.svasa + apre * (s.lunga > 0.3 ? 0.9 : 0.4)) * u ** 1.3, davanti ? ZONE.gonnaA : ZONE.gonnaD, 43, { bias: 0.075, colonne: 3 });
+      this.stoffa([mix(bac, vita, 0.55), bac, sotto(s.lunga * 0.5), sotto(s.lunga)], (u) => largo(0.27, 0.22) + (s.svasa + apre * (s.lunga > 0.3 ? 0.9 : 0.4)) * u ** 1.3, davanti ? ZONE.gonnaA : ZONE.gonnaD, 43, { bias: 0.075 + sporge(Math.min(1, s.lunga / MISURE.coscia)), colonne: 3 });
     }
     if (f.busto) {
       const b = f.busto, alto = mix(collo, testa, 0.02), fino: V[] = b.lunga <= 0 ? [mix(bac, vita, Math.min(0.9, -b.lunga / MISURE.vita))] : [bac, sotto(b.lunga)];
       const pp = [alto, mix(collo, vita, 0.22), mix(collo, vita, 0.62), vita, ...fino], n = pp.length - 1;
       const larghezza = (u: number): number => { const i = u * n; return i < 1 ? largo(b.spalle * (0.52 + 0.48 * Math.sqrt(i)), b.fianco * (0.7 + 0.3 * i)) : largo(b.spalle + (b.orlo - b.spalle) * ((i - 1) / (n - 1)) - b.vita * Math.sin(Math.min(1, (i - 1) / (n - 1)) * Math.PI), b.fianco + (b.orlo - b.spalle) * 0.6 * ((i - 1) / (n - 1))); };
-      this.stoffa(pp, larghezza, davanti ? ZONE.bustoA : ZONE.bustoD, 47, { bias: 0.045, colonne: 4 });
+      this.stoffa(pp, larghezza, davanti ? ZONE.bustoA : ZONE.bustoD, 47, { bias: 0.045 + (f.gonna ? sporge(Math.min(1, f.gonna.lunga / MISURE.coscia)) : b.lunga > 0 ? sporge(0) : 0), colonne: 4 });
       if (b.collo) this.linea([mix(alto, sS, 0.34), mix(collo, testa, 0.16), mix(alto, sD, 0.34)].map((p) => Omino.verso(p, -0.07)), 0.05, tinta(b.collo), 49, true);
     }
     if (a.schiena) this.indosso(a.schiena, collo, vita, bac, testa, sS, sD, pe, davanti, largo, pv, dt);
@@ -267,7 +269,8 @@ export class Omino {
       const y = 0.08;
       if (fc.occhi === 'chiusi' || fc.occhi === 'dolci') segno([F(l * 0.2, y), F(l * 0.33, y + (fc.occhi === 'dolci' ? 0.12 : -0.08)), F(l * 0.47, y)], 0.017);
       else { const r = fc.occhi === 'spalancati' ? 0.036 : 0.025; this.disco(F(l * 0.33, y), r, NERO, r * 1.35, 12); this.disco(vicino(F(l * 0.33 + 0.05, y + 0.08), 0.004), r * 0.34, BIANCO, undefined, 7); }
-      if (donna) { segno([F(l * 0.44, y + 0.1), F(l * 0.58, y + 0.24)], 0.012); segno([F(l * 0.47, y + 0.02), F(l * 0.64, y + 0.1)], 0.012); }
+      // a occhi chiusi niente ciglia: di profilo sembrano sopracciglia arrabbiate
+      if (donna && fc.occhi !== 'chiusi') { segno([F(l * 0.44, y + 0.1), F(l * 0.58, y + 0.24)], 0.012); segno([F(l * 0.47, y + 0.02), F(l * 0.64, y + 0.1)], 0.012); }
       segno([F(l * 0.2, 0.36 + fc.ciglia * 0.1), F(l * 0.48, 0.38 - fc.ciglia * 0.12)], donna ? 0.014 : 0.022);
     }
     if (vede(0)) {

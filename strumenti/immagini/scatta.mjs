@@ -1,4 +1,5 @@
-// Le immagini vere del gioco per l'icona, l'anteprima dei link e il README. Uso: node strumenti/immagini/scatta.mjs icona | <livello>:<metri>:<nome> …
+// Le immagini vere del gioco per l'icona, l'anteprima dei link e il README. Uso: node strumenti/immagini/scatta.mjs icona | <livello>:<metri>:<nome> … | bacio:<livello>:<secondi>:<nome> … | telefono:<nome> | anteprima:<nome della foto>
+//   aggiungendo ! in fondo al nome si tolgono punteggio e scritte
 import { chromium } from '@playwright/test'; import { createServer } from 'vite'; import sharp from 'sharp'; import { mkdir } from 'node:fs/promises';
 const cosa = process.argv[2] ?? 'icona', srv = await createServer({ root: '.', server: { port: 5400 + Math.floor(Math.random() * 200), watch: null, hmr: false }, logLevel: 'error', optimizeDeps: { noDiscovery: true, include: ['three/webgpu', 'three/tsl'] } }); await srv.listen();
 const b = await chromium.launch({ channel: 'chromium', args: ['--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-webgpu'] });
@@ -23,7 +24,23 @@ if (cosa === 'icona') {
     a.palco.disegna();
   });
   await p.waitForTimeout(150); await p.evaluate(() => window.app.palco.disegna()); await p.screenshot({ path: 'prove/icona_grande.png' });
-} else { // corse: scatta.mjs matrimonio:250:nome ufficio:300:nome …
-  for (const c of process.argv.slice(2)) { const [id, m, f] = c.split(':'), p = await apri(1280, 720, {}, 1.5); await corri(p, id, 0); await p.evaluate(() => { window.app.passoProve = 4; }); await p.waitForFunction((x) => window.app.partita.s >= x - 25, +m, { polling: 'raf' }); await p.evaluate(() => { window.app.passoProve = 1; }); await p.waitForFunction((x) => window.app.partita.s >= x, +m, { polling: 'raf' }); await p.screenshot({ path: `prove/${f}.png` }); await p.context().close(); }
+} else if (cosa.startsWith('anteprima:')) {
+  // la foto di una corsa, ritagliata, col logo sopra: 1200x630 come vogliono le chat
+  const p = await apri(800, 600), url = await p.evaluate(async () => { const { logo } = await import('/src/ui/logo.ts'), c = document.createElement('canvas'); logo(c, 1120); return c.toDataURL('image/png'); });
+  const l = await sharp(Buffer.from(url.split(',')[1], 'base64')).resize(560).toBuffer();
+  await sharp(`prove/${cosa.slice(10)}.png`).extract({ left: 60, top: 140, width: 1560, height: 819 }).resize(1200, 630).composite([{ input: l, left: 18, top: 10 }]).jpeg({ quality: 86, mozjpeg: true }).toFile('public/anteprima.jpg');
+} else if (cosa.startsWith('telefono:')) {
+  const c = await b.newContext({ viewport: { width: 393, height: 786 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'it-IT' }), p = await c.newPage(), f = cosa.slice(9);
+  await p.addInitScript((d) => localStorage.setItem('wanna-kiss', d), JSON.stringify(base)); await p.addInitScript({ path: 'test/gioco/giocatore.js' });
+  await p.goto(`http://localhost:${srv.config.server.port}/?prova&q=alta`); await p.waitForFunction(() => window.app?.stato && window.app.stato !== 'carico', null, { timeout: 60000 }); await p.waitForTimeout(1500); await p.screenshot({ path: `prove/${f}_menu.png` });
+  await corri(p, 'supermercato', 210); await p.screenshot({ path: `prove/${f}_corsa.png` });
+  await p.evaluate(() => window.app.alMenu('armadio')); await p.waitForTimeout(4000); await p.screenshot({ path: `prove/${f}_armadio.png` });
+} else for (const c of process.argv.slice(2)) {
+  const bacio = c.startsWith('bacio:'), [id, m, nome] = c.replace('bacio:', '').split(':'), f = nome.replace('!', ''), nudo = nome.endsWith('!');
+  const p = await apri(1280, 720, {}, 1.5); await corri(p, id, 0); await p.evaluate((k) => { window.app.passoProve = k; }, bacio ? 6 : 4);
+  if (bacio) { await p.waitForFunction(() => window.app.stato === 'scena', null, { timeout: 90000 }); await p.evaluate(() => { window.app.passoProve = 1; }); await p.waitForFunction((x) => window.app.vista.regia.t >= x, +m, { polling: 'raf' }); }
+  else { await p.waitForFunction((x) => window.app.partita.s >= x - 25, +m, { polling: 'raf' }); await p.evaluate(() => { window.app.passoProve = 1; }); await p.waitForFunction((x) => window.app.partita.s >= x, +m, { polling: 'raf' }); }
+  if (nudo) await p.addStyleTag({ content: '#hud, #schermi { display: none !important }' });
+  await p.screenshot({ path: `prove/${f}.png` }); await p.context().close();
 }
 await b.close(); await srv.close(); process.exit(0);

@@ -26,11 +26,11 @@ export function logo(c: HTMLCanvasElement, W: number, giri = 0): void {
     t.globalCompositeOperation = 'source-atop'; t.strokeStyle = 'rgb(23 21 26 / .10)'; t.lineWidth = dim * 0.03; for (let i = 0; i < 26; i++) { t.beginPath(); t.moveTo(i * dim * 0.16 - dim * 0.3, dim * 0.1); t.lineTo(i * dim * 0.16 + dim * 0.12, -dim * 0.95); t.stroke(); }
     t.restore();
   };
-  parola('Wanna', 52, 300, 236, -0.045, '#ffffff');
-  parola('Kiss', 330, 520, 262, -0.045, '#e2334a');
+  parola('Wanna', 52, 284, 236, -0.045, '#ffffff');
+  parola('Kiss', 330, 532, 258, -0.045, '#e2334a');
   // il puntino della i
-  const cx = 616, cy = 285, r = 33, q: P[] = [[cx, cy + r], [cx - r, cy], [cx - r * 0.9, cy - r * 0.62], [cx - r * 0.38, cy - r * 0.8], [cx, cy - r * 0.35], [cx + r * 0.38, cy - r * 0.8], [cx + r * 0.9, cy - r * 0.62], [cx + r, cy]];
-  p.pieno(q, '#ffffff', { morbido: true }); p.linea(q, { w: 26, c: '#ffffff', chiuso: true }); p.forma(q, '#e2334a', { morbido: true, piatto: true, w: 9 });
-  omino(p, 160, 456, 172, 1, false); omino(p, 906, 306, 172, -1, true);
+  const cx = 622, cy = 313, r = 29, q: P[] = [[cx, cy + r], [cx - r, cy], [cx - r * 0.9, cy - r * 0.62], [cx - r * 0.38, cy - r * 0.8], [cx, cy - r * 0.35], [cx + r * 0.38, cy - r * 0.8], [cx + r * 0.9, cy - r * 0.62], [cx + r, cy]];
+  p.pieno(q, '#ffffff', { morbido: true }); p.linea(q, { w: 20, c: '#ffffff', chiuso: true }); p.forma(q, '#e2334a', { morbido: true, piatto: true, w: 9 });
+  omino(p, 160, 456, 172, 1, false); omino(p, 906, 292, 172, -1, true);
   for (const [x, y, l] of [[62, 372, 46], [40, 404, 58], [58, 436, 40]]) p.linea([[x, y], [x + l, y - 2]], { w: 7 });
 }
