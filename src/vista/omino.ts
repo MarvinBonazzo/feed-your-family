@@ -1,0 +1,301 @@
+/**
+ * L'omino a pennarello. Ogni fotogramma si prendono i giunti nello spazio e si disegnano sul piano dello schermo: linee spesse, forme piatte, contorno chiaro.
+ * Da qualunque parte lo si guardi resta un disegno, ma mani e piedi stanno davvero dove sono.
+ */
+import * as THREE from 'three/webgpu';
+import { G, MISURE, NG } from './moto/pose';
+import { ZONE, type Zona, type Aspetto } from './vestiti/atlante';
+
+const MAX = 9000;
+type V = [number, number, number];
+const LINEA = 0.058, ORLO = 0.026, ALONE = 0.034;
+const colore = new THREE.Color();
+const rgb = (c: string): V => { colore.set(c); return [colore.r, colore.g, colore.b]; };
+const NERO = rgb('#141217'), BIANCO = rgb('#ffffff');
+const nota = new Map<string, V>(), tinta = (c: string): V => { let v = nota.get(c); if (!v) nota.set(c, (v = rgb(c))); return v; };
+
+/** una catenella che dondola: codini, sciarpe, mantelli */
+class Catena {
+  p: Float32Array;
+  private q: Float32Array;
+  private viva = false;
+  constructor(readonly n: number, readonly lunga: number, private peso = 9, private aria = 2.2) { this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); }
+  passo(x: number, y: number, z: number, dt: number, tx = 0, ty = -0.2, tz = 1): void {
+    const { p, q, n } = this, l = this.lunga / (n - 1);
+    if (!this.viva || Math.hypot(p[0] - x, p[1] - y, p[2] - z) > 3) { for (let i = 0; i < n; i++) { p[i * 3] = q[i * 3] = x + tx * l * i; p[i * 3 + 1] = q[i * 3 + 1] = y + ty * l * i; p[i * 3 + 2] = q[i * 3 + 2] = z + tz * l * i; } this.viva = true; }
+    const h = Math.min(dt, 1 / 30), a = Math.exp(-h * this.aria);
+    for (let i = 1; i < n; i++) for (let j = 0; j < 3; j++) { const k = i * 3 + j, o = p[k]; p[k] += (p[k] - q[k]) * a + (j === 1 ? -this.peso * h * h : 0); q[k] = o; }
+    p[0] = x; p[1] = y; p[2] = z;
+    for (let g = 0; g < 3; g++) for (let i = 1; i < n; i++) {
+      const a3 = (i - 1) * 3, b = i * 3, dx = p[b] - p[a3], dy = p[b + 1] - p[a3 + 1], dz = p[b + 2] - p[a3 + 2], k = l / (Math.hypot(dx, dy, dz) || 1);
+      p[b] = p[a3] + dx * k; p[b + 1] = p[a3 + 1] + dy * k; p[b + 2] = p[a3 + 2] + dz * k;
+    }
+  }
+}
+
+export interface Faccia { occhi: 'aperti' | 'chiusi' | 'spalancati' | 'dolci'; bocca: number; ciglia: number }
+export const FACCIA: Faccia = { occhi: 'aperti', bocca: 0, ciglia: 0 };
+
+export class Omino {
+  readonly mesh: THREE.Mesh;
+  readonly codino = new Catena(6, 0.42);
+  readonly sciarpa = new Catena(7, 0.75, 7, 1.6);
+  readonly mantello = new Catena(6, 0.95, 8, 2.4);
+  faccia: Faccia = { ...FACCIA };
+  /** scarabocchio che censura: 0 niente, 1 tutto */
+  censura = 0;
+  /** quanto si vede: lampeggia dopo un colpo */
+  visibile = true;
+  private pos = new Float32Array(MAX * 3);
+  private uv = new Float32Array(MAX * 2);
+  private col = new Float32Array(MAX * 3);
+  private idx = new Uint16Array(MAX * 3);
+  private nv = 0;
+  private ni = 0;
+  private geo = new THREE.BufferGeometry();
+  private vista = new THREE.Matrix4();
+  private v = new Float32Array(NG * 3);
+  private quadro = 0;
+  private tempo = 0;
+
+  constructor(public aspetto: Aspetto) {
+    const { geo } = this;
+    for (const [n, a, k] of [['position', this.pos, 3], ['uv', this.uv, 2], ['color', this.col, 3]] as const) { const b = new THREE.BufferAttribute(a, k); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, b); }
+    const i = new THREE.BufferAttribute(this.idx, 1); i.setUsage(THREE.DynamicDrawUsage); geo.setIndex(i);
+    geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+    const mat = new THREE.MeshBasicNodeMaterial({ map: aspetto.texture, vertexColors: true, side: THREE.DoubleSide, toneMapped: false, fog: false });
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.frustumCulled = false;
+    this.mesh.matrixAutoUpdate = false;
+  }
+  cambia(a: Aspetto): void { this.aspetto = a; (this.mesh.material as THREE.MeshBasicNodeMaterial).map = a.texture; (this.mesh.material as THREE.MeshBasicNodeMaterial).needsUpdate = true; }
+  libera(): void { this.geo.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+
+  // ---------------------------------------------------------------- mattoni, in coordinate della camera (z negativa davanti)
+
+  private vert(x: number, y: number, z: number, u: number, w: number, c: V): number {
+    const i = this.nv++;
+    if (i >= MAX) { this.nv = MAX; return MAX - 1; }
+    this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z;
+    this.uv[i * 2] = u; this.uv[i * 2 + 1] = w;
+    this.col[i * 3] = c[0]; this.col[i * 3 + 1] = c[1]; this.col[i * 3 + 2] = c[2];
+    return i;
+  }
+  private tri(a: number, b: number, c: number): void { if (this.ni + 3 > this.idx.length) return; this.idx[this.ni++] = a; this.idx[this.ni++] = b; this.idx[this.ni++] = c; }
+  /** la mano trema, otto disegni al secondo */
+  private trema(i: number, k: number): number { const n = Math.sin(i * 12.9898 + this.quadro * 78.233 + k * 37.719) * 43758.5453; return (n - Math.floor(n) - 0.5) * 2; }
+
+  /** allontana un punto dalla camera di `d` metri (negativo: lo avvicina) senza spostarlo sullo schermo */
+  private static verso(p: V, d: number): V { const k = 1 - d / p[2]; return [p[0] * k, p[1] * k, p[2] * k]; }
+
+  /** punti morbidi lungo una spezzata: gli arti si curvano, non si spezzano */
+  private morbida(pp: V[], per = 4): V[] {
+    const out: V[] = [], n = pp.length, T = 0.36;
+    for (let i = 0; i + 1 < n; i++) {
+      const a = pp[Math.max(0, i - 1)], b = pp[i], c = pp[i + 1], d = pp[Math.min(n - 1, i + 2)];
+      for (let j = 0; j < per; j++) {
+        const u = j / per, u2 = u * u, u3 = u2 * u, h1 = 2 * u3 - 3 * u2 + 1, h2 = u3 - 2 * u2 + u, h3 = -2 * u3 + 3 * u2, h4 = u3 - u2;
+        out.push([0, 1, 2].map((k) => h1 * b[k] + h2 * T * (c[k] - a[k]) + h3 * c[k] + h4 * T * (d[k] - b[k])) as V);
+      }
+    }
+    out.push(pp[n - 1]);
+    return out;
+  }
+  /** i due bordi di una striscia larga `w(u)` attorno ai punti */
+  private bordi(pp: V[], w: (u: number) => number, seme: number, trema = 0.004): [V[], V[]] {
+    const s: V[] = [], d: V[] = [], n = pp.length;
+    for (let i = 0; i < n; i++) {
+      const a = pp[Math.max(0, i - 1)], b = pp[Math.min(n - 1, i + 1)], p = pp[i];
+      let tx = b[0] / b[2] - a[0] / a[2], ty = b[1] / b[2] - a[1] / a[2];
+      const l = Math.hypot(tx, ty);
+      if (l < 1e-5) { tx = 0; ty = -1; } else { tx /= -l; ty /= -l; }
+      const r = w(i / (n - 1)) / 2, e = this.trema(i, seme) * trema, f = this.trema(i + 50, seme) * trema;
+      s.push([p[0] - ty * (r + e), p[1] + tx * (r + e), p[2]]);
+      d.push([p[0] + ty * (r + f), p[1] - tx * (r + f), p[2]]);
+    }
+    return [s, d];
+  }
+  private striscia(s: V[], d: V[], c: V, z: Zona | null, colonne = 1): void {
+    const n = s.length, B = ZONE.bianco, base = this.nv;
+    for (let i = 0; i < n; i++) for (let j = 0; j <= colonne; j++) {
+      const k = j / colonne, a = s[i], b = d[i];
+      this.vert(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, z ? z.u0 + (z.u1 - z.u0) * k : B.u0, z ? z.v0 + ((z.v1 - z.v0) * i) / (n - 1) : B.v0, c);
+    }
+    const q = colonne + 1;
+    for (let i = 0; i + 1 < n; i++) for (let j = 0; j < colonne; j++) { const a = base + i * q + j; this.tri(a, a + q, a + 1); this.tri(a + 1, a + q, a + q + 1); }
+  }
+  private disco(p: V, r: number, c: V, ry = r, n = 14, seme = 0, trema = 0): void {
+    const B = ZONE.bianco, o = this.vert(p[0], p[1], p[2], B.u0, B.v0, c);
+    for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI * 2, e = 1 + trema * this.trema(i % n, seme); this.vert(p[0] + Math.cos(a) * r * e, p[1] + Math.sin(a) * ry * e, p[2], B.u0, B.v0, c); if (i) this.tri(o, o + i, o + i + 1); }
+  }
+  /** una linea di pennarello con le punte tonde e l'alone chiaro attorno */
+  private linea(pp: V[], w: number, c: V, seme: number, alone = true, sottile = 1): void {
+    const lw = (u: number): number => w * (1 + (sottile - 1) * u);
+    if (alone) {
+      const q = pp.map((p) => Omino.verso(p, 0.05)), [s, d] = this.bordi(q, (u) => lw(u) + ALONE * 2, seme, 0);
+      this.striscia(s, d, BIANCO, null);
+      this.disco(q[0], w / 2 + ALONE, BIANCO, undefined, 10); this.disco(q[q.length - 1], (w * sottile) / 2 + ALONE, BIANCO, undefined, 10);
+    }
+    const [s, d] = this.bordi(pp, lw, seme);
+    this.striscia(s, d, c, null);
+    this.disco(pp[0], w / 2, c, undefined, 9); this.disco(pp[pp.length - 1], (w * sottile) / 2, c, undefined, 9);
+  }
+  /** un pezzo di stoffa attorno a una linea: colore dall'atlante, bordi neri */
+  private stoffa(pp: V[], w: (u: number) => number, z: Zona, seme: number, o: { orloSu?: boolean; orloGiu?: boolean; bias?: number; colonne?: number } = {}): void {
+    const q = pp.map((p) => Omino.verso(p, -(o.bias ?? 0.02))), [s, d] = this.bordi(q, w, seme, 0.006);
+    const dietro = (v: V[], k: number): V[] => v.map((p) => Omino.verso(p, k)), [hs, hd] = this.bordi(q.map((p) => Omino.verso(p, 0.06)), (u) => w(u) + (ORLO + ALONE) * 2, seme, 0);
+    this.striscia(hs, hd, BIANCO, null);
+    this.striscia(s, d, BIANCO, z, o.colonne ?? 1);
+    const avanti = -0.006;
+    for (const [v, k] of [[s, 1], [d, 2]] as const) { const [a, b] = this.bordi(dietro(v, avanti), () => ORLO, seme + k * 7, 0.003); this.striscia(a, b, NERO, null); }
+    const orlo = (a: V, b: V, k: number): void => { const m: V = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], pp2 = dietro([a, m, b], avanti), [x, y] = this.bordi(pp2, () => ORLO, seme + k, 0.004); this.striscia(x, y, NERO, null); this.disco(pp2[0], ORLO / 2, NERO, undefined, 7); this.disco(pp2[2], ORLO / 2, NERO, undefined, 7); };
+    if (o.orloSu !== false) orlo(s[0], d[0], 3);
+    if (o.orloGiu !== false) orlo(s[s.length - 1], d[d.length - 1], 4);
+  }
+
+  // ---------------------------------------------------------------- il disegno
+
+  /** Ricostruisce tutta la figura per come si vede da `cam`. */
+  disegna(g: Float32Array, guarda: Float32Array, petto: Float32Array, cam: THREE.Camera, dt: number): void {
+    this.tempo += dt;
+    this.quadro = Math.floor(this.tempo * 8) % 3;
+    this.nv = this.ni = 0;
+    this.mesh.visible = this.visibile;
+    this.mesh.matrix.copy(cam.matrixWorld);
+    this.mesh.matrixWorld.copy(cam.matrixWorld);
+    const M = this.vista.copy(cam.matrixWorldInverse).elements, { v } = this, a = this.aspetto;
+    const pv = (x: number, y: number, z: number): V => [M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14]];
+    const dv = (d: ArrayLike<number>): V => [M[0] * d[0] + M[4] * d[1] + M[8] * d[2], M[1] * d[0] + M[5] * d[1] + M[9] * d[2], M[2] * d[0] + M[6] * d[1] + M[10] * d[2]];
+    for (let i = 0; i < NG; i++) { const p = pv(g[i * 3], g[i * 3 + 1], g[i * 3 + 2]); v[i * 3] = p[0]; v[i * 3 + 1] = p[1]; v[i * 3 + 2] = p[2]; }
+    const J = (k: keyof typeof G): V => [v[G[k] * 3], v[G[k] * 3 + 1], v[G[k] * 3 + 2]];
+    const mix = (p: V, q: V, k: number): V => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+
+    const bac = J('bacino'), vita = J('vita'), collo = J('collo'), testa = J('testa'), sS = J('spallaS'), sD = J('spallaD');
+    const pe = dv(petto), davanti = pe[2] > 0.08, asse: V = [sD[0] - sS[0], sD[1] - sS[1], sD[2] - sS[2]], la = Math.hypot(...asse) || 1, faccia = Math.min(1, Math.hypot(asse[0], asse[1]) / la);
+    /** quanto è largo il busto visto da qui: di fianco si assottiglia */
+    const largo = (fronte: number, lato: number): number => Math.sqrt((fronte * faccia) ** 2 + (lato * Math.sqrt(1 - faccia * faccia)) ** 2);
+
+    // ---- gambe
+    const f = a.forme;
+    for (const l of ['S', 'D'] as const) {
+      const anca = J(`anca${l}`), gin = J(`ginocchio${l}`), cav = J(`caviglia${l}`), pun = J(`punta${l}`), seme = l === 'S' ? 11 : 23, gamba = this.morbida([mix(bac, anca, 0.7), gin, cav], 5);
+      this.linea(gamba, LINEA, NERO, seme);
+      if (f.gamba) {
+        const n = Math.max(3, Math.round((gamba.length - 1) * f.gamba.lunga) + 1), st = gamba.slice(0, n), G0 = f.gamba;
+        this.stoffa(st, (u) => G0.su + (G0.giu - G0.su) * u, l === 'S' ? ZONE.gambaS : ZONE.gambaD, seme + 1, { orloSu: false, bias: 0.022 });
+      }
+      const piede: V[] = [mix(cav, [cav[0] * 2 - pun[0], cav[1] * 2 - pun[1], cav[2] * 2 - pun[2]], 0.28), mix(cav, pun, 0.45), mix(cav, pun, 1.02)];
+      if (f.scarpa) {
+        const s = f.scarpa;
+        if (s.alta > 0.02) this.stoffa([mix(cav, gin, s.alta / MISURE.stinco), mix(cav, gin, 0.02)], () => s.largo * 1.02, ZONE.scarpaSu, seme + 3, { orloGiu: false, bias: 0.03 });
+        if (s.suola > 0.01) this.linea(piede.map((p) => [p[0], p[1] - s.suola, p[2]] as V), s.largo * 0.92, tinta(s.colSuola), seme + 5, true);
+        this.stoffa(this.morbida(piede, 3), (u) => s.largo * (0.78 + 0.5 * Math.sin(Math.min(1, u * 1.05) * Math.PI)), ZONE.scarpa, seme + 4, { bias: 0.034 });
+      } else this.linea([cav, mix(cav, pun, 1)], LINEA * 0.95, NERO, seme + 2);
+    }
+    // ---- busto: la schiena c'è sempre, i vestiti le stanno attorno
+    const schiena = this.morbida([bac, vita, collo], 4);
+    this.linea([...schiena, mix(collo, testa, 0.35)], LINEA, NERO, 31);
+    const giu = ((): V => { const k = [J('ginocchioS'), J('ginocchioD')], m = mix(k[0], k[1], 0.5), d: V = [m[0] - bac[0], m[1] - bac[1], m[2] - bac[2]], q = Math.hypot(...d) || 1; const s: V = [bac[0] - vita[0], bac[1] - vita[1], bac[2] - vita[2]], sl = Math.hypot(...s) || 1; const e: V = [0, 1, 2].map((i) => (d[i] / q) * 0.6 + (s[i] / sl) * 0.4) as V, el = Math.hypot(...e) || 1; return e.map((x) => x / el) as V; })();
+    const sotto = (k: number): V => [bac[0] + giu[0] * k, bac[1] + giu[1] * k, bac[2] + giu[2] * k];
+    if (f.bacino) this.stoffa([mix(bac, vita, f.bacino.su), bac, sotto(f.bacino.giu)], (u) => largo(f.bacino!.largo * (1 - 0.1 * u), f.bacino!.largo * 0.72), davanti ? ZONE.bacinoA : ZONE.bacinoD, 41, { bias: 0.03 });
+    if (f.gonna) {
+      const s = f.gonna, k1 = J('ginocchioS'), k2 = J('ginocchioD'), apre = Math.min(0.5, Math.hypot(k1[0] - k2[0], k1[1] - k2[1]) * 0.75);
+      this.stoffa([mix(bac, vita, 0.55), bac, sotto(s.lunga * 0.5), sotto(s.lunga)], (u) => largo(0.27, 0.22) + (s.svasa + apre * (s.lunga > 0.3 ? 0.9 : 0.4)) * u ** 1.3, davanti ? ZONE.gonnaA : ZONE.gonnaD, 43, { bias: 0.075, colonne: 3 });
+    }
+    if (f.busto) {
+      const b = f.busto, alto = mix(collo, testa, 0.02), fino: V[] = b.lunga <= 0 ? [mix(bac, vita, Math.min(0.9, -b.lunga / MISURE.vita))] : [bac, sotto(b.lunga)];
+      const pp = [alto, mix(collo, vita, 0.22), mix(collo, vita, 0.62), vita, ...fino], n = pp.length - 1;
+      const larghezza = (u: number): number => { const i = u * n; return i < 1 ? largo(b.spalle * (0.52 + 0.48 * Math.sqrt(i)), b.fianco * (0.7 + 0.3 * i)) : largo(b.spalle + (b.orlo - b.spalle) * ((i - 1) / (n - 1)) - b.vita * Math.sin(Math.min(1, (i - 1) / (n - 1)) * Math.PI), b.fianco + (b.orlo - b.spalle) * 0.6 * ((i - 1) / (n - 1))); };
+      this.stoffa(pp, larghezza, davanti ? ZONE.bustoA : ZONE.bustoD, 47, { bias: 0.045, colonne: 4 });
+      if (b.collo) this.linea([mix(alto, sS, 0.34), mix(collo, testa, 0.16), mix(alto, sD, 0.34)].map((p) => Omino.verso(p, -0.07)), 0.05, tinta(b.collo), 49, true);
+    }
+    // ---- braccia: davanti o dietro al busto a seconda di dove sono davvero
+    for (const l of ['S', 'D'] as const) {
+      const sp = J(`spalla${l}`), go = J(`gomito${l}`), po = J(`polso${l}`), ma = J(`mano${l}`), seme = l === 'S' ? 61 : 73, z = (go[2] + po[2]) / 2 - (collo[2] + vita[2]) / 2, k = Math.max(-1, Math.min(1, z / 0.12)) * 0.11;
+      const spinto = (p: V): V => Omino.verso(p, -k), braccio = this.morbida([mix(collo, sp, 0.55), sp, go, po, ma].map(spinto), 4);
+      this.linea(braccio, LINEA * 0.94, NERO, seme);
+      this.disco(Omino.verso(braccio[braccio.length - 1], -0.004), 0.043, NERO, undefined, 10);
+      if (f.manica) { const m = f.manica, tot = braccio.length - 1, n = Math.max(3, Math.round((tot - 3) * m.lunga) + 1); this.stoffa(braccio.slice(2, 2 + n), (u) => m.su + (m.giu - m.su) * u, l === 'S' ? ZONE.manicaS : ZONE.manicaD, seme + 1, { bias: 0.018, orloSu: false }); }
+    }
+    this.capo(testa, collo, dv(guarda), pv, dt, g);
+    if (this.censura > 0) this.scarabocchio(bac, sotto(0.12));
+
+    const at = this.geo.attributes;
+    for (const n of ['position', 'uv', 'color'] as const) { const b = at[n] as THREE.BufferAttribute; b.clearUpdateRanges(); b.addUpdateRange(0, this.nv * b.itemSize); b.needsUpdate = true; }
+    const ix = this.geo.index!; ix.clearUpdateRanges(); ix.addUpdateRange(0, this.ni); ix.needsUpdate = true;
+    this.geo.setDrawRange(0, this.ni);
+  }
+
+  /** La testa: un tondo bianco dal bordo nero. Faccia, capelli e cappello girano davvero attorno, ma restano piatti. */
+  private capo(c: V, collo: V, gu: V, pv: (x: number, y: number, z: number) => V, dt: number, g: Float32Array): void {
+    const R = MISURE.testa, a = this.aspetto, su0: V = [c[0] - collo[0], c[1] - collo[1], c[2] - collo[2]], ls = Math.hypot(...su0) || 1, su = su0.map((x) => x / ls) as V;
+    const pr = gu[0] * su[0] + gu[1] * su[1] + gu[2] * su[2]; let av: V = [gu[0] - su[0] * pr, gu[1] - su[1] * pr, gu[2] - su[2] * pr]; const lv = Math.hypot(...av) || 1; av = av.map((x) => x / lv) as V;
+    const de: V = [av[1] * su[2] - av[2] * su[1], av[2] * su[0] - av[0] * su[2], av[0] * su[1] - av[1] * su[0]];
+    /** un punto della testa: destra, alto, avanti, in raggi */
+    const T = (x: number, y: number, z: number): V => [0, 1, 2].map((k) => c[k] + (de[k] * x + su[k] * y + av[k] * z) * R) as V;
+    const vicino = (p: V, d: number): V => Omino.verso(p, -d);
+    this.disco(vicino(c, -0.09), R + 0.028 + ALONE, BIANCO, undefined, 24);
+    this.disco(vicino(c, -0.05), R + 0.026, NERO, undefined, 26, 91, 0.018);
+    this.disco(vicino(c, -0.03), R - 0.02, BIANCO, undefined, 24, 92, 0.016);
+    // ---- faccia, solo se la si vede
+    const segno = (pp: V[], w: number, col: V = NERO): void => { const [s, d] = this.bordi(pp, () => w, 95, 0.002); this.striscia(s, d, col, null); this.disco(pp[0], w / 2, col, undefined, 7); this.disco(pp[pp.length - 1], w / 2, col, undefined, 7); };
+    const F = (x: number, y: number): V => vicino(T(x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y))), 0.02), vede = (x: number): boolean => av[2] * Math.sqrt(1 - x * x) + de[2] * x > 0.12;
+    const fc = this.faccia, donna = a.sesso === 'f';
+    for (const l of [-1, 1]) {
+      if (!vede(l * 0.34)) continue;
+      const y = 0.08;
+      if (fc.occhi === 'chiusi' || fc.occhi === 'dolci') segno([F(l * 0.2, y), F(l * 0.33, y + (fc.occhi === 'dolci' ? 0.12 : -0.08)), F(l * 0.47, y)], 0.017);
+      else { const r = fc.occhi === 'spalancati' ? 0.036 : 0.025; this.disco(F(l * 0.33, y), r, NERO, r * 1.35, 12); this.disco(vicino(F(l * 0.33 + 0.05, y + 0.08), 0.004), r * 0.34, BIANCO, undefined, 7); }
+      if (donna) { segno([F(l * 0.44, y + 0.1), F(l * 0.58, y + 0.24)], 0.012); segno([F(l * 0.47, y + 0.02), F(l * 0.64, y + 0.1)], 0.012); }
+      segno([F(l * 0.2, 0.36 + fc.ciglia * 0.1), F(l * 0.48, 0.38 - fc.ciglia * 0.12)], donna ? 0.014 : 0.022);
+    }
+    if (vede(0)) {
+      if (fc.bocca > 0.05) this.disco(F(0, -0.4), 0.026 + fc.bocca * 0.012, NERO, 0.012 + fc.bocca * 0.035, 12);
+      else segno([F(-0.17, -0.38), F(0, -0.41), F(0.17, -0.38)], 0.017);
+    }
+    // ---- capelli e cappello: solidi veri, tinta piatta e bordo nero
+    a.capelli?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 0.35) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.012)), 4), w, tinta(col), 97, true, sott), g, pv, catena: this.codino, dt, dietro: av[2] < 0 });
+    a.cappello?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 1) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.03)), 4), w, tinta(col), 99, true, sott), g, pv, catena: this.sciarpa, dt, dietro: av[2] < 0 });
+  }
+  /**
+   * Solido di rotazione sulla testa: profilo [raggio, altezza, colore] dal basso in alto. `giro` limita l'arco (capelli solo dietro), `inclina` lo butta indietro.
+   * Il bordo nero è lo stesso solido un po' più grosso, visto da dentro.
+   */
+  private tornio(T: (x: number, y: number, z: number) => V, R: number) {
+    return (prof: readonly (readonly [number, number, string])[], o: { arco?: number; inclina?: number; schiaccia?: number; bordo?: number; ovale?: number; avanti?: number } = {}): void => {
+      const N0 = 18, arco = o.arco ?? 1, inc = o.inclina ?? 0, ci = Math.cos(inc), si = Math.sin(inc), ov = o.ovale ?? 1, B = ZONE.bianco;
+      const punto = (r: number, h: number, i: number, gr: number): V => { const an = Math.PI / 2 + (i / N0 - 0.5) * Math.PI * 2 * arco, x = Math.cos(an) * r, z = -Math.sin(an) * r * ov + (o.avanti ?? 0), y = h; void gr; return T(x, y * ci - z * si, y * si + z * ci); };
+      const passa = (gr: number, nero: boolean): void => {
+        for (let j = 0; j + 1 < prof.length; j++) {
+          const [r1, h1, c1] = prof[j], [r2, h2] = prof[j + 1], col = nero ? NERO : tinta(c1), g1 = gr / R, giu = j === 0 ? -g1 : 0, su = j === prof.length - 2 ? g1 : 0;
+          for (let i = 0; i < N0; i++) {
+            const e = nero ? 1 + 0.02 * this.trema(i, j) : 1, a = punto(r1 * e + g1, h1 + giu, i, gr), b = punto(r1 * e + g1, h1 + giu, i + 1, gr), c = punto(r2 * e + g1 * (r2 > 0.02 ? 1 : 0), h2 + su, i, gr), d = punto(r2 * e + g1 * (r2 > 0.02 ? 1 : 0), h2 + su, i + 1, gr);
+            // quale lato si vede, sullo schermo
+            const ar = (b[0] / b[2] - a[0] / a[2]) * (c[1] / c[2] - a[1] / a[2]) - (b[1] / b[2] - a[1] / a[2]) * (c[0] / c[2] - a[0] / a[2]);
+            if (nero && ar < 0) continue;
+            const q = nero ? [a, b, c, d].map((p) => Omino.verso(p, 0.02)) : [a, b, c, d], n = q.map((p) => this.vert(p[0], p[1], p[2], B.u0, B.v0, col));
+            this.tri(n[0], n[1], n[2]); this.tri(n[1], n[3], n[2]);
+          }
+        }
+      };
+      passa(o.bordo ?? 0.024, true);
+      passa(0, false);
+    };
+  }
+  private scarabocchio(a: V, b: V): void {
+    const n = Math.max(2, Math.round(26 * this.censura)), pp: V[] = [];
+    for (let i = 0; i < n; i++) { const u = i / 26, x = (i % 2 ? 1 : -1) * (0.15 + 0.05 * this.trema(i, 5)), m = Omino.verso([a[0] + (b[0] - a[0]) * u * 1.3, a[1] + 0.09 + (b[1] - a[1] - 0.12) * u * 1.15, a[2]], -0.2); pp.push([m[0] + x, m[1] + 0.02 * this.trema(i, 6), m[2]]); }
+    const [s, d] = this.bordi(pp, () => 0.034, 101, 0.004);
+    this.striscia(s, d, NERO, null);
+  }
+}
+export type Attrezzi = {
+  tornio: (prof: readonly (readonly [number, number, string])[], o?: { arco?: number; inclina?: number; schiaccia?: number; bordo?: number; ovale?: number; avanti?: number }) => void;
+  T: (x: number, y: number, z: number) => V;
+  ciuffo: (pp: V[], w: number, c: string, sottile?: number) => void;
+  g: Float32Array;
+  pv: (x: number, y: number, z: number) => V;
+  catena: Catena;
+  dt: number;
+  dietro: boolean;
+};
