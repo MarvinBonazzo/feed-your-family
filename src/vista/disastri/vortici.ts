@@ -5,7 +5,7 @@ import { luceIn, luci } from '../luci';
 import { gira, piega } from '../via';
 import { trama } from './trama';
 const { Fn, abs, attribute, cameraPosition, clamp, cos, dot, float, mix, normalize, pow, sin, smoothstep, time, varying, vec2, vec3, vec4 } = TSL as any;
-const MAX = 6, K = 12;
+const MAX = 12, K = 12;
 export class Vortici {
   readonly mesh: THREE.Mesh;
   private d = new Float32Array(MAX * K);

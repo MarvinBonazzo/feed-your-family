@@ -30,6 +30,9 @@ export function qualitaIniziale(): Livello {
   return m <= 4 || n <= 4 ? 'media' : 'alta';
 }
 
+/** l'immagine ora è nella scheda video: la copia aperta in memoria, quattro mega l'una, non serve più */
+function spoglia(t: THREE.Texture): void { const i = t.image as unknown; if (typeof ImageBitmap !== 'undefined' && i instanceof ImageBitmap) { const { width, height } = i; (t as { image: unknown }).image = { width, height }; i.close(); } }
+
 export class Palco {
   readonly scena = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(60, 1, 0.15, 420);
@@ -108,7 +111,7 @@ export class Palco {
   }
   private salite = new WeakSet<THREE.Texture>();
   /** porta le immagini alla scheda video, una per volta: tutte insieme fermerebbero il gioco per un secondo */
-  async sali(tt: readonly (THREE.Texture | null)[]): Promise<void> { for (const t of tt) if (t && !this.salite.has(t)) { this.salite.add(t); await this.turno(); this.renderer.initTexture(t); } }
+  async sali(tt: readonly (THREE.Texture | null)[]): Promise<void> { for (const t of tt) if (t && !this.salite.has(t)) { this.salite.add(t); await this.turno(); this.renderer.initTexture(t); spoglia(t); } }
   /** aspetta che la scheda video abbia finito quello che le si è chiesto */
   async finito(): Promise<void> { const d = (this.renderer.backend as { device?: GPUDevice }).device; if (d) await d.queue.onSubmittedWorkDone(); }
   /** Fa preparare alla scheda video i programmi di una cosa nuova, un poco per fotogramma, mentre si continua a volare: quando comparirà sarà pronta. */

@@ -152,7 +152,7 @@ export class Compagnia {
       const gia = this.schiere.get(id);
       if (gia) { if (!gia.calda) { gia.calda = true; await compila(gia.gruppo, gia.immagini).catch(() => undefined); if (inVolo) this.nuove.push(gia); } return passo?.(); }
       const pelle = PELLI[id] ?? { asse: 'lato' as const }, c = await cosa(pelle.da ?? id, piena);
-      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, /^(sasso|grandine|lastrone|lapillo)$/.test(id) ? 72 : 24, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); s.calda = true; await compila(s.gruppo, s.immagini).catch(() => undefined); this.schiere.set(id, s); this.gruppo.add(s.gruppo); if (inVolo) this.nuove.push(s); }
+      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, /^(sasso|grandine|lastrone|lapillo|pipistrello|pinguino|corvo|oca|tonno|guglia)$/.test(id) ? 110 : 30, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); s.calda = true; await compila(s.gruppo, s.immagini).catch(() => undefined); this.schiere.set(id, s); this.gruppo.add(s.gruppo); if (inVolo) this.nuove.push(s); }
       passo?.();
     };
     // all'inizio tutte insieme; in volo una alla volta

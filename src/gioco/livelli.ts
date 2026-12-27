@@ -56,15 +56,15 @@ export interface Livello {
   d0: number; d1: number;
 }
 export const LIVELLI: readonly Livello[] = [
-  { id: 'terra', v0: 15, v1: 18, lungo: 1330, d0: 0.04, d1: 0.3, corsie: [[0, 1, 3]] },
-  { id: 'mare', v0: 16, v1: 19.5, lungo: 1480, d0: 0.18, d1: 0.44, corsie: [[0, 1, 3], [760, 0, 3]] },
-  { id: 'vulcano', v0: 17, v1: 21, lungo: 1640, d0: 0.32, d1: 0.58, corsie: [[0, 1, 3], [500, 0, 3], [1100, 0, 4]] },
-  { id: 'ghiaccio', v0: 18, v1: 22.5, lungo: 1820, d0: 0.44, d1: 0.72, corsie: [[0, 0, 3], [900, 0, 4]] },
-  { id: 'cielo', v0: 19, v1: 24, lungo: 2010, d0: 0.58, d1: 0.86, corsie: [[0, 0, 4]] },
-  { id: 'spazio', v0: 20, v1: 25.5, lungo: 2220, d0: 0.7, d1: 1, corsie: [[0, 0, 4]] },
+  { id: 'terra', v0: 17, v1: 20.5, lungo: 1540, d0: 0.46, d1: 0.66, corsie: [[0, 1, 3], [560, 0, 3]] },
+  { id: 'mare', v0: 17.5, v1: 21.5, lungo: 1640, d0: 0.52, d1: 0.7, corsie: [[0, 1, 3], [360, 0, 3], [1080, 0, 4]] },
+  { id: 'vulcano', v0: 18.5, v1: 22.5, lungo: 1780, d0: 0.58, d1: 0.77, corsie: [[0, 0, 3], [700, 0, 4]] },
+  { id: 'ghiaccio', v0: 19, v1: 23.5, lungo: 1910, d0: 0.64, d1: 0.84, corsie: [[0, 0, 3], [420, 0, 4]] },
+  { id: 'cielo', v0: 19.5, v1: 24.5, lungo: 2060, d0: 0.7, d1: 0.92, corsie: [[0, 0, 4]] },
+  { id: 'spazio', v0: 20.5, v1: 25.5, lungo: 2240, d0: 0.77, d1: 1, corsie: [[0, 0, 4]] },
 ];
 /** Centoventi chilometri: nessuno ci arriva, ma se ci arrivasse c'è casa. */
-export const INFINITA: Livello = { id: 'infinita', v0: 16, v1: 27, lungo: 120_000, d0: 0.08, d1: 1, corsie: [[0, 1, 3], [600, 0, 3], [1500, 0, 4]] };
+export const INFINITA: Livello = { id: 'infinita', v0: 17.5, v1: 27, lungo: 120_000, d0: 0.5, d1: 1, corsie: [[0, 1, 3], [450, 0, 3], [1000, 0, 4]] };
 /** nel volo infinito, ogni quanti metri cambia ambiente, e quanti ne dura il passaggio */
 export const TAPPA = 900, PASSAGGIO = 140;
 export const livello = (id: CorsaId): Livello => (id === 'infinita' ? INFINITA : LIVELLI.find((l) => l.id === id)!);

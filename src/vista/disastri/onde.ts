@@ -7,7 +7,7 @@ import { trama } from './trama';
 const { Fn, attribute, cameraPosition, clamp, dot, exp, float, max, mix, normalize, positionWorld, pow, reflect, sin, smoothstep, time, varying, vec2, vec3, vec4 } = TSL as any;
 /** profilo: quanto fuori dal bordo (+ = dentro al muro), quanto in alto; dal dorso alla cresta, al labbro, alla pancia, ai piedi */
 const PROFILO: readonly (readonly [number, number])[] = [[26, -0.02], [18, 0.13], [12, 0.38], [7.6, 0.7], [4.2, 0.92], [2, 1.0], [0.4, 0.99], [-1.1, 0.91], [-1.75, 0.79], [-1.3, 0.77], [-0.2, 0.86], [1.2, 0.84], [2.05, 0.66], [2.1, 0.44], [1.6, 0.24], [0.8, 0.1], [0, 0.03], [-1, -0.01]];
-const MAX = 2, K = 12;
+const MAX = 6, K = 12;
 export class Onde {
   readonly mesh: THREE.Mesh;
   private d = new Float32Array(MAX * K);

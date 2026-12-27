@@ -87,7 +87,7 @@ if (cloud) {
     if (!bene || !url) cloud = false;
     else {
       // appena nato un indirizzo ci mette un po' ad accendersi
-      let vivo = false; for (let i = 0; i < 30 && !vivo; i++) { try { const r = await fetch(`${url}/voli?t=feedyourfamily1terra`); vivo = r.ok && Array.isArray((await r.json()).voli); } catch { /* ancora no */ } if (!vivo) await dorme(5); }
+      let vivo = false; for (let i = 0; i < 30 && !vivo; i++) { try { const r = await fetch(`${url}/voli?t=feedyourfamily2terra`); vivo = r.ok && Array.isArray((await r.json()).voli); } catch { /* ancora no */ } if (!vivo) await dorme(5); }
       if (!vivo) cloud = false;
       else { cambia(DOVE, /SERVER: string = '[^']*'/, `SERVER: string = '${url}'`); console.log(`  Classifica accesa: ${url}`); if (!E.SENZA_CONTROLLI) provaTutto(); salvato('La classifica ha il suo server'); }
     }
@@ -118,7 +118,7 @@ if (giro && !prova(GH, 'run', 'watch', giro, '--repo', repo, '--exit-status', '-
 // ---------------------------------------------------------------- funziona davvero?
 const JS = /assets\/index-[\w-]+\.js/, mio = existsSync('dist/index.html') ? JS.exec(readFileSync('dist/index.html', 'utf8'))?.[0] : null; let vivo = false;
 for (let i = 0; i < 40 && !vivo; i++) {
-  try { const r = await fetch(`${sito}?${Date.now()}`), t = await r.text(), js = JS.exec(t)?.[0]; vivo = r.ok && /<title>Feed your Family/.test(t) && !!js && (js === mio || i > 15) && (await fetch(sito + js)).ok && (await fetch(`${sito}arbitri/1.js`)).ok && (await fetch(`${sito}cose/albero.cosa`)).ok; } catch { /* ancora no */ }
+  try { const r = await fetch(`${sito}?${Date.now()}`), t = await r.text(), js = JS.exec(t)?.[0]; vivo = r.ok && /<title>Feed your Family/.test(t) && !!js && (js === mio || i > 15) && (await fetch(sito + js)).ok && (await fetch(`${sito}arbitri/2.js`)).ok && (await fetch(`${sito}cose/albero.cosa`)).ok; } catch { /* ancora no */ }
   if (!vivo) await dorme(6);
 }
 if (!vivo) basta(`I file sono online ma il sito non risponde ancora. Riprova fra qualche minuto: ${sito}`);

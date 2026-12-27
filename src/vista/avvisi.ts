@@ -5,7 +5,7 @@ import { CORSIE, LARGA, TIPI, avantiDi, lungaDi, spostoDi, xDi, type Ostacolo, t
 import { piega, via } from './via';
 const { Fn, abs, attribute, float, floor, fract, fwidth, max, min, mix, sin, smoothstep, step, uniform, varying, vec2, vec3, vec4 } = TSL as any;
 
-const MAX = 48, APRE = new Set<TipoId>(['crepa', 'voragine', 'lastra', 'gorgo', 'buco', 'fiamme']);
+const MAX = 80, APRE = new Set<TipoId>(['crepa', 'voragine', 'lastra', 'gorgo', 'buco', 'fiamme']);
 export class Avvisi {
   readonly mesh: THREE.Mesh;
   readonly quadro = uniform(0);

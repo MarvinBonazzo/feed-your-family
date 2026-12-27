@@ -12,7 +12,7 @@ import { baseLocale } from '../../strumenti/servi.mjs';
 const chiave = (): string => bytesToHex(crypto.getRandomValues(new Uint8Array(32)));
 const volo = (o: { io?: string; nome?: string; punti?: number; corsa?: CorsaId; g?: string; dopo?: number; vermi?: number; tempo?: number; metri?: number } = {}): Messaggio => {
   const corsa = o.corsa ?? 'terra', g = o.g ?? gettone(), v = { punti: o.punti ?? 5000, vermi: o.vermi ?? 0, combo: 3, metri: o.metri ?? 400, tempo: o.tempo ?? 40 };
-  return firma(o.io ?? chiave(), TIPO, [['d', casella(corsa, g)], ['t', etichetta(corsa)]], scriviVoce(o.nome ?? 'Vanda', v, { m: 1, g, p: 'AAA' }), o.dopo);
+  return firma(o.io ?? chiave(), TIPO, [['d', casella(corsa, g)], ['t', etichetta(corsa)]], scriviVoce(o.nome ?? 'Vanda', v, { m: 2, g, p: 'AAA' }), o.dopo);
 };
 let db: Base;
 const manda = async (...mm: unknown[]): Promise<string[]> => ((await (await rispondi(new Request('http://x/api/voli', { method: 'POST', body: JSON.stringify(mm) }), db)).json()) as { prese: string[] }).prese ?? [];

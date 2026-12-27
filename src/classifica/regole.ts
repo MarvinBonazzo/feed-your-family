@@ -15,7 +15,9 @@ export interface Voce extends Esito {
   prova: Prova;
 }
 /** cambia se cambiano le regole dei punti: una classifica nuova, senza mischiare */
-export const VERSIONE = 1;
+export const VERSIONE = 2;
+/** in questa classifica entrano solo i voli fatti con queste regole o con quelle venute dopo: prima c'erano metà degli ostacoli */
+const PRIMO_MOTORE = 2;
 export const etichetta = (c: CorsaId): string => `feedyourfamily${VERSIONE}${c}`;
 /** con questo cominciano le caselle di questo gioco, di qualunque versione */
 export const NOSTRO = 'feed-your-family/';
@@ -49,7 +51,7 @@ export function controllaNome(s: string): EsitoNome {
 }
 
 /** Più di così non si può, nemmeno con tutti i poteri al massimo: parecchio sopra al miglior pilota automatico (lo controlla una prova). */
-export const PIU_PUNTI = 700, PIU_VERMI = 1.6;
+export const PIU_PUNTI = 900, PIU_VERMI = 1.6;
 const intero = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
 /** Un punteggio che nel gioco può esistere davvero? È un primo setaccio che costa niente: la risposta vera la dà l'arbitro. */
 export function credibile(v: Esito, c: CorsaId): boolean {
@@ -69,7 +71,7 @@ export function leggiVoce(chi: string, quando: number, testo: string, c: CorsaId
     if (!testo || testo.length > LUNGO_MAX) return null;
     const d = JSON.parse(testo) as Record<string, unknown>;
     if (typeof d.nome !== 'string' || controllaNome(d.nome) !== 'ok') return null;
-    if (!Number.isInteger(d.m) || (d.m as number) < 1 || (d.m as number) > 999 || typeof d.g !== 'string' || typeof d.p !== 'string') return null;
+    if (!Number.isInteger(d.m) || (d.m as number) < PRIMO_MOTORE || (d.m as number) > 999 || typeof d.g !== 'string' || typeof d.p !== 'string') return null;
     const v: Voce = { chi, quando, id, nome: pulisciNome(d.nome), punti: d.punti as number, vermi: d.vermi as number, combo: d.combo as number, metri: d.metri as number, tempo: d.tempo as number, prova: { m: d.m as number, g: d.g, p: d.p } };
     return credibile(v, c) ? v : null;
   } catch { return null; }

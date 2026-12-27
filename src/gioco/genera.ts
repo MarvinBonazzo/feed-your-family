@@ -82,7 +82,7 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
     if (!cc.length) return Math.min(b, Math.max(a, p));
     return caso.pesato(cc, (c) => (c === p ? 1 - muovi : muovi / Math.abs(c - p) / 1.4));
   };
-  const attesa = (d: number): number => misto(1.42, 0.7, d);
+  const attesa = (d: number): number => misto(1.3, 0.66, d);
   /** qualche verme raro, in posti che fanno gola */
   const raro = (y: number, q: number): void => {
     const v = velocita(y), [a, b] = passabili(y);
@@ -98,7 +98,7 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
   const natura = (secondi: number, fondo: number): void => {
     const fino2 = Math.min(fondo, m + velocita(m) * secondi);
     while (m < fino2) {
-      const d = durezza(m), v = velocita(m), q = passaA(m, d), piena = Math.min(1, misto(0.12, 0.86, d) + caso.fra(-0.2, 0.25)), da = p;
+      const d = durezza(m), v = velocita(m), q = passaA(m, d), piena = Math.min(1, misto(0.2, 0.95, d) + caso.fra(-0.2, 0.25)), da = p;
       const fine = fila(m, q, d, piena);
       vado(m, q);
       if (caso.si(0.8)) scia(m - 0.4, q, m + v * 0.16, q);
@@ -205,10 +205,10 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
 
   // ---------------------------------------------------------------- il volo
 
-  m = velocita(0) * 2.6;
+  m = velocita(0) * 2.3;
   if (l.id === 'terra' && seme < LEZIONE) {
     // la prima volta: i vermi portano a destra, poi a sinistra, poi arriva una cosa da schivare
-    const v = velocita(0);
+    const v = velocita(0) * 0.8;
     scia(v * 1.2, 2, v * 2.4, 2); scia(v * 2.9, 2, v * 4.6, 3); vado(v * 4.6, 3); scia(v * 5.4, 3, v * 7.4, 2); scia(v * 7.8, 2, v * 9.2, 1); vado(v * 9.2, 1);
     metti('albero', bit(1), v * 11.2); vado(v * 11.2, 2); scia(v * 11, 2, v * 12, 2);
     metti('orso', bit(2), v * 13.6); vado(v * 13.6, 3); scia(v * 13.4, 3, v * 14.2, 3);
@@ -225,7 +225,7 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
   };
   let tappa = 1;
   while (m < fondo) {
-    natura(caso.fra(8.5, 11), fondo);
+    natura(caso.fra(10, 13), fondo);
     if (m >= fondo) break;
     if (inf && m > tappa * TAPPA - velocita(m) * 9) {
       // si cambia ambiente: un disastro grosso, poi un nido volante, poi si è altrove
@@ -238,7 +238,8 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
       while (tappa * TAPPA < m) tappa++;
       continue;
     }
-    respiro(caso.fra(2.9, 3.6));
+    // prima del disastro appena il tempo di prendere fiato; il respiro lungo viene dopo
+    respiro(caso.fra(1.5, 2));
     if (m > fondo - velocita(m) * 7) continue;
     catastrofe(prossima());
     if (m < fondo) respiro(caso.fra(2.8, 3.4));

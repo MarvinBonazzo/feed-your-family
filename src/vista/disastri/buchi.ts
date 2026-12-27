@@ -11,7 +11,7 @@ const { Fn, If, Loop, Break, abs, atan, attribute, cameraPosition, clamp, cos, d
 
 /** cosa c'è sotto */
 export type Fondo = 'roccia' | 'lava' | 'ghiaccio' | 'gorgo' | 'nero';
-const MAX = 10, K = 12;
+const MAX = 30, K = 12;
 export class Buchi {
   readonly mesh: THREE.Mesh;
   private d = new Float32Array(MAX * K);

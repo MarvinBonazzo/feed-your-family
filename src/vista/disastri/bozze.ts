@@ -41,7 +41,7 @@ const DISEGNI: Partial<Record<TipoId, Mano>> = {
   solare: (p) => { p.forma([[8, 97], [14, 52], [34, 16], [62, 8], [88, 26], [94, 60], [80, 66], [74, 40], [56, 28], [40, 44], [34, 97]], '#ffb52e', { morbido: true, fuori: 3, riga: 5, w: 2.8 }); for (let i = 0; i < 6; i++) { const a = R(i * 34 - 160); p.linea([[50 + Math.cos(a) * 46, 60 + Math.sin(a) * 52], [50 + Math.cos(a) * 54, 60 + Math.sin(a) * 60]], { w: 2.4 }); } faccia(p, 30, 60, 12); },
   buco: (p) => { p.pieno(p.giro(50, 60, 34, 30), '#17151a'); spira(p, 50, 60, 60, 4, 46, 4, '#6b4fa8', 2.6); p.scritta('?', 50, 26, 28, { centro: true }); }, detriti: (p) => { p.forma([[38, 40], [62, 34], [68, 62], [44, 68]], '#e8c65a', { riga: 3.6, w: 2.4 }); for (const s of [-1, 1]) p.forma([[50 + s * 18, 44], [50 + s * 46, 34], [50 + s * 48, 54], [50 + s * 20, 64]], '#7fa6d8', { riga: 3.6, w: 2.4 }).linea([[50 + s * 32, 39], [50 + s * 34, 59]], { w: 1.6 }); sassi(p, 24, 84, 9); sassi(p, 78, 82, 7); },
 };
-const MAX = 24, K = 16;
+const MAX = 48, K = 16;
 export class Bozze {
   readonly mesh: THREE.Mesh;
   readonly quadro = uniform(0);

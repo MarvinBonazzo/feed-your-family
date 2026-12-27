@@ -15,7 +15,7 @@ test('sotto a una sottocartella e senza classifica: si gioca lo stesso @tutti', 
   await g.evaluate(() => { window.app.passoProve = 4; }); await stato(g, 'fine'); await expect(g.locator('.fine')).toBeVisible({ timeout: 30_000 });
   await g.locator('.fine .bott .tenue').click(); await stato(g, 'menu'); await g.getByRole('button', { name: 'Classifica' }).click(); await expect(g.locator('.pieno [role=status]')).toHaveText(/non risponde/);
   // le pagine attorno al gioco esistono davvero
-  for (const p of ['icona.png', 'anteprima.jpg', 'manifest.webmanifest', 'crediti.html', 'arbitri/1.js']) expect((await g.request.get(p)).status(), p).toBe(200);
+  for (const p of ['icona.png', 'anteprima.jpg', 'manifest.webmanifest', 'crediti.html', 'arbitri/1.js', 'arbitri/2.js']) expect((await g.request.get(p)).status(), p).toBe(200);
   pulito(e);
 });
 for (const [nome, w, h] of [['', 0, 0], [' su un telefono piccolo', 320, 568], [' su un telefono sdraiato', 780, 360]] as const) test(`schermate nelle due lingue${nome} @tutti`, async ({ page: g }, info) => {

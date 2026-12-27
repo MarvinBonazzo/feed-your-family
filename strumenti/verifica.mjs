@@ -8,7 +8,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { cpus } from 'node:os';
 const t0 = Date.now(), esiti = [], minuti = () => ((Date.now() - t0) / 60000).toFixed(1).padStart(4), SEMI = process.env.SEMI ?? '1000';
 await mkdir('test-results/verifica', { recursive: true });
-const DI = /a casa con|si riparte in|giocabile dopo|^infinita: dieci|Niente segreti|strade, tutte|^quantità|Total Upload|Tests +\d|^\s+\d+ passed/;
+const DI = /a casa con|^avvio: |si riparte in|giocabile dopo|^infinita: dieci|Niente segreti|strade, tutte|^quantità|Total Upload|Tests +\d|^\s+\d+ passed/;
 function fai(nome, comando, env = {}) {
   return new Promise((ok) => {
     const da = Date.now(), p = spawn(comando, { shell: true, env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', ...env } }); let s = '';
@@ -37,6 +37,8 @@ if (await fai('compilazione', 'npx tsc --noEmit -p . && npx vite build')) {
     pw('comandi, poteri, tutorial, negozio, classifica', 'comandi negozio classifica', 4332, 1),
     pw('sito pubblicato, schermate, pensieri, musica, lampi', 'insieme --grep-invert @lunga', 4333, 1),
   ]);
+  // da sola, perché misura i tempi
+  await pw('partenza veloce e senza scatti, in ogni livello', 'avvio', 4335, 1);
   await pw('sei livelli fino al nido, su PC e su telefono', 'livelli', 4334, 3);
 }
 const no = esiti.filter((e) => !e.bene);

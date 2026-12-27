@@ -6,7 +6,7 @@ import { controlla, esitoDi, rigioca, type Partita } from '../../src/arbitro/arb
 import { MOTORE } from '../../src/arbitro/motore';
 import { gettone, gettoneBuono, semeDi } from '../../src/arbitro/seme';
 import { codifica, decodifica } from '../../src/arbitro/traccia';
-import { PIU_PUNTI, PIU_VERMI, controllaNome, credibile, ordina, type EsitoNome, type Voce } from '../../src/classifica/regole';
+import { PIU_PUNTI, PIU_VERMI, controllaNome, credibile, leggiVoce, ordina, scriviVoce, type EsitoNome, type Voce } from '../../src/classifica/regole';
 import { LEZIONE, genera } from '../../src/gioco/genera';
 import { CORSE, livello, type CorsaId } from '../../src/gioco/livelli';
 import { AZIONI } from '../../src/gioco/regole';
@@ -81,9 +81,13 @@ describe('regole della classifica', () => {
     expect(p * 1.5).toBeLessThan(PIU_PUNTI); expect(w * 1.5).toBeLessThan(PIU_VERMI);
   });
   test('i punteggi impossibili si scartano subito', () => {
-    const v = { punti: 90_000, vermi: 200, combo: 30, metri: 1330, tempo: 84 };
+    const v = { punti: 90_000, vermi: 200, combo: 30, metri: 1540, tempo: 84 };
     expect(credibile(v, 'terra')).toBe(true);
     for (const x of [{ punti: 2_000_000 }, { punti: -1 }, { punti: 1.5 }, { tempo: 20 }, { tempo: 900 }, { vermi: 5000 }, { metri: 9000 }, { metri: 600 }, { combo: 1e6 }]) expect(credibile({ ...v, ...x }, 'terra'), JSON.stringify(x)).toBe(false);
+  });
+  test('i voli fatti con le regole vecchie, quelle più facili, non entrano', () => {
+    const v = { punti: 90_000, vermi: 200, combo: 30, metri: 1540, tempo: 84 }, leggi = (m: number): Voce | null => leggiVoce('a', 1, scriviVoce('Vanda', v, { m, g: 'x', p: 'AAA' }), 'terra', 'b');
+    expect(leggi(MOTORE)?.punti).toBe(90_000); expect(leggi(1)).toBe(null); expect(leggi(0)).toBe(null);
   });
   test('soprannomi: quelli normali passano, insulti e dati personali no', () => {
     const v: Record<string, EsitoNome> = { 'Zia Pina': 'ok', Penelope: 'ok', Negroni: 'ok', 'Ugo_88': 'ok', Élodie: 'ok', X: 'corto', '  ': 'corto', 'Quindici lettere': 'lungo', cazzone: 'vietato', 'c4zz0': 'vietato', 'f u c k': 'vietato', 'mario@casa.it': 'segni', '3331234567': 'segni', '<b>ciao</b>': 'segni' };
