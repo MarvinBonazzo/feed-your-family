@@ -6,3 +6,7 @@
 *.webp binary
 *.opus binary
 *.m4a binary
+*.mp3 binary
+*.woff2 binary
+*.png binary
+*.jpg binary

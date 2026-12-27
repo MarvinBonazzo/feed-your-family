@@ -47,9 +47,9 @@ class Suono {
   volumi(): void {
     if (!this.c) return;
     const t = this.c.currentTime, v = dati.volumi;
-    this.musica.gain.setTargetAtTime(v.musica * v.musica * 0.62 * this.abbassa, t, 0.12);
-    this.effetti.gain.setTargetAtTime(v.effetti * v.effetti * 1.05, t, 0.02);
-    this.voci.gain.setTargetAtTime(v.voci * v.voci * 1.5, t, 0.02);
+    this.musica.gain.setTargetAtTime(v.musica * v.musica * 0.78 * this.abbassa, t, 0.12);
+    this.effetti.gain.setTargetAtTime(v.effetti * v.effetti * 1.2, t, 0.02);
+    this.voci.gain.setTargetAtTime(v.voci * v.voci * 2, t, 0.02);
   }
   prendi(f: string): Promise<AudioBuffer | null> {
     let p = pronti.get(f);
@@ -129,7 +129,7 @@ class Suono {
     n.buffer = b; n.playbackRate.value = tono;
     n.connect(alTelefono ? this.telefono : this.voci);
     this.voce = n;
-    this.piano(0.5);
+    this.piano(0.42);
     n.start();
     return { dura: b.duration / tono, fine: new Promise((ok) => { n.onended = () => { if (this.voce === n) { this.voce = null; this.piano(1); } ok(); }; }) };
   }

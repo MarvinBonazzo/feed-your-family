@@ -10,6 +10,7 @@ for blocco in re.split(r'\n(?=def |COSE = )', S):
         v = sorted(set(re.findall(r"da\('(\w+)'", blocco)))
         if v and m[1] != 'da': da[m[1]] = v
 for k, v in re.findall(r"\b(\w+)=D\('(\w+)'", S): da[k] = [v]
+da = {k: v for k, v in da.items() if os.path.exists(f'public/modelli/cose/{k}.glb')}
 NOSTRI = ['pianoforte', 'betoniera', 'frigorifero', 'transenna', 'materasso', 'tappeto', 'tubo', 'vassoio', 'telefono', 'calice']
 C = open('strumenti/blender/cast.py', encoding='utf8').read(); ns = {}
 exec(compile(C, 'cast', 'exec'), ns); P = ns['P']

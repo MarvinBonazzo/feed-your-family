@@ -18,7 +18,7 @@ Alleggeriti, ricotti e in parte combinati fra loro con Blender.
 | [binder_notebook](https://polyhaven.com/a/binder_notebook) <!-- polyhaven.com/a/binder_notebook --> | DaDrood | l_faldone |
 | [brass_candleholders](https://polyhaven.com/a/brass_candleholders) <!-- polyhaven.com/a/brass_candleholders --> | Tina | tavolata |
 | [cardboard_box_01](https://polyhaven.com/a/cardboard_box_01) <!-- polyhaven.com/a/cardboard_box_01 --> | Rahul Chaudhary | pendola, scatola |
-| [carrot_cake](https://polyhaven.com/a/carrot_cake) <!-- polyhaven.com/a/carrot_cake --> | Greg Zaal, James Ray Cock | tavolata |
+| [carrot_cake](https://polyhaven.com/a/carrot_cake) <!-- polyhaven.com/a/carrot_cake --> | Greg Zaal, James Ray Cock | tavolata, l_torta |
 | [ceramic_vase_01](https://polyhaven.com/a/ceramic_vase_01) <!-- polyhaven.com/a/ceramic_vase_01 --> | James Ray Cock | l_vaso |
 | [chinese_cabinet](https://polyhaven.com/a/chinese_cabinet) <!-- polyhaven.com/a/chinese_cabinet --> | Kirill Sannikov | armadio_c |
 | [concrete_road_barrier](https://polyhaven.com/a/concrete_road_barrier) <!-- polyhaven.com/a/concrete_road_barrier --> | Amal Kumar | barriera_a |
@@ -38,8 +38,7 @@ Alleggeriti, ricotti e in parte combinati fra loro con Blender.
 | [rubber_boots](https://polyhaven.com/a/rubber_boots) <!-- polyhaven.com/a/rubber_boots --> | L | l_stivale |
 | [sofa_02](https://polyhaven.com/a/sofa_02) <!-- polyhaven.com/a/sofa_02 --> | Kirill Sannikov | divano_b |
 | [sofa_03](https://polyhaven.com/a/sofa_03) <!-- polyhaven.com/a/sofa_03 --> | Fran Calvente | divano_d |
-| [strawberry_chocolate_cake](https://polyhaven.com/a/strawberry_chocolate_cake) <!-- polyhaven.com/a/strawberry_chocolate_cake --> | Kuutti Siitonen | tavolata, l_torta |
-| [vintage_cabinet_01](https://polyhaven.com/a/vintage_cabinet_01) <!-- polyhaven.com/a/vintage_cabinet_01 --> | Rico Cilliers | armadio_a |
+| [strawberry_chocolate_cake](https://polyhaven.com/a/strawberry_chocolate_cake) <!-- polyhaven.com/a/strawberry_chocolate_cake --> | Kuutti Siitonen | tavolata |
 | [vintage_grandfather_clock_01](https://polyhaven.com/a/vintage_grandfather_clock_01) <!-- polyhaven.com/a/vintage_grandfather_clock_01 --> | Yann Kervran, James Ray Cock | pendola |
 | [vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) <!-- polyhaven.com/a/vintage_suitcase --> | Maximilian Schuster | pendola, l_valigia |
 | [wine_bottles_01](https://polyhaven.com/a/wine_bottles_01) <!-- polyhaven.com/a/wine_bottles_01 --> | Rico Cilliers, Jurita Burger | tavolata |
