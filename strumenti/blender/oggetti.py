@@ -46,6 +46,13 @@ def zincato(nome='zincato', c=(.56, .57, .58)):
     nt.links.new(misto(nt, rampa(nt, rumore(nt, 7, 8, .7), .54, .7), f, (.26, .2, .16)), b.inputs['Base Color']); nt.links.new(misto(nt, rumore(nt, 11, 7), (.3,) * 3, (.62,) * 3), b.inputs['Roughness']); return m
 def acciaio(nome='acciaio', c=(.6, .61, .62)):
     m, nt, b = nodi(nome, c, .3, 1.0); s = rumore(nt, 2.2, 8, .75, stira=(90, 90, 1.2)); nt.links.new(misto(nt, s, tuple(x * .82 for x in c), tuple(min(1, x * 1.12) for x in c)), b.inputs['Base Color']); nt.links.new(misto(nt, misto(nt, .5, s, rumore(nt, 5, 7, .7)), (.2,) * 3, (.5,) * 3), b.inputs['Roughness']); rilievo(nt, b, s, .04, .001); return m
+def ditate(m):
+    """aloni, ditate vicino alle maniglie e sporco in basso: l'acciaio di una cucina vera"""
+    nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); L = nt.links; t = nt.nodes.new('ShaderNodeTexCoord'); q = nt.nodes.new('ShaderNodeSeparateXYZ'); L.new(t.outputs['Object'], q.inputs[0])
+    vecchio, ruv = b.inputs['Base Color'].links[0].from_socket, b.inputs['Roughness'].links[0].from_socket
+    alone = rampa(nt, rumore(nt, 3.2, 6, .7), .46, .66); basso = rampa(nt, q.outputs['Z'], .1, .55, (1, 1, 1, 1), (0, 0, 0, 1)); macchia = rampa(nt, rumore(nt, 13, 4, .6), .52, .64)
+    L.new(misto(nt, misto(nt, .4, (0, 0, 0), alone), misto(nt, misto(nt, .45, (0, 0, 0), basso), vecchio, (.23, .2, .17)), (.27, .28, .3)), b.inputs['Base Color'])
+    L.new(misto(nt, misto(nt, .6, (0, 0, 0), macchia), ruv, (.62,) * 3), b.inputs['Roughness'])
 def lacca(nome='lacca', c=(.012, .011, .012)):
     m, nt, b = nodi(nome, c, .1); p = rampa(nt, rumore(nt, 4, 9, .75), .5, .78); nt.links.new(misto(nt, p, (.07,) * 3, (.34,) * 3), b.inputs['Roughness']); nt.links.new(misto(nt, misto(nt, .16, (0, 0, 0), p), c, (.3, .28, .25)), b.inputs['Base Color']); return m
 def stoffa(nome, c, trama=420, pieghe=.5, righe=None):
@@ -146,7 +153,7 @@ def betoniera():
     o.append(tubo([(-.62, .72 + math.cos(i / 16 * 2 * math.pi) * .27, .98 + math.sin(i / 16 * 2 * math.pi) * .27) for i in range(16)], .017, a, True)); o.append(tornio([(0, 0), (.3, 0), (.26, .04), (.12, .07), (0, .075)], c, 20, None, (.1, .06, 0)))
     return o, 1024, 8000
 def frigorifero():
-    s, n, g = acciaio(), nodi('plastica', (.03, .03, .032), .4)[0], nodi('guarnizione', (.06, .06, .065), .7)[0]; v = vernice('lato', (.17, .17, .18), usura=.25, sporco=.3)
+    s, n, g = acciaio('acciaio_usato', (.52, .535, .55)), nodi('plastica', (.03, .03, .032), .4)[0], nodi('guarnizione', (.06, .06, .065), .7)[0]; ditate(s); v = vernice('lato', (.17, .17, .18), usura=.25, sporco=.3)
     o = [scatola(0, .38, .06, 1.42, .62, 1.82, v, .012), scatola(-.36, .035, .1, .7, .07, 1.18, s, .022, 3), scatola(.36, .035, .1, .7, .07, 1.18, s, .022, 3), scatola(0, .06, .09, 1.4, .04, 1.79, g, 0), scatola(-.36, .035, 1.3, .7, .07, .56, s, .022, 3), scatola(.36, .035, 1.3, .7, .07, .56, s, .022, 3), scatola(0, .3, 0, 1.36, .56, .07, n, .01)]
     for x in (-.055, .055): o += [cil((x, -.05, .35), (x, -.05, 1.15), .014, s), cil((x, -.05, .4), (x, .01, .4), .01, s), cil((x, -.05, 1.1), (x, .01, 1.1), .01, s), cil((x, -.05, 1.38), (x, -.05, 1.72), .014, s), cil((x, -.05, 1.42), (x, .01, 1.42), .01, s), cil((x, -.05, 1.68), (x, .01, 1.68), .01, s)]
     o += [scatola(-.4, -.002, .72, .24, .012, .36, n, .02), scatola(-.4, -.008, .98, .16, .01, .07, nodi('schermo', (.02, .09, .14), .08)[0], .004), scatola(-.4, -.012, .74, .2, .05, .02, s, .004)]
@@ -171,13 +178,13 @@ def materasso():
     c = stoffa('cuscino', (.84, .83, .8), 380, .5); me = bpy.data.meshes.new('p'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(.62, .4, .17), verts=bm.verts); bm.to_mesh(me); bm.free(); p = morbido(ogg('p', me, c), 3); p.data.transform(Matrix.Translation((.2, 1.62, .5)) @ Euler((.1, .06, .3)).to_matrix().to_4x4()); o.append(p)
     return [x for x in o if x], 1024, 3400
 def tovaglia(w, l, h, m, onde=9):
-    me = bpy.data.meshes.new('t'); bm = bmesh.new(); nx, ny = 10, 44; giro = []
+    me = bpy.data.meshes.new('t'); bm = bmesh.new(); nx, ny = 18, 84; giro = []
     per = [(-w / 2 + w * i / nx, 0) for i in range(nx)] + [(w / 2, l * i / ny) for i in range(ny)] + [(w / 2 - w * i / nx, l) for i in range(nx)] + [(-w / 2, l - l * i / ny) for i in range(ny)]; N = len(per)
     righe = []
     for j, z in enumerate((h + .004, h - .012, h - .1, h - .25, h - .42, h - .56, h - .66)):
         r = []
         for i, (x, y) in enumerate(per):
-            u = i / N * 2 * math.pi; k = max(0, (h - z) / .66); f = (.045 * math.sin(u * onde * 3.0 + 1.3 * math.sin(u * 5)) + .02 * math.sin(u * 47)) * k ** .8 + .03 * k + (.012 if j else 0); c = Vector((x, y - l / 2)); d = Vector((x / (w / 2), (y - l / 2) / (l / 2))); d = Vector((d.x if abs(d.x) > .999 else 0, d.y if abs(d.y) > .999 else 0)); d = d.normalized() if d.length else Vector((0, 0)); r.append(bm.verts.new((x + d.x * f, y + d.y * f, z + (.02 * math.sin(u * onde * 3 + .5) * k if j == 6 else 0))))
+            u = i / N * 2 * math.pi; k = max(0, (h - z) / .66); f = (.07 * math.sin(u * onde * 3.0 + 1.9 * math.sin(u * 5)) * (.65 + .35 * math.sin(u * 7 + 1)) + .028 * math.sin(u * 47)) * k ** .7 + .05 * k + (.012 if j else 0); c = Vector((x, y - l / 2)); d = Vector((x / (w / 2), (y - l / 2) / (l / 2))); d = Vector((d.x if abs(d.x) > .999 else 0, d.y if abs(d.y) > .999 else 0)); d = d.normalized() if d.length else Vector((0, 0)); r.append(bm.verts.new((x + d.x * f, y + d.y * f, z + (.03 * math.sin(u * onde * 3 + .5) * k if j == 6 else 0))))
         righe.append(r)
     for a, b in zip(righe, righe[1:]):
         for i in range(N): bm.faces.new((a[i], a[(i + 1) % N], b[(i + 1) % N], b[i]))

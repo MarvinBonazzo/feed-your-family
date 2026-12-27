@@ -81,6 +81,7 @@ In due file (`elvs_unkempt_french_braid`, `grinsegold_beard_sigmund_wip`) è rim
 | `male_worksuit01` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `middleage_african_female` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `middleage_african_male` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
+| `middleage_asian_female` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `middleage_asian_male` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `middleage_caucasian_male` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `mindfront_kimono` | Mindfront | [dress01](https://static.makehumancommunity.org/assets/assetpacks/dress01.html) | http://www.makehumancommunity.org/node/3171 |
@@ -104,7 +105,6 @@ In due file (`elvs_unkempt_french_braid`, `grinsegold_beard_sigmund_wip`) è rim
 | `short04` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `spamrakuen_sagerfrogs_glasses_01` | spamrakuen | [glasses01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | http://www.makehumancommunity.org/node/3331 |
 | `spamrakuen_sagerfrogs_glasses_02` | spamrakuen | [glasses01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | http://www.makehumancommunity.org/node/3332 |
-| `spamrakuen_sagerfrogs_glasses_03` | spamrakuen | [glasses01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | http://www.makehumancommunity.org/node/3333 |
 | `spamrakuen_sagerfrogs_glasses_04` | spamrakuen | [glasses01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | http://www.makehumancommunity.org/node/3334 |
 | `spamrakuen_tbm_glasses_frames_01` | spamrakuen | [glasses01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | http://www.makehumancommunity.org/node/3330 |
 | `teeth_base` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
@@ -125,7 +125,6 @@ In due file (`elvs_unkempt_french_braid`, `grinsegold_beard_sigmund_wip`) è rim
 | `toigo_suit_with_dinner_jacket` | MargaretToigo | [suits01](https://static.makehumancommunity.org/assets/assetpacks/suits01.html) | http://www.makehumancommunity.org/node/1746 |
 | `toigo_wool_pants` | MargaretToigo | [pants01](https://static.makehumancommunity.org/assets/assetpacks/pants01.html) | http://www.makehumancommunity.org/node/1194 |
 | `young_african_female` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
-| `young_asian_female` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `young_caucasian_male` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 
 ## Movimenti, CMU Graphics Lab

@@ -1,5 +1,6 @@
 """Le voci del gioco, fatte sul PC. Nessuna imita una persona vera: il timbro di partenza di ognuna nasce da un'altra voce sintetica (Kokoro), ritoccata.
    python strumenti/voci/genera.py prova        confronta Kokoro e Chatterbox sugli stessi 5 testi
+   python strumenti/voci/genera.py rifai en/f/con_5 …   riprova solo queste, con semi nuovi, finche' tornano
    python strumenti/voci/genera.py tutto [it|en] [m|f]   genera, trascrive, rifa quello che non torna; riprende da dove era arrivato
 """
 import sys, os, json, re, time, unicodedata, random
@@ -83,6 +84,19 @@ if __name__ == '__main__':
                     a = rifila(a, sr); r = rilievi(a, sr, l, t['t']); m, h = melodia(a, sr); R.append((r['e'], r['n'], m, h, r['v'], dt)); sf.write(f"{DOVE}/prova_{chi}_{l}_{x}_{t['id']}.wav", a, sr)
                 R = np.array(R); print(l, x, chi.ljust(10), f"parole sbagliate {int(R[:, 0].sum())}/{int(R[:, 1].sum())}  melodia {R[:, 2].mean():.1f} semitoni  altezza {R[:, 3].mean():.0f} Hz  {R[:, 4].mean():.0f} lettere/s  {R[:, 5].mean():.1f} s l'una", flush=True)
         print('memoria', round(torch.cuda.max_memory_allocated() / 1e9, 1), 'GB'); sys.exit()
+    if sys.argv[1] == 'rifai':
+        from impacca import voci
+        for t in testi:
+            k = f"{t['l']}/{t['x']}/{t['id']}"
+            if k not in sys.argv[2:]: continue
+            meglio = None
+            for giro in range(18):
+                a, sr = chatterbox(t['l'], t['t'], timbro(t['l'], t['x'], t['chi']), 5000 + giro * 91, enfasi=.4 + .06 * (giro % 4), cfg=.3 + .1 * (giro % 3), temp=.6 + .05 * (giro % 4)); a = rifila(a, sr); r = rilievi(a, sr, t['l'], t['t']); e = errori(voci(t['t'], t['l']), voci(r['s'], t['l']))
+                voto = e * 10 + (max(0, r['v'] - 19) + max(0, 8.5 - r['v']) if r['n'] > 3 else max(0, 5 - r['v']))
+                if meglio is None or voto < meglio[0]: meglio = (voto, a, sr, r['s'], r['d'])
+                if voto < 1: break
+            sf.write(f'{DOVE}/{k}.wav', meglio[1], meglio[2]); print(k, giro + 1, 'giri, voto', round(meglio[0], 1), round(meglio[4], 1), 's:', meglio[3], flush=True)
+        sys.exit()
     vuole = sys.argv[2:]; diario = f'{DOVE}/diario_{"_".join(vuole) or "tutto"}.json'; D = json.load(open(diario, encoding='utf8')) if os.path.exists(diario) else {}
     t0 = time.time()
     for t in testi:

@@ -76,6 +76,37 @@ if R.get('cappello'):
     for o in pezzi:
         if R['capelli'] and R['capelli'] in fonte(o):
             bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > base_h], context='VERTS'); bm.to_mesh(o.data); bm.free(); print('SOTTO AL CAPPELLO', len(o.data.vertices))
+for nome, alto in R.get('taglia', {}).items():
+    # il gambale di una calza che bucherebbe i pantaloni
+    for o in pezzi:
+        if nome in fonte(o):
+            # il gambale si stringe attorno alla caviglia, dentro ai pantaloni, invece di essere tagliato
+            for blocco in ([o.data.vertices] if not o.data.shape_keys else [k.data for k in o.data.shape_keys.key_blocks]):
+                V = [v.co.copy() for v in blocco]
+                for lato in (1, -1):
+                    su = [i for i, c in enumerate(V) if c.z > alto and c.x * lato > 0]
+                    if not su: continue
+                    cx, cy = (sum(V[i][j] for i in su) / len(su) for j in (0, 1))
+                    for i in su: k = 1 - .45 * min(1, (V[i].z - alto) / .03); blocco[i].co = (cx + (V[i].x - cx) * k, cy + (V[i].y - cy) * k, V[i].z)
+            print('STRETTO', nome, 'da', alto)
+for o in pezzi:
+    if R.get('gonna') and R['gonna'] in fonte(o):
+        # una gonna segue le due gambe insieme, passando dolcemente dall'una all'altra: cosi' non si apre in mezzo
+        g = {n: o.vertex_groups.get(n) or o.vertex_groups.new(name=n) for n in ('pelvis', 'thigh_l', 'thigh_r')}
+        M = o.matrix_world; P = np.array([M @ v.co for v in o.data.vertices]); basso = P[:, 2].min(); anca = basso + (P[:, 2].max() - basso) * R.get('anca', .56); piede = lambda n: float(np.mean([P[v.index][0] for v in o.data.vertices if any(q.group == g[n].index and q.weight > .5 for q in v.groups)] or [0]))
+        verso = 1 if piede('thigh_l') >= piede('thigh_r') else -1; print('GONNA', round(basso, 3), round(anca, 3), verso)
+        for v in o.data.vertices:
+            x, y, z = P[v.index]; a = min(1, max(0, (anca - z) / .22)); a = a * a * (3 - 2 * a)
+            if a <= 0: continue
+            s = min(1, max(0, .5 + verso * x / .22)); s = s * s * (3 - 2 * s); vecchi = [(q.group, q.weight) for q in v.groups]
+            for i, w in vecchi: o.vertex_groups[i].add([v.index], w * (1 - a), 'REPLACE')
+            for n, w in (('pelvis', .04), ('thigh_l', .96 * s), ('thigh_r', .96 * (1 - s))): g[n].add([v.index], w * a, 'ADD')
+        # le cosce sotto alla gonna non si vedono mai: toglierle evita che spuntino a ogni passo
+        for c in pezzi:
+            gg = {c.vertex_groups[n].index for n in ('thigh_l', 'thigh_r', 'calf_l', 'calf_r') if n in c.vertex_groups}
+            if c is o or 'body' not in c.name.lower() and c is not corpo: continue
+            via = [v.index for v in c.data.vertices if basso + .09 < (c.matrix_world @ v.co).z < anca + .02 and sum(q.weight for q in v.groups if q.group in gg) > .6]
+            bm = bmesh.new(); bm.from_mesh(c.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in via], context='VERTS'); bm.to_mesh(c.data); bm.free(); print('COSCE', c.name, len(via))
 # ------------------------------------------------------------ colori: ogni pezzo ha il suo posto su un foglio 2048 (pieno) o 1024 (ritagliato)
 def mappe(mhmat):
     d = os.path.dirname(mhmat); r = {}
