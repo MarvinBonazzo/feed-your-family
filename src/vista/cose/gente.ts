@@ -23,7 +23,7 @@ export function persona(id: PersonaId, piena: boolean, campioni: number): Promis
 }
 async function carica(id: PersonaId, piena: boolean, campioni: number): Promise<Modello> {
   const u = base + id, [g, s, c, n, o, t] = await Promise.all([gltf.loadAsync(u + (piena ? '.glb' : '_t.glb')), fetch(u + '.json').then((r) => r.json()), immagine(`${u}_c${piena ? 2 : 1}.webp`, true), immagine(`${u}_n.webp`, false), immagine(`${u}_o.webp`, false), immagine(`${u}_t${piena ? 2 : 1}.webp`, true)]);
-  const corpo = materialePersona({ colore: c, rilievo: n, orm: o }), capelli = materialeCapelli(t, campioni);
+  const corpo = materialePersona({ colore: c, rilievo: n, orm: o }), capelli = materialeCapelli(t, campioni, c);
   g.scene.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isMesh) return; m.material = /taglio/.test(m.name) || /taglio/.test(m.parent?.name ?? '') ? capelli : corpo; m.frustumCulled = false; m.castShadow = /pieno/.test(m.name) || /pieno/.test(m.parent?.name ?? ''); m.receiveShadow = true; });
   return { tt: [c, n, o, t], mm: [corpo, capelli], scena: g.scene, alto: s.alto, clip: Object.fromEntries(g.animations.map((a) => [a.name, { c: a, vel: s.clip[a.name]?.vel ?? 1 }])) };
 }
