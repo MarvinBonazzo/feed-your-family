@@ -170,7 +170,7 @@ export class Schermi {
     };
     const l = await this.p.classifica(id, disegna);
     if (giro !== this.giro || !corpo.isConnected) return;
-    if (l.voci.length) disegna(l); else { nota.textContent = l.risposte || l.soloQui ? C.vuota : C.spenta; if (!nota.isConnected) corpo.replaceChildren(nota); }
+    if (l.voci.length) disegna(l); else { nota.textContent = l.risposte ? C.vuota : C.spenta; if (!nota.isConnected) corpo.replaceChildren(nota); }
   }
   /** due tocchi, il secondo dopo aver letto cosa succede */
   private cancellazione(): HTMLElement {

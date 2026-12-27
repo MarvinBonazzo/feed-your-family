@@ -47,15 +47,18 @@ test('le carte dei poteri: si scelgono con gli stessi due comandi @tutti', async
 test('si perde, si accartoccia, e in meno di un secondo si riparte @tutti', async ({ page: g }) => {
   const e = await apri(g, { prima: ESPERTO }); await parte(g, 'mare', { passo: 3 });
   await g.waitForFunction(() => window.app.stato === 'fine', null, { timeout: 90_000 }); await expect(g.locator('.fine.perso')).toBeVisible({ timeout: 4000 });
-  const [colpi, vita] = await g.evaluate(() => [window.app.partita.volo.colpi, window.app.partita.volo.vita]); expect(vita).toBe(0); expect(colpi).toBeGreaterThanOrEqual(4); expect(colpi).toBeLessThanOrEqual(8);
+  const [colpi, vita, scudi] = await g.evaluate(() => { const v = window.app.partita.volo; return [v.colpi, v.vita, Object.keys(v.gradi).length]; }); expect(vita).toBe(0); expect(colpi).toBeGreaterThanOrEqual(4);
+  // chi sta fermo prende da cinque a otto colpi; un potere raccolto per caso può allungargli la vita
+  if (!scudi) expect(colpi).toBeLessThanOrEqual(8);
   await g.evaluate(() => { window.app.passoProve = 1; });
-  const t = await g.evaluate(async () => { const b = document.querySelector<HTMLButtonElement>('.fine .bott [data-primo]')!, da = performance.now(); b.click(); while (!(window.app.stato === 'volo' && window.app.partita.volo.s > 0.2)) await new Promise((ok) => requestAnimationFrame(ok)); return performance.now() - da; });
+  const t = await g.evaluate(async () => { const b = document.querySelector<HTMLButtonElement>('.fine .bott [data-primo]')!, da = performance.now(), prima = window.app.partita; b.click(); while (!(window.app.stato === 'volo' && window.app.partita !== prima && window.app.partita.volo.t > 0.1 && window.app.partita.volo.t < 1)) await new Promise((ok) => requestAnimationFrame(ok)); return performance.now() - da; });
   console.log(`si riparte in ${Math.round(t)} millisecondi`); expect(t).toBeLessThan(1000);
   expect(await g.evaluate(() => [window.app.partita.volo.vita, window.app.partita.volo.vermi, window.app.partita.volo.punti < 200])).toEqual([100, 0, true]);
   pulito(e);
 });
 test('il primo volo insegna in quindici secondi, giocando @tutti', async ({ page: g }, info) => {
   const e = await apri(g); await g.locator('[data-primo]').first().click(); await stato(g, 'volo'); await expect(g.locator('.lezione')).toBeVisible();
+  await g.waitForFunction(() => document.getElementById('velo')!.classList.contains('via')); await g.waitForTimeout(500);
   const dove = await g.evaluate(() => { const r = document.querySelector('.lezione .cosa')!.getBoundingClientRect(); return [r.left, innerWidth - r.right]; }); expect(Math.min(...dove)).toBeGreaterThanOrEqual(0);
   expect(await g.locator('.lezione .dito').count()).toBe(info.project.name === 'telefono' ? 1 : 0);
   if (info.project.name === 'telefono') { const d = await dito(g); await d('giu', 200, 640); for (const s of [-1, 1, -1, 1]) { for (let j = 0; j < 5; j++) await d('muove', 200 + (s > 0 ? j - 5 : -j - 1) * 11, 640); await g.waitForTimeout(250); } await d('su'); } else for (const k of ['a', 'd', 'ArrowLeft', 'ArrowRight']) { await g.keyboard.press(k); await g.waitForTimeout(250); }

@@ -1,46 +1,48 @@
 # Decisioni
 
-Le richieste fatte a voce da Marvin durante il lavoro valgono più di `PROMPT.md`.
+Vale `PROMPT.md`. Qui c'è quello che ho scelto io quando mancava un dettaglio, e perché.
 
-## Richieste di Marvin (27/12/2026)
+## Richieste di Marvin a voce
 
-- **Pubblicazione su GitHub**: a gioco finito e verificato lo carica Claude nel repository pubblico `wanna-kiss` (account MarvinBonazzo) e attiva GitHub Pages. Sostituisce, solo per GitHub, la regola di `PROMPT.md` che lasciava il passaggio a `PUBBLICA.bat`. `PUBBLICA.bat` va creato lo stesso.
-- **README**: contiene il link per giocare, messo dopo aver controllato che funzioni online.
-- **Fine partita**: un solo campo, il soprannome, e il pulsante "Carica". Niente account, niente altri dati, nessun passaggio in più. Il soprannome resta ricordato sul dispositivo e si può cambiare.
-- **Classifica mondiale come in "Permesso!"**: niente Cloudflare, niente server, niente account. Ogni punteggio è firmato da una chiave nata sul dispositivo e copiato in più archivi pubblici della rete Nostr. Sostituisce in `PROMPT.md` Workers, D1, `wrangler` (sezioni 0.7, 2, 9, 14) e la parte Cloudflare di `PUBBLICA.bat`.
-  - Il codice parte da quello di `permesso-gioco`, che è di Marvin; quel repository non viene toccato.
-  - I controlli che faceva il server li fa chi legge: firma valida, punti plausibili, e la partita rigiocata dall'inizio con seme e comandi registrati. Per questo la simulazione è deterministica, a passo fisso, separata dalla grafica.
-  - Cancellare i propri punteggi: la scheda viene sostituita con una vuota e si chiede la cancellazione agli archivi. Il gioco non la mostra più, ma un archivio pubblico può conservarne copia: va scritto in `CONSEGNA.md`.
-  - Le prove usano solo un archivio finto locale: mai scrivere punteggi finti in quelli veri.
+- **Fine partita**: un solo campo, il soprannome, e "Carica". Niente account, niente altri dati, nessun passaggio in più.
+- **Classifica mondiale come in "Permesso!"**, senza registrazioni e senza server da mantenere. `PROMPT.md` chiede anche un server su Cloudflare: ci sono tutti e due. Se `PUBBLICA.bat` trova l'accesso a Cloudflare accende il server e scrive il suo indirizzo in `src/classifica/indirizzo.ts`; se si salta, i punteggi passano da cinque archivi pubblici della rete Nostr; se non risponde nessuno, restano sul dispositivo e partono dopo.
 
 ## Strumenti
 
-- **Node 24 LTS dentro `.tools/node`**: sul PC è attivo Node 20 tramite nvm, usato da altri progetti; wrangler 4 richiede almeno la 22.19. Quello globale non viene toccato. I file `.bat` devono usare quello locale e, se manca, scaricarlo.
-- **Identità git solo locale**: indirizzo noreply di GitHub impostato in questo repository, non in quello globale.
-- **Tutto dentro la cartella**: configurazione ed estensioni di Blender (`BLENDER_USER_RESOURCES`), browser di Playwright e modelli vocali stanno in `.tools/` e `modelli_vocali/`, impostati da `strumenti/ambiente.sh`.
+- **Node 24 dentro `.tools/node`**: sul PC c'è Node 20, usato da altri progetti, e non viene toccato. I file `.bat` usano quello di questa cartella.
+- **Tutto dentro la cartella**: impostazioni di Blender, browser delle prove, librerie Python. Li prepara `strumenti/ambiente.sh`.
+- **Fuori dal repository**: `PROMPT.md`, `AVVIA.bat`, `avvia.ps1` e i segnaposto del lavoro. Non servono a giocare né a ricostruire il gioco.
+- **Identità git solo locale**, con l'indirizzo noreply di GitHub.
 
-## Repository
+## Regole del volo
 
-- **Fuori dal repository**: `PROMPT.md`, `AVVIA.bat` e `avvia.ps1`. Sono istruzioni di lavoro, non servono a giocare né a ricostruire il gioco, e una volta pubblicate resterebbero nella cronologia.
+- **Passo fisso, 120 al secondo, e un seme**: lo stesso volo con gli stessi comandi dà sempre lo stesso risultato. Serve alla classifica, che rigioca ogni punteggio.
+- **Tutto è funzione della strada fatta, mai dell'orologio**: un ostacolo che si muove arriva nel punto deciso anche se il telefono rallenta.
+- **Il percorso si controlla da solo mentre nasce** (`src/gioco/tracciato.ts`): dopo ogni pezzo guarda se ogni pericolo si vede almeno due secondi prima, con lo schermo largo e con il telefono in piedi. Se una curva o un dosso lo nasconde, rifà gli ultimi due pezzi più dolci. Le regole non sanno niente delle curve: per loro la strada è dritta.
+- **Chi vola resta sempre in un punto comodo dello schermo**: nelle picchiate e nelle salite l'obiettivo si china, così sotto resta il posto per i pensieri e, sul telefono, per il dito.
+- **Cinque o sei colpi** per perdere, tutti di forza simile: con danni molto diversi la barra della vita non si capiva.
+- **Ogni livello contiene tutte le famiglie di pericoli**: calamità, animali, natura, oggetti, persone. Da metà strada chi non si è ancora visto passa davanti.
+- **Le combo moltiplicano al massimo per 8**, e nessun volo onesto supera 700 punti al metro: oltre quel limite la classifica non accetta.
+- **Attraversare un pericolo mentre si è invulnerabili non è una schivata.**
+- **Le carte aiutano ad arrivare alle fusioni**: un potere già iniziato esce più spesso, e ancora di più se il suo compagno è al massimo.
+- **Durante la scelta il tempo quasi si ferma** e dopo quattro secondi si conferma da sola: nessuno resta bloccato.
 
-## Gioco
+## Aspetto
 
-- **Prova dei punteggi**: ogni partita nasce da un gettone legato alla chiave di chi gioca; insieme al punteggio si manda la lista dei comandi, e chi legge la classifica rigioca la partita con le regole congelate in `public/arbitri/1.js`. Se un giorno cambiano le regole dei punti si alza `MOTORE` in `src/arbitro/motore.ts` e si lancia `npm run arbitro`: i vecchi arbitri restano, perché giudicano le partite vecchie.
-- **Chi preme a ritmo d'orologio viene rifiutato**: è la firma di un programma, non di una mano. Non ferma chi si impegna a imitarne una, e va detto.
-- **Ogni strada generata è superabile**: lo dimostra una ricerca che usa gli stessi quattro comandi di chi gioca (`src/gioco/cerca.ts`), su 1.000 strade per livello.
-- **Corsa infinita**: prende in prestito a turno i mondi già baciati. La persona amata corre davvero davanti; dopo 60 km ci si bacia.
-- **Prezzi**: tarati con giocatori simulati (`alle prime armi` 6.000-10.000 punti a partita, `medio` 16.000-34.000, `bravo` 18.000-76.000). Il primo vestito costa 3.000: si compra dopo una partita.
-- **`GIOCA.bat`** non accende nessuna classifica locale: quella mondiale non ha un server, il gioco sul PC usa la stessa di quello online.
-- **`PUBBLICA.bat`** non parla con Cloudflare: non serve più.
+- **Disegnato e vero sono due mondi**: sfondo, uccello, vermi e famiglia sono a pennarello, generati da `Penna` con una mano che trema; i pericoli nascono con lo stesso pennarello e diventano veri davanti agli occhi (`src/vista/trasforma.ts`). Il disegno nasce dal profilo del modello, così combacia.
+- **Le calamità hanno ognuna la sua regia**: pochi motori (fiamme, fumo, polvere e spruzzi simulati in Blender; liquidi; crepe; massi; fulmini; vortici) usati in modi diversi.
+- **Modelli in un formato proprio** (`.cosa`): geometria compressa e movimenti cotti in una texture, così venti animali animati pesano meno di una fotografia grande.
+- **Animali CC BY o CC0** presi da Sketchfab, licenza ricontrollata una per una sulla pagina originale. Scartati quelli presi da altri giochi e quelli con licenze che vietano l'uso o la modifica.
+- **Mai più di tre lampi forti al secondo**, uno solo con "meno lampi". Li conta un unico punto del codice, che dice di no al quarto.
+- **Due fogli per cambiare ambiente** nel volo infinito: quello nuovo entra mentre il vecchio si allontana, senza caricamenti.
+- **La grafica scende da sola** se il gioco rallenta. Fra realismo e fluidità vince la fluidità.
 
-## Grafica
+## Suoni
 
-- **WebGPU con ripiego su WebGL2**, scelto da Three.js. La grafica automatica parte dal tipo di dispositivo e scende da sola se il gioco rallenta.
-- **Texture in WebP e non KTX2**: a parità di aspetto pesano un terzo da scaricare, e il limite che conta sul telefono è il primo caricamento. Gli oggetti di un livello finito si scaricano dalla memoria.
-- **Persone**: MPFB in Blender, pelle e vestiti cotti in poche texture, movimenti da riprese CMU, cadute con fisica semplice.
+- **Nessuna voce.** I pensieri si leggono, e compaiono solo se davanti c'è strada facile per tutto il tempo che serve a leggerli.
+- **Un brano per ambiente in otto strati** lunghi uguali, che partono insieme e cambiano solo di volume: basso e batteria sempre, arpeggio e tema con le combo, battito e vuoto con poca vita. Li compone `strumenti/audio/componi.py`.
 
-## Voci
+## Chi giocava prima
 
-- **Chatterbox e non Kokoro**, sugli stessi 5 testi per voce: in italiano la melodia si muove di 5,1 semitoni contro 3,2 (uomo) e 3,9 contro 2,1 (donna), con pause più lunghe; Kokoro è più veloce ma legge. In inglese la differenza è minore. Licenze tutte e due libere (MIT, Apache 2.0).
-- **Nessuna voce vera imitata**: a Chatterbox serve un campione da cui prendere il timbro, e il campione è una voce sintetica di Kokoro, alzata o abbassata. Quattro timbri per lingua: chi corre e chi aspetta, uomo e donna.
-- **Controllo**: ogni file finito viene trascritto; se manca o cambia una parola si rigenera. L'esito è in `strumenti/voci/controllo.json`. I numeri detti a parole e trascritti in cifre valgono uguale.
+- Il saldo resta, e quello che era stato comprato viene rimborsato: gli accessori non sono più gli stessi.
+- Le classifiche ripartono. Le vecchie restano dove sono, non si mostrano e non si cancellano.

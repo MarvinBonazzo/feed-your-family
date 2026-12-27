@@ -55,10 +55,12 @@ export async function server(porta = 0): Promise<{ url: string; porta: number; c
 /** scritte tagliate, fuori dallo schermo o una sopra all'altra */
 export const scritteMale = (g: Page, dove: string): Promise<string[]> => g.evaluate((sel) => {
   const male: string[] = [], W = innerWidth, H = innerHeight, box: { s: string; r: DOMRect; e: Element }[] = [];
+  // quello che si sta ancora muovendo si guarda quando è arrivato
+  const mosse = document.getAnimations().filter((a) => a.playState === 'running' && a.currentTime !== null && (a.effect!.getComputedTiming().progress ?? 1) < 1).map((a) => (a.effect as KeyframeEffect).target!).filter(Boolean);
   for (const e of document.querySelectorAll(`${sel} *`)) {
     const s = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent!.trim()).join(' ').trim(), st = getComputedStyle(e);
-    if (!s || st.visibility === 'hidden' || st.display === 'none' || +st.opacity < 0.05 || !(e as HTMLElement).offsetParent && st.position !== 'fixed') continue;
-    const q = document.createRange(); q.selectNodeContents(e); const r = q.getBoundingClientRect(), corre = e.closest('.scorre, .schede, .menu, .pausa, .fine, .livelli');
+    if (!s || mosse.some((m) => m.contains(e)) || st.visibility === 'hidden' || st.display === 'none' || +st.opacity < 0.05 || !(e as HTMLElement).offsetParent && st.position !== 'fixed') continue;
+    const q = document.createRange(); q.selectNodeContents(e); const R = q.getBoundingClientRect(), vuoto = Math.max(0, ((q.getClientRects()[0]?.height ?? 0) - parseFloat(st.fontSize)) / 2), r = new DOMRect(R.x, R.y + vuoto, R.width, Math.max(0, R.height - vuoto * 2)), corre = e.closest('.scorre, .schede, .menu, .pausa, .fine, .livelli');
     if (!r.width || !r.height) continue;
     if (r.left < -1 || r.right > W + 1) { if (!e.closest('.schede')) male.push(`fuori di lato: "${s.slice(0, 50)}" ${Math.round(r.left)}..${Math.round(r.right)} su ${W}`); }
     if (!corre && (r.top < -1 || r.bottom > H + 1)) male.push(`fuori in altezza: "${s.slice(0, 50)}" ${Math.round(r.top)}..${Math.round(r.bottom)} su ${H}`);
@@ -71,5 +73,5 @@ export const scritteMale = (g: Page, dove: string): Promise<string[]> => g.evalu
     const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
     if (w > 6 && h > Math.min(a.r.height, b.r.height) * 0.45) { const x = Math.max(a.r.left, b.r.left) + w / 2, y = Math.max(a.r.top, b.r.top) + h / 2, su = document.elementFromPoint(x, y); if (su && (a.e.contains(su) || b.e.contains(su) || su.contains(a.e) && su.contains(b.e))) male.push(`una sull'altra: "${a.s.slice(0, 30)}" e "${b.s.slice(0, 30)}"`); }
   }
-  return male;
+  return male.map((m) => m.replace(/[\d.,]*\d/g, '#'));
 }, dove);

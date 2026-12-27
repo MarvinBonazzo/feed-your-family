@@ -71,7 +71,7 @@ export class App implements Palcoscenico {
     this.dici(t().carico, 0);
     await fotogramma();
     try {
-      const v = this.q.get('q') as Livello | null;
+      const q = this.q.get('q'), v = (['bassa', 'media', 'alta'] as const).find((x) => x === q);
       this.palco = await Palco.crea(document.getElementById('tela') as HTMLCanvasElement, v ?? (dati.qualita === 'auto' ? (dati.autoQ ?? qualitaIniziale()) : dati.qualita));
     } catch (e) { console.warn(e); this.dici(t().errore); return; }
     this.chi = await archivio.chi();

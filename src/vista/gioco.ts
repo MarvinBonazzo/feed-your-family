@@ -170,6 +170,7 @@ export class VistaVolo {
     const ora = dt * c.tempo * p.lento;
     eroe.fatica = Math.max(0, 1 - c.vita / 45);
     eroe.muovi(p.x, c.v, ora);
+    this.occhio.muro = this.disastri.muro;
     this.occhio.segui(p.tracciato, s, p.x, eroe.velLaterale, c.v, dt, this.calmo);
     palco.corsa.value += ((c.stato === 'nido' ? 0 : this.occhio.velocita) - palco.corsa.value) * Math.min(1, dt * 3);
     this.cielo.aggiorna(palco.camera, this.quadro, dt);

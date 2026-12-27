@@ -95,7 +95,7 @@ export class Disastri {
 
   // ---------------------------------------------------------------- un fotogramma
   inizia(s: number, t: number, dt: number, quadro: number, camera: THREE.Camera): void {
-    this.s = s; this.t = t; this.dt = dt; this.quadro = quadro; this.scossa = 0; this.peso = 0; this.meta.setRGB(0, 0, 0); this.caldo = 0;
+    this.s = s; this.t = t; this.dt = dt; this.quadro = quadro; this.scossa = 0; this.peso = 0; this.muro = null; this.meta.setRGB(0, 0, 0); this.caldo = 0;
     this.sbuffi.inizia(); this.bozze.inizia(quadro); this.vortici.inizia(); this.onda?.inizia(); this.sole?.inizia(); this.abisso?.inizia(); for (const b of this.buchi.values()) b.inizia(quadro % 5);
     this.fulmini.quadro = quadro; this.fulmini.inizia(camera);
   }
@@ -141,7 +141,9 @@ export class Disastri {
   segno(t: Segno, m: number, x: number, w: number, l = w): void { this.segni.lascia(t, m, x, w, l); }
   bozza(q: Istante, x: number, d: number, larga: number, alta: number, fine: Fine, y = 0): void { if (q.esito > ESITO.passato) return; this.bozze.metti(q.o.tipo, x, y, q.m + d - this.s, larga, alta, q.vita, caso(q.o.seme, x), fine, { specchio: caso(q.o.seme, 9 + x) > 0.5 }); }
   apri(f: Fondo, q: Istante, xa: number, xb: number, da: number, db: number, apre: number, segno: number, prof: number): void { this.buco(f).metti(xa, xb, da - this.s, db - this.s, apre, segno, caso(q.o.seme, xa), prof); }
-  parete(plasma: boolean, x: number, verso: number, da: number, db: number, alta: number, vita: number, seme: number): void { this.muroDi(plasma).metti(x, verso, da - this.s, db - this.s, alta, vita, seme); }
+  /** il muro che sta di fianco a chi vola, se c'è: l'obiettivo deve restare dalla sua parte */
+  muro: { x: number; verso: number } | null = null;
+  parete(plasma: boolean, x: number, verso: number, da: number, db: number, alta: number, vita: number, seme: number, lontano = false): void { if (!lontano && vita > 0.3 && da - this.s < 13 && db - this.s > -3) this.muro = { x, verso }; this.muroDi(plasma).metti(x, verso, da - this.s, db - this.s, alta, vita, seme, lontano); }
   /** quello che sollevano animali e cose quando toccano terra */
   spara(tipo: Effetto, m: number, x: number, y: number, f: number): void {
     if (Math.random() > this.k + 0.25) return;
@@ -324,7 +326,7 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
     if (q.vita < 0.9) for (let i = 0; i < 2; i++) d.bozze.metti('onda', x + verso * (2.6 + i * 5), -0.2, q.o.m + 0.5 + i * 3 - d.s, 7.6, 6 + i, q.vita, caso(q.o.seme, i), 'cola', { specchio: verso < 0 });
     const v0 = Math.max(da, q.s - 6), v1 = Math.min(a, q.s + 80);
     d.parete(false, x + verso * 0.35, verso, v0, v1, H, v, q.o.seme * 0.001);
-    if (v > 0.25) for (let i = Math.floor(v0 / 5); i * 5 < Math.min(v1, q.s + 45); i++) { const m = i * 5 + 1, k = liscio(da, da + 7, m) * liscio(a, a - 8, m); if (k < 0.2) continue; const u = (q.t * 0.62 + caso(i, 2)) % 1; d.sbuffi.mostra('spruzzo', m - d.s, x - verso * 0.75, H * 0.74 * k * v, 1.9, u, { c: VAPORE, alfa: 0.75, gira: verso * 0.5 }); d.sbuffi.mostra('spruzzo', m - d.s + 0.6, x + verso * 0.1, -0.15, 1.9, (u + 0.4) % 1, { c: VAPORE, alfa: 0.9, base: 1 }); d.sbuffi.mostra('fumo', m - d.s + 1, x + verso * 2.6, H * 1.02 * k * v, 3, u, { c: VAPORE, alfa: 0.4 }); }
+    if (v > 0.25) for (let i = Math.floor(v0 / 5); i * 5 < Math.min(v1, q.s + 45); i++) { const m = i * 5 + 1, k = liscio(da, da + 7, m) * liscio(a, a - 8, m) * liscio(1, 5, m - d.s); if (k < 0.2) continue; const u = (q.t * 0.62 + caso(i, 2)) % 1; d.sbuffi.mostra('spruzzo', m - d.s, x - verso * 0.75, H * 0.74 * k * v, 1.9, u, { c: VAPORE, alfa: 0.75, gira: verso * 0.5 }); d.sbuffi.mostra('spruzzo', m - d.s + 0.6, x + verso * 0.1, -0.15, 1.9, (u + 0.4) % 1, { c: VAPORE, alfa: 0.9, base: 1 }); d.sbuffi.mostra('fumo', m - d.s + 1, x + verso * 2.6, H * 1.02 * k * v, 3, u, { c: VAPORE, alfa: 0.4 }); }
     if (v > 0.5) for (let i = d.quante(40); i > 0; i--) { const m = Math.max(da + 6, q.s + 4) + Math.random() * 26; if (m < a - 5) d.gocce.nasci('acqua', m, x - verso * 0.6, H * 0.8, -verso * fra(0.4, 3), fra(-1, 2), fra(-2, 1), fra(0.03, 0.09), 1.1, [0.7, 0.9, 0.95], { scia: 0.03 }); }
     if (v > 0.4 && d.una(q, 's')) d.rumore('acqua', 1.2, x);
   },

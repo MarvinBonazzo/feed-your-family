@@ -34,7 +34,7 @@ try {
   }
   # si ricompila solo se qualcosa e' cambiato
   $fatto = Get-Item 'dist\index.html' -ErrorAction SilentlyContinue
-  $nuovo = @(Get-ChildItem 'src', 'public' -Recurse -File) + @(Get-Item 'index.html', 'vite.config.ts', 'package.json') | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+  $nuovo = @(Get-ChildItem 'src', 'public', 'server' -Recurse -File) + @(Get-Item 'index.html', 'vite.config.ts', 'package.json') | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $fatto -or $nuovo.LastWriteTime -gt $fatto.LastWriteTime) {
     Write-Host '  Preparo il gioco...'
     & npx.cmd vite build --logLevel error

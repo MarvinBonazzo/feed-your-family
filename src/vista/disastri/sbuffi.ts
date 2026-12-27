@@ -49,7 +49,7 @@ export class Sbuffi {
     const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
     m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
     const P = attribute('position', 'vec3') as any, A = attribute('sa', 'vec4') as any, B = attribute('sb', 'vec4') as any, C = attribute('sc', 'vec4') as any, D = attribute('sd', 'vec4') as any, E = attribute('se', 'vec4') as any;
-    const vU = varying(vec4(0)) as any, vC = varying(vec4(0)) as any, vE = varying(vec4(0)) as any, vL = varying(vec3(0)) as any, vQ = varying(vec4(0)) as any, vH = varying(float(0)) as any;
+    const vU = varying(vec4(0)) as any, vC = varying(vec4(0)) as any, vE = varying(vec4(0)) as any, vL = varying(vec3(0)) as any, vQ = varying(vec4(0)) as any, vH = varying(float(0)) as any, vB = varying(float(0)) as any;
     // A: x y d larga | B: alta gira base alfa | C: uv dei due fotogrammi | D: lato del riquadro, miscela, seme | E: colore, arde (la parte intera è il lume a decimi)
     m.positionNode = Fn(() => {
       const c = piega(A.xyz).toVar(), su = gira(vec3(0, 1, 0), A.z).toVar(), qui = normalize(cameraPosition.sub(c)).toVar();
@@ -58,7 +58,7 @@ export class Sbuffi {
       const q = c.add(dx.mul(xr)).add(alto.mul(yr)).toVar();
       // quanto sta sopra al terreno: dove lo tocca sfuma, invece di finire con un taglio
       vH.assign(A.y.add(yr).sub(alteSuolo(A.x.add(xr), A.z.add(via.s), float(0)).max(-3)).add(smoothstep(5, 8, B.x).mul(40)));
-      const u = P.x.add(0.5), v = P.y.oneMinus();
+      const u = P.x.add(0.5), v = P.y.oneMinus(); vB.assign(B.z);
       vU.assign(vec4(u.mul(D.x), v.mul(D.y), D.z, D.w)); vC.assign(C); vE.assign(vec4(E.xyz, B.w)); vQ.assign(vec4(E.w, u, v, A.w));
       vL.assign(luceIn(c.add(alto.mul(B.x.mul(0.3)))));
       return q;
@@ -69,7 +69,9 @@ export class Sbuffi {
       const t = mix(texture(tex, vC.xy.add(uv)), texture(tex, vC.zw.add(uv)), vU.z).toVar();
       const lum = t.rgb.mul(t.rgb).toVar(), a = t.a.toVar();
       if (fini) { const n = trama(vec2(vQ.y.mul(vQ.w.mul(0.2).add(1)), vQ.z.mul(vQ.w.mul(0.2).add(1))).add(vU.w)).a as any; a.assign(clamp(a.mul(1.22).sub(n.mul(a.oneMinus()).mul(0.34)), 0, 1)); }
-      const orlo = smoothstep(0, 0.06, vQ.y).mul(smoothstep(1, 0.94, vQ.y)).mul(smoothstep(0, 0.05, vQ.z)).toVar(); a.mulAssign(orlo);
+      // il bordo del riquadro non si deve mai indovinare: sfuma largo e storto, anche sotto se la nuvola sta per aria
+      const st = trama(vec2(vQ.y.add(vU.w), vQ.z).mul(1.3)).rg.sub(0.5).mul(0.16) as any, eu = vQ.y.add(st.x), ev = vQ.z.add(st.y);
+      const orlo = smoothstep(0.02, 0.17, eu).mul(smoothstep(0.98, 0.83, eu)).mul(smoothstep(0.01, 0.13, ev)).mul(smoothstep(0.99, 0.84, ev).max(vB)).toVar(); a.mulAssign(orlo);
       a.mulAssign(smoothstep(-0.12, 0.5, vH)); a.mulAssign(vE.w);
       const giorno = luci.giorno as any, arde = maggiore(TSL.fract(vQ.x.add(0.0005)).sub(0.001), 0).mul(10) as any, lume = TSL.floor(vQ.x.add(0.0005)).mul(0.1) as any;
       const luce = giorno.mul(lum.r.mul(1.15).add(lum.g.mul(0.62)).add(0.16)).add(vL.mul(lum.g.mul(0.5).add(lum.r.mul(0.5)).add(0.35))).add((luci.lampo as any).mul(0.6));

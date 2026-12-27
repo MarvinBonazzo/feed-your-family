@@ -5,6 +5,7 @@ import { cerca } from '../../../src/gioco/cerca';
 import { livello, type CorsaId } from '../../../src/gioco/livelli';
 import { CORSIE, TIPI, dopoDi, inRotta, primaDi, quante, vitaDi, xDi, type Ostacolo } from '../../../src/gioco/regole';
 import { preavviso } from '../../../src/gioco/visibile';
+import { QUOTA, occhio, type Occhio } from '../../../src/gioco/occhio';
 import type { Percorso } from '../../../src/gioco/volo';
 import { Tracciato, type Mossa } from '../../../src/gioco/tracciato';
 
@@ -30,6 +31,12 @@ function strada(p: Percorso, fino: number): void {
   }
 }
 function vista(p: Percorso, tr: Tracciato, fino: number): void {
+  // chi vola resta nella parte bassa dello schermo ma mai sotto ai pensieri o al dito, in qualunque salita o picchiata
+  const E: Occhio = { x: 0, y: 0, z: 0, gx: 0, gy: 0, gz: 0, rollio: 0, campo: 60 };
+  for (const [aspetto, giu] of [[1.78, 0.62], [0.46, 0.46]] as const) for (const corsa of [0, 1]) for (let s = 0; s < fino; s += 12) {
+    occhio(tr, s, 0, aspetto, corsa, E); const y = Math.tan(Math.atan2(E.y - QUOTA, E.z) - Math.atan2(E.y - E.gy, Math.hypot(E.gx - E.x, E.z - E.gz))) / Math.tan((E.campo * Math.PI) / 360);
+    if (y > giu || y < 0.1) expect.fail(`seme ${p.seme}: a ${s} m chi vola sta a ${y.toFixed(2)} (${tr.pezzoIn(s).mossa})`);
+  }
   for (const [come, aspetto] of [['schermo largo', 1.78], ['telefono in piedi', 0.46]] as const) for (const o of p.ostacoli) {
     if (o.m > fino) break;
     const t = preavviso(tr, p, o, aspetto);

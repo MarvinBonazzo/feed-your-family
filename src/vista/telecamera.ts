@@ -17,6 +17,9 @@ export class Telecamera {
   private corsa = 0;
   private rPrima = 0;
   private gira = 0;
+  private riparo = 0;
+  /** un muro di fianco a chi vola: dove comincia e da che parte sta */
+  muro: { x: number; verso: number } | null = null;
   readonly occhio = new THREE.Vector3();
   readonly mira = new THREE.Vector3();
   constructor(readonly camera: THREE.PerspectiveCamera) {}
@@ -25,7 +28,7 @@ export class Telecamera {
   strattone(f: number): void { this.spinta = Math.max(this.spinta, f); }
   /** terremoto, boati: scossa che dura finché qualcuno la chiede */
   scuoti(f: number): void { this.trema = Math.max(this.trema, f); }
-  azzera(x = 0): void { this.x = x; this.inclina = this.urto = this.trema = this.spinta = this.corsa = this.gira = 0; this.rPrima = NaN; }
+  azzera(x = 0): void { this.x = x; this.inclina = this.urto = this.trema = this.spinta = this.corsa = this.gira = this.riparo = 0; this.muro = null; this.rPrima = NaN; }
   segui(tr: Tracciato, s: number, x: number, vx: number, v: number, dt: number, calmo: boolean): void {
     this.tempo += dt;
     this.x = verso(this.x, x, 9, dt);
@@ -33,6 +36,9 @@ export class Telecamera {
     this.urto = Math.max(0, this.urto - dt * 2.6);
     this.spinta = Math.max(0, this.spinta - dt * 2.8);
     const o = occhio(tr, s, this.x, this.camera.aspect, this.corsa, this.o, calmo), t = this.tempo, k = this.scosse, f = this.urto * this.urto * k, g = this.trema * k * 0.055, q = (n: number): number => Math.sin(t * (47 + n * 13) + n) * (f * 0.2 + g) + Math.sin(t * (21 + n * 7) + n * 2) * g;
+    // mai dentro al muro: ci si stringe dalla parte di chi vola
+    const M = this.muro, dentro = M ? (M.verso > 0 ? Math.min(0, M.x - 2.1 - o.x) : Math.max(0, M.x + 2.1 - o.x)) : 0;
+    this.riparo = verso(this.riparo, dentro, M ? 5 : 2.5, dt); o.x += this.riparo; o.gx += this.riparo * 0.6;
     // il rollio della strada arriva all'obiettivo in ritardo: per un attimo il mondo è storto
     const r = tr.angoli(s)[2] + tr.angoli(s)[4], dr = Number.isNaN(this.rPrima) || dt <= 0 ? 0 : (r - this.rPrima) / dt;
     this.rPrima = r;

@@ -7,8 +7,8 @@ const REGOLE = [
   ['chiave di un servizio', /\b(sk|rk|pk)[-_](live|test|ant|proj)[-_][A-Za-z0-9_-]{16,}/], ['token Hugging Face', /\bhf_[A-Za-z0-9]{30,}/], ['token Cloudflare', /cloudflare.{0,20}(token|key).{0,6}[=:]\s*["'][A-Za-z0-9_-]{35,}/i],
   ['password scritta', /(password|passwd|secret|api[_-]?key)["']?\s*[:=]\s*["'][^"'\s]{8,}["']/i], ['chiave Nostr', /\bnsec1[a-z0-9]{50,}/], ['cartella personale', /[A-Z]:[\\/]+Users[\\/]+[A-Za-z0-9]+/],
 ];
-/** indirizzi che possono comparire: quelli di servizio e quelli già pubblici degli autori citati */
-const POSTA = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, LECITA = /@(users\.noreply\.github\.com|anthropic\.com|example\.(com|org))$|^git@github\.com$/;
+/** indirizzi che possono comparire: quelli di servizio, e i due inventati con cui le prove controllano che non si possa usarli come soprannome */
+const POSTA = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g, LECITA = /@(users\.noreply\.github\.com|anthropic\.com|example\.(com|org))$|^(git@github\.com|a@b\.it|mario@casa\.it)$/;
 const FILE = /(^|\/)(\.env(\..*)?|\.dev\.vars|id_rsa|.*\.(pem|p12|pfx|key|keystore)|credentials\.json|PROMPT\.md|avvia\.ps1|AVVIA\.bat)$/;
 const trovati = new Set();
 const guarda = (dove, testo) => { for (const [n, r] of REGOLE) if (r.test(testo)) trovati.add(`${n} in ${dove}`); for (const m of testo.match(POSTA) ?? []) if (!LECITA.test(m)) trovati.add(`indirizzo di posta in ${dove}`); };

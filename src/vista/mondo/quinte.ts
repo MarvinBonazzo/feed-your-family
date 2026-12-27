@@ -59,7 +59,7 @@ export class Quinte {
   paura: { m: number; forza: number } = { m: -999, forza: 0 };
   constructor(private lato: number, private lingua: Lingua, private rado = 1) {}
   /** i cartelli si riscrivono nell'altra lingua */
-  parla(l: Lingua): void { this.lingua = l; for (const a of this.album.values()) { this.gruppo.remove(a.stuolo.mesh); a.stuolo.libera(); } this.album.clear(); this.temi.length = 0; }
+  parla(l: Lingua): void { this.lingua = l; for (const a of this.album.values()) { this.gruppo.remove(a.stuolo.mesh); a.stuolo.libera(); } this.album.clear(); }
   /** prepara i disegni di un ambiente; falso quando sono pronti */
   prepara(t: Tema, ms = 1e9, compila?: (o: THREE.Object3D) => void): boolean {
     let a = this.album.get(t.id);

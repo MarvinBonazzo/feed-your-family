@@ -1,32 +1,31 @@
 # Progressi
 
-**Da leggere per primo se il lavoro riparte**, insieme a `DECISIONI.md`.
+**Da leggere per primo se il lavoro riparte**, insieme a `PIANO-V2.md` e `DECISIONI.md`. Comanda `PROMPT.md`.
 
-## Fatto
-- [x] Preparazione (`PREPARAZIONE.md`, `PRONTO.md`).
-- [x] Regole, simulazione a passo fisso, strade sempre superabili (`src/gioco`).
-- [x] Omino a pennarello, vestiti, mondi di carta, persone e oggetti realistici (`src/vista`).
-- [x] Schermate, armadio, sei livelli più corsa infinita, sei baci e la sconfitta.
-- [x] Musica, rumori e voci nelle due lingue (`strumenti/audio`, `strumenti/voci`).
-- [x] Classifica mondiale senza server (`src/classifica`, `src/arbitro`).
-- [x] Prove delle regole (`test/unita`) e del gioco compilato (`test/gioco`), `npm run verifica`.
-- [x] Avvio con doppio clic, pubblicazione, `README.md`, `CONSEGNA.md`, `CREDITI.md`.
+## Fasi
+- [x] 1. Piano, pulizia, prove nuove.
+- [x] 2. Prototipo: uccello, due comandi, percorso, vermi, vita, nido.
+- [x] 3. Livello campione Vulcano.
+- [x] 4. Terra, Mare, Ghiaccio, Cielo, Spazio.
+- [x] 5. Poteri, volo infinito, negozio, classifica, tutorial, menu.
+- [ ] 6. Rifinitura, prestazioni, telefono, revisione con i voti, consegna.
 
 ## Come si riprende
 ```bash
-source strumenti/ambiente.sh   # Node, Blender, Playwright e Python di questa cartella
+source strumenti/ambiente.sh   # Node, Blender, browser e Python di questa cartella
 npm run dev                    # gioco in sviluppo
-npm run verifica               # tutti i controlli
+npm test                       # prove delle regole
+npm run verifica               # tutti i controlli, sul gioco compilato (circa mezz'ora)
 ```
 
 | Per rifare | Comando |
 |---|---|
-| le persone | `strumenti/persone.sh`, poi `node strumenti/impacca_persone.mjs` |
-| gli oggetti | `strumenti/oggetti.sh`, poi `node strumenti/impacca_cose.mjs` |
-| le voci | `node strumenti/voci/testi.mjs`, `python strumenti/voci/genera.py tutto`, `python strumenti/voci/impacca.py` |
-| la musica e i rumori | `python strumenti/audio/componi.py public/audio/musica`, `python strumenti/audio/effetti.py public/audio` |
-| i crediti | `python strumenti/crediti.py` |
-| l'arbitro, se cambiano le regole dei punti | `npm run arbitro` |
-| le immagini | `node strumenti/immagini/scatta.mjs` |
+| un modello | Blender con `strumenti/blender/cuoci.py`, poi `python strumenti/pelli.py nome`, poi `node strumenti/disegni.mjs nome` (serve `npm run dev -- --port 5199`) |
+| fuoco, fumo, polvere, spruzzi | Blender con `strumenti/blender/fluidi.py`, poi `python strumenti/fluidi_atlante.py` |
+| musica e rumori | `python strumenti/audio/componi.py`, `python strumenti/audio/effetti.py` |
+| crediti | `python strumenti/crediti.py` |
+| l'arbitro, se cambiano le regole dei punti | `node strumenti/arbitro.mjs --forza` |
+| icona e anteprima | `node strumenti/copertina.mjs` |
+| le immagini del README | `node strumenti/immagini.mjs` |
 
-I file di partenza pesanti stanno in `sorgenti_pesanti/`, fuori dal repository.
+I file di partenza pesanti stanno in `sorgenti_pesanti/`, le foto di prova in `prove/`: tutti e due fuori dal repository.

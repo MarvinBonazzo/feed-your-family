@@ -6,7 +6,8 @@ type Interne = { schermi: Record<'menu' | 'livelli' | 'negozio' | 'combo' | 'pau
 const dentro = (g: Page, f: (a: Interne) => void): Promise<void> => g.evaluate(`(${f.toString()})(window.app)`);
 
 test('sotto a una sottocartella e senza classifica: si gioca lo stesso @tutti', async ({ page: g }, info) => {
-  const e = await apri(g); const menu = e.peso();
+  // chi tiene la classifica è spento: nessuno risponde a quell'indirizzo
+  const e = await apri(g, { query: `archivio=${encodeURIComponent('http://127.0.0.1:9/api')}`, lecite: /ERR_|Failed to load/ }); const menu = e.peso();
   await expect(g).toHaveTitle('Feed your Family'); await g.waitForLoadState('networkidle'); const primo = e.peso();
   await parte(g, 'terra', { pilota: true }); await g.waitForTimeout(5000); await g.waitForLoadState('networkidle').catch(() => undefined);
   console.log(`giocabile dopo ${(e.peso() / 1e6).toFixed(1)} MB scaricati (${(menu / 1e6).toFixed(1)} per il menu, ${(primo / 1e6).toFixed(1)} con il primo livello)`);
@@ -21,7 +22,7 @@ for (const [nome, w, h] of [['', 0, 0], [' su un telefono piccolo', 320, 568], [
   test.skip(!!w && info.project.name === 'pc', 'misure da telefono');
   if (w) await g.setViewportSize({ width: w, height: h });
   const e = await apri(g, { prima: { ...ESPERTO, saldo: 90_000, combo: { colazione: 3, giornataNo: 1 }, record: { terra: { punti: 1_234_567, vermi: 480, combo: 99, metri: 1330 } } } }), male: string[] = [];
-  const voce = (o: object): object => ({ corsa: 'terra', tipo: 'nido', esito: { punti: 1_234_567, vermi: 1480, combo: 212, metri: 1330, tempo: 84 }, piccoli: 2, vita: 64, colpi: 2, nuovo: true, sblocca: 'mare', prossimo: 'mare', frase: '', carica: async () => ({ ok: true, testo: 'x' }), ...o });
+  const voce = (o: object): object => ({ corsa: 'terra', tipo: 'nido', esito: { punti: 1_234_567, vermi: 1480, combo: 212, metri: 1330, tempo: 84 }, piccoli: 2, vita: 64, colpi: 2, nuovo: true, sblocca: 'mare', prossimo: 'mare', frase: '', ...o });
   for (const l of ['it', 'en']) {
     await g.evaluate((x) => { window.dati.lingua = x as never; window.app.lingua(x as never); }, l);
     const guarda = async (cosa: string): Promise<void> => { await g.waitForTimeout(260); for (const m of await scritteMale(g, '#schermi')) male.push(`${l} ${cosa}: ${m}`); expect(await g.evaluate(() => document.documentElement.scrollWidth <= innerWidth && scrollY === 0), `${l} ${cosa}`).toBe(true); };
@@ -37,7 +38,7 @@ for (const [nome, w, h] of [['', 0, 0], [' su un telefono piccolo', 320, 568], [
 test('pensieri: tutti, nelle due lingue, stanno in due righe, sopra al dito e dentro allo schermo @tutti', async ({ page: g }) => {
   const e = await apri(g, { prima: ESPERTO }); await parte(g, 'terra', { pilota: true });
   const { it } = await import('../../src/testi/it'), { en } = await import('../../src/testi/en'), tutti = [it, en].flatMap((x) => [...Object.values(x.battute), ...Object.values(x.momenti)].flat());
-  const male = await g.evaluate((v) => { const p = document.querySelector<HTMLElement>('.pensiero')!, no: string[] = [], hud = (window.app as unknown as { hud: { pensa(s: string): void } }).hud; for (const s of v) { hud.pensa(s); const r = p.getBoundingClientRect(), st = getComputedStyle(p), righe = new Set([...p.querySelectorAll('span')].map((x) => Math.round(x.getBoundingClientRect().top / 8))).size; if (r.left < 0 || r.right > innerWidth || righe > 2) no.push(`${righe} righe: ${s}`); if (matchMedia('(pointer: coarse)').matches && innerHeight > innerWidth && r.bottom > innerHeight * 0.86) no.push(`sotto al dito (${Math.round(r.bottom)}): ${s}`); if (parseFloat(st.fontSize) < 15) no.push('troppo piccolo'); } return no; }, tutti);
+  const male = await g.evaluate((v) => { const p = document.querySelector<HTMLElement>('.pensiero')!, no: string[] = [], hud = (window.app as unknown as { hud: { pensa(s: string): void } }).hud; for (const s of v) { hud.pensa(s); const r = p.getBoundingClientRect(), st = getComputedStyle(p), righe = Math.round(r.height / parseFloat(st.lineHeight)); if (r.left < 0 || r.right > innerWidth || righe > 2) no.push(`${righe} righe: ${s}`); if (matchMedia('(pointer: coarse)').matches && innerHeight > innerWidth && r.bottom > innerHeight * 0.86) no.push(`sotto al dito (${Math.round(r.bottom)}): ${s}`); if (parseFloat(st.fontSize) < 15) no.push('troppo piccolo'); } return no; }, tutti);
   expect(male).toEqual([]); pulito(e);
 });
 test('musica: gli strati seguono combo, vita e ambiente, e restano a tempo', async ({ page: g }) => {
@@ -49,13 +50,31 @@ test('musica: gli strati seguono combo, vita e ambiente, e restano a tempo', asy
   await metti({ vita: 12 }); await aspetta((v) => v[6] > 0.9 && v[2] < 0.7, 'con poca vita si svuota e batte il cuore');
   await metti({ vita: 100 }); await aspetta((v) => v[6] < 0.05, 'la paura passa'); expect((await S()).insieme).toBe(true);
   // cambiando ambiente cambia il brano, senza silenzi
-  await g.evaluate(() => { window.app.alMenu(); }); await stato(g, 'menu'); await parte(g, 'infinita', { pilota: true, passo: 6 }); await expect.poll(async () => (await S()).brano, { timeout: 90_000 }).toBe('mare'); expect((await S()).insieme).toBe(true);
+  await g.evaluate(() => { window.app.alMenu(); }); await stato(g, 'menu'); await parte(g, 'infinita', { pilota: true, passo: 6 });
+  const primo = await g.evaluate(() => window.app.partita.volo.p.ambiente(0)); await expect.poll(async () => (await S()).brano, { timeout: 20_000 }).toBe(primo);
+  await g.waitForFunction((a) => { const v = window.app.partita.volo; return v.p.ambiente(v.s) !== a; }, primo, { timeout: 90_000 }); const dopo = await g.evaluate(() => { const v = window.app.partita.volo; return v.p.ambiente(v.s); });
+  await expect.poll(async () => (await S()).brano, { timeout: 20_000 }).toBe(dopo); expect((await S()).insieme).toBe(true);
   pulito(e);
 });
 test('meno lampi e movimento ridotto si sentono davvero', async ({ page: g }) => {
   const e = await apri(g, { prima: { ...ESPERTO, menoLampi: true, ridotto: true } }); await parte(g, 'cielo', { pilota: true });
   const r = await g.evaluate(() => { const d = window.app.vista.disastri; let n = 0; for (let i = 0; i < 9; i++) if (d.lampo(1)) n++; const t = window.app.partita.tracciato; t.finoA(1500); return { n, giri: t.pezzi.filter((q) => Math.abs(q.capriola) > 1).length }; });
   expect(r.n).toBeLessThanOrEqual(1); expect(r.giri).toBe(0); pulito(e);
+});
+test('perdere, ripartire, cambiare lingua e uscire a metà del passaggio fra due ambienti', async ({ page: g }) => {
+  test.setTimeout(300_000);
+  const e = await apri(g, { prima: { ...ESPERTO, qualita: 'media' } });
+  const alConfine = async (prima: number): Promise<void> => { await parte(g, 'infinita', { pilota: true, passo: 5 }); await g.waitForFunction((d) => window.app.partita.volo.s > 900 - d, prima, { timeout: 120_000 }); await g.evaluate(() => { window.app.passoProve = 1; }); };
+  await alConfine(60);
+  // da qui non guida più nessuno e basta un colpo
+  await g.evaluate(() => { window.app.partita.pilota = null; }); await expect.poll(() => g.evaluate(() => { const c = window.app.partita.volo; c.vita = Math.min(c.vita, 1); return window.app.stato; }), { timeout: 60_000, intervals: [100] }).toBe('fine');
+  await g.evaluate(() => { window.app.pilotaProve = false; }); await g.locator('.fine .bott [data-primo]').click(); await stato(g, 'volo'); expect(await g.evaluate(() => { const c = window.app.partita.volo; return c.p.ambiente(c.s); })).toBe('terra'); await g.waitForTimeout(1500);
+  await g.keyboard.press('Escape'); await g.locator('.pausa .tenue').click(); await stato(g, 'menu'); await g.waitForTimeout(900);
+  await alConfine(40); await g.keyboard.press('Escape'); await stato(g, 'pausa'); await g.evaluate(() => { window.dati.lingua = 'en'; window.app.lingua('en'); }); await g.keyboard.press('Escape'); await stato(g, 'volo');
+  await g.waitForFunction(() => window.app.partita.volo.s > 990, null, { timeout: 60_000 }); expect(await g.evaluate(() => (window.app.vista as unknown as { temaOra: string }).temaOra)).toBe(await g.evaluate(() => window.app.partita.volo.p.ambiente(window.app.partita.volo.s)));
+  await g.evaluate(() => { window.app.passoProve = 5; }); await g.waitForFunction(() => window.app.partita.volo.s > 1770, null, { timeout: 120_000 }); await g.keyboard.press('Escape'); await stato(g, 'pausa'); await g.locator('.pausa .tenue').click(); await stato(g, 'menu'); await g.waitForTimeout(900);
+  await parte(g, 'mare'); await g.waitForTimeout(1500); expect(await g.evaluate(() => window.app.stato)).toBe('volo');
+  pulito(e);
 });
 test('dieci minuti di volo infinito, senza cadere e senza riempire la memoria @lunga', async ({ page: g }) => {
   test.setTimeout(900_000);

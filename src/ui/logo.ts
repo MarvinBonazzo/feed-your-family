@@ -17,7 +17,7 @@ export function logo(c: HTMLCanvasElement, W: number, giri = 0): void {
   };
   parola('Feed', 40, 268, 220, -0.05, '#ffffff');
   parola('your', 486, 236, 132, -0.03, '#ffd84d');
-  parola('Family', 118, 512, 268, -0.05, '#e2334a');
+  parola('Family', 92, 512, 262, -0.05, '#e2334a');
   const V = (x: number, y: number, q: number, w: number, col: string): void => {
     const v: P[] = ([[-92, -8], [-62, -44], [-26, -30], [0, 14], [26, -30], [62, -44], [92, -8]] as P[]).map(([a, b]) => [x + a * q, y + b * q]);
     p.morbida(v, { w: w * 2.2, c: '#ffffff', trema: 0 }); p.morbida(v, { w, c: col });

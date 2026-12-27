@@ -21,14 +21,14 @@ export class Onde {
     for (let u = 0; u < NU; u++) for (let v = 0; v < NV; v++) { const k = u * (NV + 1) + v; ii.push(k, k + 1, k + NV + 1, k + 1, k + NV + 2, k + NV + 1); }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); g.setAttribute('prof', new THREE.BufferAttribute(new Float32Array(nn), 3)); g.setIndex(ii);
     ['oa', 'ob', 'oc'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide });
-    const P = attribute('position', 'vec3') as any, N0 = attribute('prof', 'vec3') as any, A = attribute('oa', 'vec4') as any, B = attribute('ob', 'vec4') as any, L = varying(vec4(0)) as any, N = varying(vec3(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any;
-    // A: x del bordo, verso (+1 il muro sta a destra), da, db | B: alta, vita, seme
+    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide, alphaTest: 0.05 });
+    const P = attribute('position', 'vec3') as any, N0 = attribute('prof', 'vec3') as any, A = attribute('oa', 'vec4') as any, B = attribute('ob', 'vec4') as any, C = attribute('oc', 'vec4') as any, L = varying(vec4(0)) as any, D = varying(float(0)) as any, N = varying(vec3(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any;
+    // A: x del bordo, verso (+1 il muro sta a destra), da, db | B: alta, vita, seme | C: lontano (1 = non può coprire chi vola)
     m.positionNode = Fn(() => {
       const t = time as any, d = mix(A.z, A.w, P.z).toVar(), s = d.add(via.s), capi = smoothstep(0, 0.12, P.z).mul(smoothstep(1, 0.84, P.z)).toVar();
       const gobbe = sin(s.mul(0.23).add(t.mul(1.1))).mul(0.09).add(sin(s.mul(0.61).sub(t.mul(1.7))).mul(0.045)).add(1), h = B.x.mul(gobbe).mul(capi.mul(0.94).add(0.06)).mul(B.y).toVar();
       const out = P.x.mul(B.x.div(6)).mul(mix(1, capi, 0.4)).add(sin(s.mul(0.8).add(t.mul(2.3))).mul(0.22).mul(P.y)).toVar();
-      N.assign(gira(normalize(vec3(N0.x.mul(A.y), N0.y, sin(s.mul(0.23).add(t.mul(1.1))).mul(-0.12))), d)); L.assign(vec4(s, N0.z, P.y, capi)); V.assign(vec4(B.y, B.z, B.x, P.x));
+      N.assign(gira(normalize(vec3(N0.x.mul(A.y), N0.y, sin(s.mul(0.23).add(t.mul(1.1))).mul(-0.12))), d)); D.assign(smoothstep(-0.6, 2.6, d).max(C.x)); L.assign(vec4(s, N0.z, P.y, capi)); V.assign(vec4(B.y, B.z, B.x, P.x));
       const q = piega(vec3(A.x.add(out.mul(A.y)), h.mul(P.y), d)).toVar(); W.assign(luceIn(q)); return q;
     })();
     m.colorNode = Fn(() => {
@@ -39,7 +39,7 @@ export class Onde {
         const onda = r2.r.sub(0.5).mul(0.05).add(sin(v.mul(6).add(s.mul(0.4)).add(t.mul(1.3))).mul(0.035)), f1 = trama(vec2(s.mul(0.115).add(onda), v.mul(0.2).sub(t.mul(0.07)))) as any, f2 = trama(vec2(s.mul(0.34).add(onda.mul(1.7)).add(0.4), v.mul(0.42).sub(t.mul(0.17)))) as any, brace = trama(vec2(s.mul(0.05), v.mul(0.8).sub(t.mul(0.28)))) as any;
         const fili = pow(clamp(f1.b, 0, 1), 5).mul(1.25).add(pow(clamp(f2.b, 0, 1), 6).mul(0.95)), massa = smoothstep(0.42, 0.85, brace.r.mul(0.7).add(brace.g.mul(0.4))).mul(0.34), cal = clamp(fili.mul(brace.r.mul(0.9).add(0.5)).add(massa), 0, 1.6).toVar();
         const c = vec3(1).sub(exp(vec3(pow(cal, 0.62).mul(3).add(0.12), pow(cal, 1.35).mul(1.05), pow(cal, 3).mul(0.2)).mul(-1.3))), orlo = pow(clamp(TSL.abs(dot(n0, qui)), 0, 1), 0.6);
-        const a = clamp(smoothstep(0.08, 0.62, cal).mul(1.05), 0, 1).mul(orlo.mul(0.45).add(0.55)).mul(smoothstep(0, 0.35, V.x)).mul(smoothstep(0, 0.06, alt.add(0.03))).mul(smoothstep(0.03, 0.55, L.w)).mul(smoothstep(0, 0.16, v));
+        const a = clamp(smoothstep(0.08, 0.62, cal).mul(1.05), 0, 1).mul(orlo.mul(0.45).add(0.55)).mul(smoothstep(0, 0.35, V.x)).mul(smoothstep(0, 0.06, alt.add(0.03))).mul(smoothstep(0.03, 0.55, L.w)).mul(smoothstep(0, 0.16, v)).mul(D);
         return vec4(c, a);
       }
       const n = normalize(n0.add(vec3(r1.r.sub(0.5), r2.r.sub(0.5), r1.g.sub(0.5)).mul(vec3(0.85, 0.6, 0.85)))).toVar(), fr = pow(clamp(dot(n, qui), 0, 1).oneMinus(), 4).mul(0.5).add(0.04), rf = reflect(qui.negate(), n);
@@ -50,12 +50,13 @@ export class Onde {
       const labbro = smoothstep(0.26, 0.36, v).mul(smoothstep(0.62, 0.46, v)), vene = smoothstep(0.6, 0.86, r1.b.mul(0.72).add(r2.b.mul(0.36))), piedi = smoothstep(0.84, 0.95, v), dorso = smoothstep(0.22, 0.05, v).mul(0.4), sch = clamp(labbro.mul(r2.r.mul(1.3).add(0.25)).add(vene.mul(0.36)).add(piedi.mul(r2.g.mul(1.6).add(0.3))).add(dorso.mul(vene)), 0, 1);
       c.assign(mix(c, vec3(0.93, 0.985, 1).mul(r2.a.mul(0.22).add(0.8)).mul(clamp(dot(n, sole).mul(0.28).add(0.8), 0.45, 1.1)), sch));
       c.assign(c.mul((luci.giorno as any)).add(W.mul(0.4)).add((luci.lampo as any).mul(0.3)));
-      return vec4(clamp(c, 0, 1.1), smoothstep(0.02, 0.3, L.w).mul(smoothstep(0, 0.3, V.x)));
+      // quello che resta fra l'obiettivo e chi vola si scioglie: non deve coprirlo
+      return vec4(clamp(c, 0, 1.1), smoothstep(0.02, 0.3, L.w).mul(smoothstep(0, 0.3, V.x)).mul(D));
     })();
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6;
   }
   inizia(): void { this.n = 0; }
-  metti(x: number, verso: number, da: number, db: number, alta: number, vita: number, seme: number): void { if (this.n >= MAX || vita <= 0.01) return; this.d.set([x, verso, da, db, alta, vita, seme % 1, 0, 0, 0, 0, 0], this.n++ * K); }
+  metti(x: number, verso: number, da: number, db: number, alta: number, vita: number, seme: number, lontano = false): void { if (this.n >= MAX || vita <= 0.01) return; this.d.set([x, verso, da, db, alta, vita, seme % 1, 0, lontano ? 1 : 0, 0, 0, 0], this.n++ * K); }
   fine(): void { this.g.instanceCount = this.n; this.mesh.visible = this.n > 0; this.b.needsUpdate = true; }
   libera(): void { this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
