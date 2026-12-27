@@ -25,10 +25,10 @@ if (cosa === 'icona') {
   });
   await p.waitForTimeout(150); await p.evaluate(() => window.app.palco.disegna()); await p.screenshot({ path: 'prove/icona_grande.png' });
 } else if (cosa.startsWith('anteprima:')) {
-  // la foto di una corsa, ritagliata, col logo sopra: 1200x630 come vogliono le chat
+  // la foto di un bacio, ritagliata, col logo dove il foglio è bianco: 1200x630 come vogliono le chat
   const p = await apri(800, 600), url = await p.evaluate(async () => { const { logo } = await import('/src/ui/logo.ts'), c = document.createElement('canvas'); logo(c, 1120); return c.toDataURL('image/png'); });
-  const l = await sharp(Buffer.from(url.split(',')[1], 'base64')).resize(560).toBuffer();
-  await sharp(`prove/${cosa.slice(10)}.png`).extract({ left: 60, top: 140, width: 1560, height: 819 }).resize(1200, 630).composite([{ input: l, left: 18, top: 10 }]).jpeg({ quality: 86, mozjpeg: true }).toFile('public/anteprima.jpg');
+  const l = await sharp(Buffer.from(url.split(',')[1], 'base64')).resize(530).toBuffer();
+  await sharp(`prove/${cosa.slice(10)}.png`).extract({ left: 0, top: 0, width: 1920, height: 1008 }).resize(1200, 630).composite([{ input: l, left: 640, top: 6 }]).jpeg({ quality: 86, mozjpeg: true }).toFile('public/anteprima.jpg');
 } else if (cosa.startsWith('telefono:')) {
   const c = await b.newContext({ viewport: { width: 393, height: 786 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, locale: 'it-IT' }), p = await c.newPage(), f = cosa.slice(9);
   await p.addInitScript((d) => localStorage.setItem('wanna-kiss', d), JSON.stringify(base)); await p.addInitScript({ path: 'test/gioco/giocatore.js' });
