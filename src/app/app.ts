@@ -383,6 +383,8 @@ export class App implements Palcoscenico {
       carica: e.punti > 0 && !this.pilotaMano ? (nick) => this.manda(corsa, g, nick, e, traccia) : null,
     };
     this.schermi.fine(r);
+    // il livello dopo si prepara mentre si contano i vermi
+    if (prossimo) setTimeout(() => void this.carica(prossimo).catch(() => undefined), 1500);
   }
   /** il volo automatico delle prove non va in classifica, a meno che la prova non voglia proprio quello */
   private get pilotaMano(): boolean { return this.pilotaProve && !this.q.has('archivio'); }

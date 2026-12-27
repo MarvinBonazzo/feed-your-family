@@ -184,6 +184,7 @@ export class VistaVolo {
     this.gigante.aggiorna(c.p.ambiente(s), s, c.v, c.p.finale, c.p.lungo, this.t);
     this.disastri.tingi(BUIO[c.p.ambiente(s)], this.gigante.forza * 1.6);
     this.cielo.velo.value = this.gigante.velo; this.cielo.veloC.value.set(this.gigante.veloC);
+    palco.calore.value += (Math.min(1, this.disastri.caldo) * (this.calmo ? 0.25 : 1) - palco.calore.value) * Math.min(1, dt * 2.5);
     this.quinte.trema = Math.min(1, this.disastri.scossa * 0.55); suoloU.trema.value = Math.min(1, this.disastri.scossa * 0.6);
     this.pericolo += (vicino - this.pericolo) * Math.min(1, dt * 6);
     this.molt = c.molt; this.calore += (Math.min(1, (c.molt - 1) / 5.5) - this.calore) * Math.min(1, dt * 3);

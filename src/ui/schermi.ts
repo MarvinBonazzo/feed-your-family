@@ -175,7 +175,7 @@ export class Schermi {
   /** due tocchi, il secondo dopo aver letto cosa succede */
   private cancellazione(): HTMLElement {
     const C = t().classifica, box = el('div', { c: 'cancella' }), dire = (s: string): void => { box.replaceChildren(el('p', { c: 'piccolo', role: 'status' }, s)); };
-    const chiedi = (): void => { box.replaceChildren(el('p', {}, C.sicuro), el('div', { c: 'riga' }, bottone(C.siCancella, () => { dire(C.cerco); void this.p.cancella().then((ok) => dire(ok ? C.cancellati : C.nonCancellati)); }, 'rosso'), bottone(C.no, () => box.replaceChildren(primo)))); };
+    const chiedi = (): void => { box.replaceChildren(el('p', {}, C.sicuro), el('div', { c: 'riga' }, bottone(C.siCancella, () => { dire(C.cerco); void this.p.cancella().then((ok) => { dire(ok ? C.cancellati : C.nonCancellati); if (ok) box.closest('.stretto')?.querySelectorAll('.posto, tr.io').forEach((r) => r.remove()); }); }, 'rosso'), bottone(C.no, () => box.replaceChildren(primo)))); };
     const primo = bottone(C.cancella, chiedi, 'tenue');
     box.append(primo);
     return box;

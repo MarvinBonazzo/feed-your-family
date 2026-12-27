@@ -1,6 +1,7 @@
 /** Il palco: renderer (WebGPU, altrimenti WebGL2), qualità, sfocatura ai bordi quando si corre forte. */
 import * as THREE from 'three/webgpu';
-import { Fn, float, interleavedGradientNoise, mix, pass, screenCoordinate, screenUV, smoothstep, uniform, vec2, vec4 } from 'three/tsl';
+import { Fn, float, interleavedGradientNoise, mix, pass, screenCoordinate, screenUV, smoothstep, time, uniform, vec2, vec4 } from 'three/tsl';
+import { tramaA } from './disastri/trama';
 
 export type Livello = 'bassa' | 'media' | 'alta';
 export interface Qualita {
@@ -38,6 +39,8 @@ export class Palco {
   tremito = 0;
   /** velo rosso-inchiostro dopo un colpo */
   readonly botta = uniform(0);
+  /** quanto l'aria trema per il caldo, 0..1 (solo con la qualità alta) */
+  readonly calore = uniform(0);
   largo = 1;
   alto = 1;
   /** scala in più, cambiata al volo se non si sta nei tempi */
@@ -72,11 +75,13 @@ export class Palco {
   /** sfocatura che parte dal punto di fuga: al centro niente, ai bordi tanta */
   private monta(): void {
     const p = pass(this.scena, this.camera, { samples: this.q.campioni }), t = p.getTextureNode();
-    const { corsa, botta } = this;
+    const { corsa, botta, calore } = this;
     this.passata = p as unknown as { renderTarget: THREE.RenderTarget };
     this.catena = new THREE.RenderPipeline(this.renderer);
     this.catena.outputNode = Fn(() => {
-      const uv = screenUV, centro = vec2(0.5, 0.4), d = uv.sub(centro), r = d.mul(vec2(1.15, 1)).length();
+      // l'aria calda tremola sopra al fuoco e alla lava; attorno a chi vola resta ferma, sennò non si capisce dov'è
+      const q = screenUV, ferma = smoothstep(0.1, 0.34, q.sub(vec2(0.5, 0.86)).mul(vec2(1.4, 1)).length()), r1 = tramaA(vec2(q.x.mul(5), q.y.mul(3.2).add(time.mul(0.55))), 0).r, r2 = tramaA(vec2(q.x.mul(13).add(3.3), q.y.mul(7).add(time.mul(1.1))), 0).g;
+      const uv = q.add(vec2(r1.sub(0.5).mul(0.014).add(r2.sub(0.5).mul(0.006)), r2.sub(0.5).mul(0.006)).mul(calore).mul(ferma)).toVar(), centro = vec2(0.5, 0.4), d = uv.sub(centro), r = d.mul(vec2(1.15, 1)).length();
       const forza = smoothstep(0.34, 0.82, r).mul(corsa), n = interleavedGradientNoise(screenCoordinate);
       const c = vec4(0).toVar();
       for (let i = 0; i < 8; i++) c.addAssign(t.sample(uv.sub(d.mul(forza).mul(0.085).mul(float(i).add(n).div(8)))));
