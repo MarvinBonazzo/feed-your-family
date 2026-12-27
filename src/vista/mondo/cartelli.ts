@@ -1,5 +1,7 @@
 /** Le figure dello sfondo: tutte su un foglio solo, disegnate due volte perché tremino, e messe in piedi ai lati della strada in un'unica passata. */
 import * as THREE from 'three/webgpu';
+/** sfumato ma disegnato con le cose piene, per primo: così nessuno che sta davanti ne viene coperto */
+const FONDALE = { transparent: false, blending: THREE.CustomBlending, depthWrite: false, depthTest: false, fog: false } as const;
 import { Fn, attribute, cameraPosition, cos, float, floor, positionWorld, mix, sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4, length, fract, abs, step } from 'three/tsl';
 import { Foglio } from './foglio';
 import { Caso } from '../../gioco/caso';
@@ -98,7 +100,7 @@ export class Cartelli {
   }
   /** sole, nuvole e profilo lontano: seguono la telecamera */
   private fondale(): void {
-    const D = 100, L = 190, H = L * (256 / 2048) * 0.98, m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false }), Q = this.quadro;
+    const D = 100, L = 190, H = L * (256 / 2048) * 0.98, m = new THREE.MeshBasicNodeMaterial({ ...FONDALE }), Q = this.quadro;
     m.colorNode = Fn(() => { const u = (attribute('uv', 'vec2') as any).toVar(); const c = texture(this.orizzonte, vec2(u.x.add(sin(Q.mul(2.1)).mul(0.0006)), u.y)); return vec4(mix(c.rgb, vec3(1), 0.12), c.a.mul(0.8)); })();
     const o = new THREE.Mesh(new THREE.PlaneGeometry(L, H), m);
     o.position.set(0, H / 2 - 1.2, -D);
@@ -108,7 +110,7 @@ export class Cartelli {
     cc.forEach(([g, i], j) => {
       const c = this.celle[i], geo = new THREE.PlaneGeometry(g.w, g.h), uv = geo.attributes.uv as THREE.BufferAttribute;
       uv.setXY(0, c.u, c.v); uv.setXY(1, c.u + c.du, c.v); uv.setXY(2, c.u, c.v + c.dv); uv.setXY(3, c.u + c.du, c.v + c.dv);
-      const mt = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, depthTest: false, fog: false });
+      const mt = new THREE.MeshBasicNodeMaterial({ ...FONDALE });
       mt.colorNode = Fn(() => { const u = attribute('uv', 'vec2') as any, x = texture(this.foglio, vec2(u.x.add(fract(Q.mul(0.5)).mul(2).mul(this.largoFoglio)), u.y)); return vec4(x.rgb, x.a.mul(0.92)); })();
       const q = new THREE.Mesh(geo, mt), n = cc.length, lato = n === 1 ? 0.35 : (j / (n - 1)) * 2 - 1;
       q.position.set(lato * 34 + (j % 2 ? 5 : -4), 23 + ((j * 7) % 13), -96 + j);

@@ -49,6 +49,8 @@ export class Cose {
   private origine = 0;
   private tempo = 0;
   private id: CorsaId = 'matrimonio';
+  /** dove stanno gli omini, per la loro ombra: x, z, altezza */
+  piedi: [number, number, number][] = [];
   constructor(private piena: boolean, private ombre: boolean, private campioni: number, lontano: number) { this.segni = new Segni(lontano); this.gruppo.add(this.segni.gruppo, this.volanti.gruppo); }
 
   /** scarica quello che serve a un livello; `fatto` racconta a che punto è */
@@ -136,6 +138,7 @@ export class Cose {
     this.segni.via();
     for (let i = c.daQui; i < this.oo.length && this.oo[i].m < s + 96; i++) if (!this.vive.has(i)) this.nasce(i);
     for (const w of this.vive.values()) this.anima(w, p, s, dt, zc);
+    for (const [x, zz, y] of this.piedi) this.segni.scarabocchio(x, zz, y);
     this.segni.fine();
     this.volanti.passo(dt, c.v * 0.25);
     this.vestiti(p, s, dt, camera);

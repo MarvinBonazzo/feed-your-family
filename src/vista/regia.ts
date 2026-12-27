@@ -1,0 +1,213 @@
+/** Le scene: sei baci, uno per livello, quello in fondo alla corsa infinita, e la sconfitta. Tutto serio, in mezzo a un mondo che non lo è. */
+import type { CorsaId } from '../gioco/livelli';
+import type { Omino } from './omino';
+import { Attore } from './moto/attore';
+import { Posa, RITTO, posa, ripresa } from './moto/pose';
+import { VERGOGNA } from './moto/anima';
+import type { Telecamera } from './telecamera';
+import type { Schizzi } from './schizzi';
+import * as THREE from 'three/webgpu';
+
+const sat = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x), liscio = (x: number): number => { const u = sat(x); return u * u * (3 - 2 * u); }, tra = (t: number, a: number, b: number): number => liscio((t - a) / (b - a)), M90 = Math.PI / 2;
+
+// ------------------------------------------------------------------ pose: [destra, alto, avanti]
+const FIATONE = posa({ vita: [0, 0.72, 0.7], torace: [0, 0.6, 0.8], collo: [0, 0.85, 0.5], omeroS: [-0.28, -0.95, 0.12], omeroD: [0.28, -0.95, 0.12], avamS: [0.12, -0.98, 0.05], avamD: [-0.12, -0.98, 0.05], cosciaS: [-0.14, -0.9, 0.42], cosciaD: [0.14, -0.9, 0.42], stincoS: [0, -0.94, -0.36], stincoD: [0, -0.94, -0.36], h: 0.74 });
+const TENDE = posa({ omeroS: [-0.1, -0.62, 0.8], avamS: [0.05, -0.08, 1], omeroD: [0.1, -0.62, 0.8], avamD: [-0.05, -0.08, 1], vita: [0, 1, 0.08], torace: [0, 0.98, 0.14] });
+const CINGE = posa({ omeroS: [-0.45, -0.62, 0.7], avamS: [0.34, -0.1, 0.95], omeroD: [0.45, -0.62, 0.7], avamD: [-0.34, -0.1, 0.95], vita: [0, 0.99, 0.13], torace: [0, 0.96, 0.24], collo: [0, 0.96, 0.28], cosciaS: [-0.08, -1, -0.02], cosciaD: [0.08, -0.97, 0.2] });
+const AL_COLLO = posa({ omeroS: [-0.34, 0.02, 0.95], avamS: [0.36, 0.3, 0.9], omeroD: [0.34, 0.02, 0.95], avamD: [-0.36, 0.3, 0.9], vita: [0, 0.99, 0.1], torace: [0, 0.98, 0.18], collo: [0, 0.97, 0.24] });
+const PIEDINO = AL_COLLO.clona().metti('cosciaS', -0.06, -1, 0.12).metti('stincoS', 0, 0.12, 1).metti('piedeS', 0, 0.75, 0.66);
+const INGINOCCHIATO = posa({ vita: [0, 1, 0.05], torace: [0, 0.99, 0.12], collo: [0, 0.94, -0.12], cosciaD: [0.1, 0.02, 1], stincoD: [0.02, -1, 0.02], piedeD: [0, -0.1, 1], cosciaS: [-0.08, -1, -0.02], stincoS: [0, -0.12, -1], piedeS: [0, -0.5, -0.8], omeroD: [0.1, -0.35, 0.9], avamD: [-0.05, 0.35, 0.92], omeroS: [-0.3, -0.85, 0.35], avamS: [0.5, 0.1, 0.8], h: 0.45 });
+const MANO_BACIATA = posa({ omeroD: [0.05, -0.85, 0.55], avamD: [-0.02, -0.12, 1], omeroS: [-0.3, -0.75, 0.3], avamS: [0.75, 0.55, 0.35], collo: [0, 0.94, 0.32], vita: [0, 1, 0.03] });
+const REGGE = posa({ vita: [0, 0.76, 0.65], torace: [0, 0.52, 0.86], collo: [0, 0.5, 0.86], omeroS: [-0.4, -0.75, 0.62], avamS: [0.4, -0.18, 0.92], omeroD: [0.4, -0.75, 0.62], avamD: [-0.4, -0.18, 0.92], cosciaD: [0.14, -0.72, 0.72], stincoD: [0, -0.96, -0.22], cosciaS: [-0.14, -0.9, -0.42], stincoS: [0, -0.92, -0.36], h: 0.72 });
+const CASQUE = posa({ vita: [0, 0.62, -0.78], torace: [0, 0.3, -0.95], collo: [0, 0.35, -0.92], omeroS: [-0.4, 0.5, 0.75], avamS: [0.35, 0.72, 0.6], omeroD: [0.75, -0.55, -0.35], avamD: [0.5, -0.85, -0.2], cosciaS: [-0.05, -0.55, 0.85], stincoS: [0, -0.98, -0.12], cosciaD: [0.1, 0.42, 0.92], stincoD: [0, -0.25, 0.97], piedeD: [0, 0.4, 0.9], h: 0.66 });
+const SOLLEVA = posa({ vita: [0, 1, -0.12], torace: [0, 0.98, -0.18], collo: [0, 0.92, -0.38], omeroS: [-0.42, 0.25, 0.86], avamS: [0.3, 0.75, 0.6], omeroD: [0.42, 0.25, 0.86], avamD: [-0.3, 0.75, 0.6], cosciaS: [-0.24, -0.97, 0.06], cosciaD: [0.24, -0.97, 0.06] });
+const SOLLEVATA = posa({ vita: [0, 0.95, 0.3], torace: [0, 0.85, 0.52], collo: [0, 0.6, 0.8], omeroS: [-0.4, -0.55, 0.75], avamS: [0.2, -0.75, 0.6], omeroD: [0.4, -0.55, 0.75], avamD: [-0.2, -0.75, 0.6], cosciaS: [-0.1, -0.85, -0.5], stincoS: [0, 0.1, -1], piedeS: [0, 0.6, -0.8], cosciaD: [0.1, -0.95, -0.3], stincoD: [0, -0.3, -0.95], piedeD: [0, 0.4, -0.9] });
+const FLUTTUA = posa({ vita: [0, 0.96, 0.28], torace: [0, 0.94, 0.34], omeroS: [-0.6, -0.2, 0.75], avamS: [-0.1, 0.25, 0.95], omeroD: [0.6, -0.2, 0.75], avamD: [0.1, 0.25, 0.95], cosciaS: [-0.12, -0.9, -0.4], stincoS: [0, -0.75, -0.66], piedeS: [0, -0.7, -0.7], cosciaD: [0.12, -0.96, 0.2], stincoD: [0, -0.7, -0.7], piedeD: [0, -0.8, -0.6] });
+const BALZO = posa({ vita: [0, 0.9, 0.42], torace: [0, 0.85, 0.52], omeroS: [-0.7, 0.45, 0.55], avamS: [-0.4, 0.6, 0.7], omeroD: [0.7, 0.45, 0.55], avamD: [0.4, 0.6, 0.7], cosciaS: [-0.1, -0.2, 0.98], stincoS: [0, -0.85, 0.4], cosciaD: [0.1, -0.6, -0.8], stincoD: [0, -0.4, -0.9], piedeD: [0, -0.5, -0.85] });
+export const SALUTA = posa({ omeroD: [0.62, 0.75, 0.1], avamD: [0.2, 1, 0.1], manoD: [0, 1, 0], omeroS: [-0.25, -0.95, 0.1], vita: [0.04, 1, 0.02] });
+const CUORE_MANO = posa({ omeroS: [-0.35, -0.8, 0.45], avamS: [0.78, 0.42, 0.45], omeroD: [0.35, -0.8, 0.45], avamD: [-0.78, 0.42, 0.45], collo: [0.06, 0.96, 0.26] });
+
+export type Esito = 'bacio' | 'nudo';
+export class Regia {
+  readonly E = new Attore();
+  readonly A = new Attore();
+  t = 0;
+  /** da quando si possono mostrare i punti */
+  get pronta(): boolean { return this.t > this.dura; }
+  private dura = 5.6;
+  private fase = 0;
+  private da = { x: 0, y: 0, z: 0 };
+  private cx = 0;
+  private cz = 0;
+  private cam = { o: new THREE.Vector3(), m: new THREE.Vector3(), f: 60 };
+  private cuori = 0;
+  private stretto = 0;
+  private x0 = 0;
+  constructor(readonly tipo: Esito, readonly id: CorsaId, private eroe: Omino, private amata: Omino, private occhio: Telecamera, private schizzi: Schizzi, partenza: { posa: Posa; x: number; y: number; z: number; fase: number }, xa: number, za: number, private suono: (n: string) => void) {
+    const { E, A } = this;
+    E.posa.copia(partenza.posa);
+    E.x = this.da.x = partenza.x; E.y = this.da.y = partenza.y; E.z = this.da.z = partenza.z;
+    this.fase = partenza.fase;
+    this.x0 = partenza.x;
+    A.x = xa; A.z = za; A.imba = Math.PI;
+    A.posa.copia(SALUTA);
+    this.cx = xa; this.cz = za;
+    this.cam.o.copy(occhio.occhio); this.cam.m.copy(occhio.mira); this.cam.f = occhio.camera.fov;
+    if (tipo === 'nudo') this.dura = 2.3;
+    eroe.faccia = { occhi: 'aperti', bocca: 0.5, ciglia: 0.3 };
+  }
+  private inquadra(ox: number, oy: number, oz: number, mx: number, my: number, mz: number, fov: number, k: number, dt: number): void {
+    const a = this.occhio.camera.aspect, w = a < 1 ? 1.3 + (1 - a) * 0.5 : 1, u = 1 - Math.exp(-k * dt), { o, m } = this.cam;
+    o.lerp(v.set(mx + (ox - mx) * w, oy, mz + (oz - mz) * w), u);
+    m.lerp(v.set(mx, my, mz), u);
+    this.cam.f += (fov - this.cam.f) * u;
+    this.occhio.ferma(o.x, o.y, o.z, m.x, m.y, m.z, this.cam.f);
+  }
+  /** corre fino al punto d'incontro e si gira verso di lei, o di lui */
+  private arriva(dt: number, T: number, tx: number, tz: number): void {
+    const { E, t } = this, u = sat(t / T), k = 1 - (1 - u) ** 2, px = E.x, pz = E.z;
+    E.x = this.da.x + (tx - this.da.x) * liscio(u);
+    E.z = this.da.z + (tz - this.da.z) * k;
+    E.y = Math.max(0, this.da.y - 5 * t * t);
+    const vx = (E.x - px) / Math.max(1e-3, dt), vz = (E.z - pz) / Math.max(1e-3, dt), sp = Math.hypot(vx, vz);
+    this.fase = (this.fase + (sp * dt) / 3.6) % 1;
+    const meta = ripresa('corsa').a(this.fase, tmp).verso(RITTO, sat((u - 0.6) / 0.4));
+    E.imba = M90 * liscio((u - 0.5) / 0.5);
+    E.affanno = 1;
+    E.passo(meta, dt, 16);
+  }
+  /** porta le due teste a toccarsi: chi è più alto si abbassa da solo perché si sposta il corpo, non la testa */
+  private accosta(w: number, dist = 0.355): void {
+    const { E, A } = this, e = E.giunto('testa'), a = A.giunto('testa'), gap = a[0] - e[0] - dist;
+    this.stretto += (gap - this.stretto) * 0.35;
+    E.x += this.stretto * 0.5 * w * 0.3; A.x -= this.stretto * 0.5 * w * 0.3;
+  }
+  private cuoricini(dt: number, ogni: number, x = this.cx, y = 1.75, d: 'cuore' | 'bolla' | 'fiore' | 'stella' | 'nota' = 'cuore'): void { if ((this.cuori -= dt) < 0) { this.cuori = ogni; this.schizzi.fai(d, 1, x + (Math.random() - 0.5) * 0.5, y, this.cz - 0.4, { v: v.set(0, 0.55, 0).clone(), sparso: 0.35, lato: 0.24, vita: 2.2, gira: 0.8 }); } }
+
+  passo(dt: number): void {
+    const prima = this.t;
+    this.t += dt;
+    const ora = (x: number): boolean => prima < x && this.t >= x;
+    if (this.tipo === 'nudo') this.nudo(dt, ora); else this.bacio(dt, ora);
+    for (const [o, a] of [[this.eroe, this.E], [this.amata, this.A]] as const) if (o !== this.amata || this.tipo === 'bacio') o.disegna(a.g, a.guarda, a.petto, this.occhio.camera, dt);
+  }
+
+  // ---------------------------------------------------------------- baci
+  private bacio(dt: number, ora: (x: number) => boolean): void {
+    const { E, A, t, cx, cz, eroe, amata } = this, T = 1.05;
+    this.eroe.visibile = this.amata.visibile = true;
+    A.affanno = 0.3;
+    const verso = (a: Attore, m: number, k = 9): void => { a.imba += (m - a.imba) * (1 - Math.exp(-k * dt)); }, ge = (x: number): void => { tmpE.metti('guarda', x, 0, -0.9); }, ga = (x: number): void => { tmpA.metti('guarda', x, 0, -0.9); };
+    const baciano = (b: boolean): void => { eroe.faccia = b ? { occhi: 'chiusi', bocca: 0.12, ciglia: 0.2 } : { occhi: 'aperti', bocca: t < 2 ? 0.35 : 0, ciglia: 0.35 }; amata.faccia = b ? { occhi: 'chiusi', bocca: 0.12, ciglia: 0.2 } : { occhi: 'aperti', bocca: 0, ciglia: 0.4 }; };
+    if (t < T) {
+      this.arriva(dt, T, cx - 0.62, cz);
+      A.x = cx + 0.3 + 0.32 * liscio(t / T);
+      verso(A, t < 0.45 ? Math.PI : -M90, 7);
+      if (A.imba > Math.PI) A.imba = Math.PI;
+      A.passo(t < 0.5 ? SALUTA : RITTO, dt, 7);
+      baciano(false);
+      this.inquadra(cx + 0.4, 1.42, cz + 4.6, cx, 1.06, cz, 40, 3.4, dt);
+      return;
+    }
+    E.affanno = Math.max(0.25, 1 - (t - T) * 0.3);
+    verso(A, -M90); verso(E, M90);
+    const s = t - T;
+    tmpE.copia(RITTO); tmpA.copia(RITTO);
+    let kE = 7, kA = 7, B = 2.35;
+    if (this.id === 'matrimonio') {
+      // fiatone, uno sguardo, le mani, e il bacio col piedino alzato
+      if (s < 0.95) tmpE.copia(FIATONE); else if (s < 1.75) { tmpE.copia(TENDE); tmpA.copia(TENDE); } else { tmpE.copia(CINGE); tmpA.copia(s > 2.7 ? PIEDINO : AL_COLLO); }
+      kE = s < 0.95 ? 9 : 6; kA = 6;
+      this.inquadra(cx + 0.15, 1.42, cz + 4.4 - 1.9 * tra(s, 1.2, 4), cx, 1.2 + 0.18 * tra(s, 1.2, 4), cz, 37, 1.8, dt);
+    } else if (this.id === 'ufficio') {
+      // in fondo al mare: ci si solleva da terra senza accorgersene
+      const su = tra(s, 0.7, 3.4) * 0.85 + Math.sin(t * 1.3) * 0.05 * tra(s, 1.4, 2.4);
+      E.terra = A.terra = su > 0.02 ? 0 : 1;
+      E.y = su; A.y = su + Math.sin(t * 1.3 + 1) * 0.03;
+      if (s < 0.6) tmpE.copia(FIATONE); else if (s < 1.9) { tmpE.copia(FLUTTUA); tmpA.copia(FLUTTUA); } else { tmpE.copia(FLUTTUA).versoOssa(CINGE, BRACCIA, 1); tmpA.copia(FLUTTUA).versoOssa(AL_COLLO, BRACCIA, 1); }
+      E.rollio = Math.sin(t * 0.9) * 0.05; A.rollio = -E.rollio;
+      kE = kA = 3.4; B = 2.6;
+      if (s < 5) this.cuoricini(dt, 0.12, cx + (Math.random() - 0.5) * 2.4, 0.2 + Math.random() * 1.4, 'bolla');
+      this.inquadra(cx - 0.8 + 1.4 * tra(s, 0, 5), 1.2 + su * 0.9, cz + 4.6 - 1.5 * tra(s, 1, 4), cx, 1.08 + su, cz, 38, 2, dt);
+    } else if (this.id === 'supermercato') {
+      // sulla luna i salti durano di più: si incontrano a mezz'aria e girano piano
+      const g = tra(s, 0.55, 2.3), su = Math.sin(Math.min(1, Math.max(0, (s - 0.55) / 5.4)) * Math.PI) * 1.05, r = Math.max(0, s - 1.6) * 0.5;
+      E.terra = A.terra = su > 0.02 ? 0 : 1;
+      E.y = su; A.y = su;
+      if (s < 0.55) tmpE.copia(FIATONE).verso(RITTO, 0.4); else if (s < 1.6) { tmpE.copia(BALZO); tmpA.copia(BALZO); } else { tmpE.copia(CINGE).versoOssa(FLUTTUA, GAMBE, 1); tmpA.copia(AL_COLLO).versoOssa(FLUTTUA, GAMBE, 0.9); }
+      E.rollio = A.rollio = Math.sin(r) * 0.32 * g;
+      kE = kA = 5; B = 2.2;
+      if (ora(T + 0.56)) { this.schizzi.fai('sbuffo', 9, cx, 0.1, cz, { sparso: 2, lato: 0.3, vita: 1.4 }); this.suono('balzo'); }
+      this.inquadra(cx + Math.sin(s * 0.3) * 1.2, 0.7 + su * 0.6, cz + 4.6 - 1.2 * tra(s, 1, 4), cx, 1.15 + su, cz, 38, 2.2, dt);
+    } else if (this.id === 'condominio') {
+      // in ginocchio, un bacio sulla mano; poi ci si alza e il bacio è quello vero
+      if (s < 0.4) tmpE.copia(FIATONE); else if (s < 2.5) { tmpE.copia(INGINOCCHIATO); if (s > 1.2) tmpE.metti('collo', 0, 0.7, -0.7); tmpA.copia(MANO_BACIATA); } else { tmpE.copia(CINGE); tmpA.copia(AL_COLLO); }
+      if (s > 0.6 && s < 2.4) { const m = A.giunto('manoD'); E.x += (m[0] - 0.27 - E.giunto('testa')[0]) * (1 - Math.exp(-dt * 6)); A.guarda[1] = 0; E.mani[1] = { x: m[0] - 0.03, y: m[1] - 0.05, z: m[2], w: tra(s, 0.8, 1.2) * (1 - tra(s, 2.1, 2.4)) }; } else E.mani[1] = null;
+      kE = 7; kA = 5.5; B = 3.35;
+      if (ora(T + 1.55)) { const m = A.giunto('manoD'); this.schizzi.fai('cuore', 3, m[0], m[1] + 0.1, cz, { lato: 0.16, vita: 1.2 }); this.suono('bacetto'); }
+      this.inquadra(cx - 0.6 + tra(s, 2.2, 3.4) * 0.8, 1.1 + 0.35 * tra(s, 2.2, 3.4), cz + 4 - 1 * tra(s, 0.4, 1.6), cx, 0.98 + 0.4 * tra(s, 2.2, 3.4), cz, 36, 2.4, dt);
+      this.dura = 6.6;
+    } else if (this.id === 'fattoria') {
+      // due passi di ballo e un casqué
+      if (s < 0.35) { tmpE.copia(FIATONE).verso(RITTO, 0.5); } else if (s < 1.9) { const q = Math.sin((s - 0.35) * 8.1); tmpE.copia(TENDE).metti('cosciaS', -0.1, -0.9, -0.42 * q).metti('cosciaD', 0.1, -0.9, 0.42 * q); tmpA.copia(TENDE).metti('cosciaS', -0.1, -0.9, 0.42 * q).metti('cosciaD', 0.1, -0.9, -0.42 * q); const m = Math.sin((s - 0.35) * 4) * 0.012; E.x += m; A.x += m; } else { tmpE.copia(REGGE); tmpA.copia(CASQUE); }
+      kE = kA = s < 1.9 ? 12 : 5; B = 2.6;
+      if (s < 1.9 && s > 0.3) this.cuoricini(dt, 0.2, cx + (Math.random() - 0.5) * 2, 1.7, 'nota');
+      this.inquadra(cx + 0.9 - 1.2 * tra(s, 0.5, 4), 1.35 - 0.25 * tra(s, 1.9, 3), cz + 4.4 - 1.1 * tra(s, 1.5, 4), cx, 1.0, cz, 38, 2.2, dt);
+    } else if (this.id === 'aeroporto') {
+      // la solleva, girano, e il bacio arriva dall'alto
+      const su = tra(s, 0.7, 1.35) * 0.5 * (1 - tra(s, 4.6, 5.6));
+      A.terra = su > 0.02 ? 0 : 1; A.y = su;
+      if (s < 0.6) { tmpE.copia(FIATONE).verso(TENDE, s / 0.6); tmpA.copia(TENDE); } else if (su > 0.02) { tmpE.copia(SOLLEVA); tmpA.copia(SOLLEVATA); } else { tmpE.copia(CINGE); tmpA.copia(PIEDINO); }
+      const r = Math.sin(tra(s, 0.9, 2.4) * Math.PI) * 0.12; E.rollio = r; A.rollio = r;
+      kE = 8; kA = 6; B = 2.3;
+      if (ora(T + 0.9)) this.schizzi.fai('fiore', 14, cx, 2, cz, { sparso: 2.2, lato: 0.24, vita: 2.4, peso: 1 });
+      this.inquadra(cx + 1.1 - 1.6 * tra(s, 0.6, 3.6), 1.15, cz + 4.6 - 1.3 * tra(s, 1.5, 4), cx, 1.25, cz, 39, 2.2, dt);
+    } else {
+      // sessanta chilometri: non hanno più fiato. Prima si siedono sulla fronte l'uno dell'altra, poi tutto il resto
+      if (s < 1.6) { tmpE.copia(FIATONE); tmpA.copia(FIATONE); } else if (s < 3) { tmpE.copia(CUORE_MANO); tmpA.copia(CUORE_MANO); } else { tmpE.copia(CINGE); tmpA.copia(s > 4.4 ? PIEDINO : AL_COLLO); }
+      kE = kA = 4; B = 3.7; this.dura = 8;
+      this.inquadra(cx, 1.42, cz + 5 - 2.6 * tra(s, 1.5, 6), cx, 1.2 + 0.2 * tra(s, 1.5, 5), cz, 36, 1.6, dt);
+    }
+    ge(-0.42); ga(0.42);
+    // tmpE/tmpA guardano un po' verso chi guarda, altrimenti di profilo la faccia non si vede
+    tmpE.metti('guarda', 0.5, 0, -0.86); tmpA.metti('guarda', -0.5, 0, -0.86);
+    E.passo(tmpE, dt, kE); A.passo(tmpA, dt, kA);
+    const vicini = tra(s, B - 0.75, B);
+    if (vicini > 0) { this.accosta(vicini); baciano(s > B - 0.25); } else baciano(false);
+    if (ora(T + B)) { this.suono('bacio'); this.schizzi.fai('cuore', 14, cx, 1.95 + E.y, cz - 0.4, { sparso: 1.7, lato: 0.3, vita: 1.8, v: v.set(0, 1, 0).clone() }); }
+    if (s > B) this.cuoricini(dt, 0.34, cx, 1.8 + E.y);
+  }
+
+  // ---------------------------------------------------------------- sconfitta
+  private nudo(dt: number, ora: (x: number) => boolean): void {
+    const { E, t, eroe } = this, a = this.occhio.camera.aspect;
+    eroe.visibile = true;
+    // frena, si volta verso di noi, capisce, si copre, se ne va di lato
+    if (t < 0.7) {
+      const u = 1 - (1 - t / 0.7) ** 2;
+      E.z = this.da.z - 3.6 * u;
+      E.y = Math.max(0, this.da.y - 5 * t * t);
+      this.fase = (this.fase + (1 - t / 0.7) * dt * 2.6) % 1;
+      E.passo(ripresa('corsa').a(this.fase, tmp).verso(RITTO, u), dt, 14);
+      eroe.faccia = { occhi: 'aperti', bocca: 0.3, ciglia: 0.2 };
+    } else if (t < 2.5) {
+      E.imba += (Math.PI - E.imba) * (1 - Math.exp(-7 * dt));
+      tmp.copia(t < 1.25 ? RITTO : VERGOGNA);
+      if (t > 1.25) tmp.metti('collo', Math.sin(t * 6) * 0.12, 1, -0.05).metti('guarda', Math.sin(t * 3.1) * 0.5, 0, -0.9);
+      E.passo(tmp, dt, t < 1.25 ? 8 : 15);
+      eroe.faccia = t < 1.25 ? { occhi: 'aperti', bocca: 0, ciglia: 0 } : { occhi: 'spalancati', bocca: 0.9, ciglia: 0.9 };
+    } else {
+      // passettini laterali, dignitosissimi
+      const lato = this.x0 > 0 ? 1 : -1, k = tra(t, 2.5, 3), q = Math.sin(t * 17);
+      E.x += lato * dt * 1.15 * k * (t > 7 ? 0 : 1);
+      tmp.copia(VERGOGNA).metti('cosciaS', -0.1 - 0.16 * q, -0.95, -0.24).metti('cosciaD', 0.1 - 0.16 * q, -0.95, -0.24).metti('guarda', lato * -0.3, 0, -0.95);
+      E.passo(tmp, dt, 14);
+      eroe.faccia = { occhi: 'spalancati', bocca: 0.25, ciglia: 1 };
+    }
+    if (ora(1.22)) { this.suono('vergogna'); this.schizzi.fai('goccia', 5, E.x, 1.7, E.z, { sparso: 1.4, lato: 0.2, vita: 0.9, peso: 4 }); }
+    eroe.censura = tra(t, 1.15, 1.6);
+    this.inquadra(this.x0 * 0.9, 1.35, this.da.z - 3.6 + 3.5, this.x0, a < 1 ? 0.72 : 0.95, this.da.z - 3.6, 42, t < 0.7 ? 2.4 : 3.2, dt);
+  }
+}
+const v = new THREE.Vector3(), tmp = new Posa(), tmpE = new Posa(), tmpA = new Posa();
+const BRACCIA = ['omeroS', 'omeroD', 'avamS', 'avamD', 'manoS', 'manoD', 'collo'] as const, GAMBE = ['cosciaS', 'cosciaD', 'stincoS', 'stincoD', 'piedeS', 'piedeD'] as const;

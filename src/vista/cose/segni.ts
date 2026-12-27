@@ -28,7 +28,7 @@ class Fila {
 }
 function foglietto(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = 1024; c.height = 512;
+  c.width = 1536; c.height = 512;
   const t = c.getContext('2d')!, p = new Penna(t, 3, 30, ACCENTO, 7);
   // due frecce verso l'alto: "salta qui"
   for (const y of [120, 290]) p.linea([[70, y + 130], [256, y], [442, y + 130]], { w: 58, c: '#ffffff', trema: 5 });
@@ -37,6 +37,10 @@ function foglietto(): THREE.CanvasTexture {
   const q = new Penna(t, 9, 22, '#d8202f', 7);
   q.tondo(768, 256, 200, 200, { w: 40, c: '#ffffff' }).tondo(768, 256, 200, 200, { w: 24, c: '#d8202f', doppio: true });
   q.linea([[660, 150], [876, 362]], { w: 30, c: '#d8202f' }).linea([[880, 156], [656, 366]], { w: 30, c: '#d8202f' });
+  // l'ombra degli omini: uno scarabocchio, come tutto il resto di loro
+  const o = new Penna(t, 5, 16, '#3a3644', 6), g: [number, number][] = [];
+  for (let i = 0; i < 30; i++) { const u = i / 29, x = 1064 + u * 432, h = 205 * Math.sqrt(1 - (u * 2 - 1) ** 2); g.push([x, 256 + (i % 2 ? h : -h)]); }
+  o.linea(g, { w: 15 });
   const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x;
 }
 export class Segni {
@@ -53,7 +57,7 @@ export class Segni {
     })();
     this.ombre = new Fila(a, 0.014, -7);
     const b = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }), foglio = foglietto(), e = varying(attribute('dati', 'vec4') as any) as any;
-    b.fragmentNode = Fn(() => { const c = texture(foglio, vec2(uv().x.mul(0.5).add(e.x.mul(0.5)), uv().y)); return vec4(c.rgb, c.a.mul(e.y).mul(sf())); })();
+    b.fragmentNode = Fn(() => { const c = texture(foglio, vec2(uv().x.add(e.x).div(3), uv().y)); return vec4(c.rgb, c.a.mul(e.y).mul(sf())); })();
     this.segni = new Fila(b, 0.02, -6.5);
     this.gruppo.add(this.ombre.mesh, this.segni.mesh);
   }
@@ -61,5 +65,7 @@ export class Segni {
   fine(): void { this.ombre.fine(); this.segni.fine(); }
   ombra(x: number, z: number, w: number, d: number, forza = 0.62, tonda = false): void { this.ombre.metti(x, z, w + 0.55, d + 0.55, forza, tonda ? 0.95 : 0.55, tonda ? 1 : 0); }
   freccia(x: number, z: number, forza: number): void { this.segni.metti(x, z, 1.15, 1.35, 0, forza); }
+  /** sotto a un omino a `y` metri da terra */
+  scarabocchio(x: number, z: number, y: number): void { const k = Math.max(0.35, 1 - y * 0.35); this.segni.metti(x, z, 0.82 * k, 0.4 * k, 2, 0.6 * k); }
   bersaglio(x: number, z: number, lato: number, forza: number): void { this.segni.metti(x, z, lato, lato, 1, forza); }
 }

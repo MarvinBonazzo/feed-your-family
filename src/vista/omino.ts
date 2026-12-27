@@ -21,6 +21,8 @@ class Catena {
   private viva = false;
   constructor(readonly n: number, readonly lunga: number, private peso = 9, private aria = 2.2) { this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); }
   trasla(d: number): void { for (let i = 0; i < this.n; i++) { this.p[i * 3 + 2] += d; this.q[i * 3 + 2] += d; } }
+  /** una palla che la catenella non attraversa: x, y, z, raggio */
+  palla: readonly [number, number, number, number] | null = null;
   passo(x: number, y: number, z: number, dt: number, tx = 0, ty = -0.2, tz = 1): void {
     const { p, q, n } = this, l = this.lunga / (n - 1);
     if (!this.viva || Math.hypot(p[0] - x, p[1] - y, p[2] - z) > 3) { for (let i = 0; i < n; i++) { p[i * 3] = q[i * 3] = x + tx * l * i; p[i * 3 + 1] = q[i * 3 + 1] = y + ty * l * i; p[i * 3 + 2] = q[i * 3 + 2] = z + tz * l * i; } this.viva = true; }
@@ -30,6 +32,7 @@ class Catena {
     for (let g = 0; g < 3; g++) for (let i = 1; i < n; i++) {
       const a3 = (i - 1) * 3, b = i * 3, dx = p[b] - p[a3], dy = p[b + 1] - p[a3 + 1], dz = p[b + 2] - p[a3 + 2], k = l / (Math.hypot(dx, dy, dz) || 1);
       p[b] = p[a3] + dx * k; p[b + 1] = p[a3 + 1] + dy * k; p[b + 2] = p[a3 + 2] + dz * k;
+      if (this.palla) { const [ox, oy, oz, r] = this.palla, ex = p[b] - ox, ey = p[b + 1] - oy, ez = p[b + 2] - oz, m = Math.hypot(ex, ey, ez) || 1; if (m < r) { p[b] = ox + (ex / m) * r; p[b + 1] = oy + (ey / m) * r; p[b + 2] = oz + (ez / m) * r; } }
     }
   }
 }
@@ -240,6 +243,8 @@ export class Omino {
     this.disco(vicino(c, -0.09), R + 0.028 + ALONE, BIANCO, undefined, 24);
     this.disco(vicino(c, -0.05), R + 0.026, NERO, undefined, 26, 91, 0.018);
     this.disco(vicino(c, -0.03), R - 0.02, BIANCO, undefined, 24, 92, 0.016);
+    // dallo schermo al mondo: per ciò che pende e deve sentire la gravità
+    const W = this.mesh.matrix.elements, mondo = (x: number, y: number, z: number): V => { const p = T(x, y, z); return [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]]; };
     // ---- faccia, solo se la si vede
     const segno = (pp: V[], w: number, col: V = NERO): void => { const [s, d] = this.bordi(pp, () => w, 95, 0.002); this.striscia(s, d, col, null); this.disco(pp[0], w / 2, col, undefined, 7); this.disco(pp[pp.length - 1], w / 2, col, undefined, 7); };
     const F = (x: number, y: number): V => vicino(T(x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y))), 0.02), vede = (x: number): boolean => av[2] * Math.sqrt(1 - x * x) + de[2] * x > 0.12;
@@ -257,8 +262,8 @@ export class Omino {
       else segno([F(-0.17, -0.38), F(0, -0.41), F(0.17, -0.38)], 0.017);
     }
     // ---- capelli e cappello: solidi veri, tinta piatta e bordo nero
-    a.capelli?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 0.35, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.012)), 4), w, tinta(col), 97, alone, sott), g, pv, catena: this.codino, dt, dietro: av[2] < 0 });
-    a.cappello?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 1, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.03)), 4), w, tinta(col), 99, alone, sott), g, pv, catena: this.sciarpa, dt, dietro: av[2] < 0 });
+    a.capelli?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 0.35, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.012)), 4), w, tinta(col), 97, alone, sott), g, pv, mondo, catena: this.codino, dt, dietro: av[2] < 0 });
+    a.cappello?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 1, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.03)), 4), w, tinta(col), 99, alone, sott), g, pv, mondo, catena: this.sciarpa, dt, dietro: av[2] < 0 });
   }
   /**
    * Solido di rotazione sulla testa: profilo [raggio, altezza, colore] dal basso in alto. `giro` limita l'arco (capelli solo dietro), `inclina` lo butta indietro.
@@ -298,6 +303,8 @@ export type Attrezzi = {
   ciuffo: (pp: V[], w: number, c: string, sottile?: number, alone?: boolean) => void;
   g: Float32Array;
   pv: (x: number, y: number, z: number) => V;
+  /** un punto della testa, nel mondo */
+  mondo: (x: number, y: number, z: number) => V;
   catena: Catena;
   dt: number;
   dietro: boolean;

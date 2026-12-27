@@ -6,6 +6,7 @@ const SCURO = '#2a2024';
 /** Lui: tre ciuffi dritti sulla testa. */
 export const capelliLui = (c = SCURO) => (a: Attrezzi): void => {
   a.tornio([[1.06, 0.02, c], [1.0, 0.42, c], [0.74, 0.78, c], [0.36, 1.0, c], [0, 1.08, c]], { inclina: -0.62, arco: 1 });
+  a.tornio([[0.86, -0.66, c], [1.03, -0.3, c], [1.06, 0.1, c]], { arco: 0.5 });
   a.ciuffo([a.T(-0.1, 1.0, 0.1), a.T(-0.34, 1.4, 0.0), a.T(-0.62, 1.52, -0.1)], 0.055, c, 0.3);
   a.ciuffo([a.T(0.05, 1.04, 0.05), a.T(0.06, 1.5, -0.08), a.T(-0.08, 1.78, -0.15)], 0.06, c, 0.3);
   a.ciuffo([a.T(0.2, 1.0, 0.05), a.T(0.44, 1.38, -0.05), a.T(0.7, 1.46, -0.12)], 0.055, c, 0.3);
@@ -13,10 +14,12 @@ export const capelliLui = (c = SCURO) => (a: Attrezzi): void => {
 /** Lei: coda alta che frusta l'aria, e l'elastico rosso. */
 export const capelliLei = (c = SCURO, elastico = '#e2334a') => (a: Attrezzi): void => {
   a.tornio([[1.07, -0.18, c], [1.08, 0.25, c], [0.88, 0.7, c], [0.45, 1.0, c], [0, 1.09, c]], { inclina: -0.55 });
+  a.tornio([[0.86, -0.66, c], [1.04, -0.3, c], [1.07, 0.1, c]], { arco: 0.5 });
   const q = a.catena, r = a.T(0, 0.86, -0.78);
   // la coda vive nel mondo, non nella testa: si riporta indietro il punto d'attacco
-  const G = 5 * 3, tx = a.g[G], ty = a.g[G + 1], tz = a.g[G + 2];
-  q.passo(tx, ty + 0.16, tz + 0.13, a.dt, 0, -0.35, 1);
+  const [ix, iy, iz] = a.mondo(0, 0.86, -0.78), [ox, oy, oz] = a.mondo(0, 0, 0);
+  q.palla = [ox, oy, oz, 0.235];
+  q.passo(ix, iy, iz, a.dt, ix - ox, -0.35, iz - oz);
   const pp = [r]; for (let i = 1; i < q.n; i++) pp.push(a.pv(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]));
   a.ciuffo(pp, 0.175, c, 0.22, false);
   a.ciuffo([a.T(-0.24, 0.92, -0.84), r, a.T(0.24, 0.92, -0.84)], 0.08, elastico, 1, false);

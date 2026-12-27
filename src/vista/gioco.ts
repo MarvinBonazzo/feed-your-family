@@ -14,8 +14,14 @@ import { xDi } from '../gioco/regole';
 import { livello } from '../gioco/livelli';
 import type { Aspetto } from './vestiti/atlante';
 import type { Luce } from './cose/materia';
+import { Regia, SALUTA, type Esito } from './regia';
+import { Schizzi } from './schizzi';
+import { Attore } from './moto/attore';
+import type { Corsa } from '../gioco/corsa';
 import type { Capo } from '../gioco/regole';
 
+/** quanti metri dopo il traguardo aspetta la persona amata */
+const ARRIVO = 4.6;
 export class VistaCorsa {
   readonly radice = new THREE.Group();
   readonly occhio: Telecamera;
@@ -23,6 +29,14 @@ export class VistaCorsa {
   readonly eroe: Omino;
   readonly amata: Omino;
   readonly animaAmata = new Animatore();
+  readonly schizzi = new Schizzi();
+  /** la scena in corso, se si è arrivati da qualche parte */
+  regia: Regia | null = null;
+  /** la persona amata che corre davanti: solo nella corsa infinita */
+  davanti: { corsa: Corsa; x: number; y: number; s: number } | null = null;
+  private aspetta = new Attore();
+  private agita = 0;
+  suona: (n: string) => void = () => {};
   readonly terra: Terra;
   readonly cartelli: Cartelli;
   origine = 0;
@@ -40,12 +54,19 @@ export class VistaCorsa {
     this.eroe = new Omino(eroe);
     this.amata = new Omino(amata);
     this.amata.visibile = false;
-    this.radice.add(this.terra.mesh, this.terra.ombra, this.cartelli.cielo, this.cartelli.mesh, this.cose.gruppo, this.eroe.mesh, this.amata.mesh);
+    this.radice.add(this.terra.mesh, this.terra.ombra, this.cartelli.cielo, this.cartelli.mesh, this.cose.gruppo, this.eroe.mesh, this.amata.mesh, this.schizzi.mesh);
     palco.scena.add(this.radice);
   }
   private aperte(m: number, cc: readonly (readonly [number, number, number])[]): readonly [number, number] { let r = cc[0]; for (const c of cc) if (m >= c[0] - 4) r = c; return [r[1], r[2]]; }
 
-  nuova(p: Partita): void { this.cartelli.azzera(); this.cose.nuova(p.corsa.p.ostacoli, p.corsa.p.vestiti); this.origine = 0; this.occhio.azzera(p.x); }
+  nuova(p: Partita): void { this.cartelli.azzera(); this.cose.nuova(p.corsa.p.ostacoli, p.corsa.p.vestiti); this.origine = 0; this.occhio.azzera(p.x); this.regia = null; this.schizzi.via(); this.eroe.censura = 0; this.eroe.faccia = { occhi: 'aperti', bocca: 0, ciglia: 0 }; this.amata.visibile = this.amata.mesh.visible = false; this.aspetta.posa.copia(SALUTA); }
+  /** fa partire il bacio o la sconfitta */
+  recita(tipo: Esito, p: Partita): Regia {
+    const s = p.s - this.origine;
+    this.eroe.visibile = true;
+    this.amata.visibile = this.amata.mesh.visible = tipo === 'bacio';
+    return (this.regia = new Regia(tipo, p.id, this.eroe, this.amata, this.occhio, this.schizzi, { posa: this.anima.posa, x: p.x, y: p.y, z: -s, fase: this.anima.fase }, 0, -s - ARRIVO, this.suona));
+  }
 
   aggiorna(p: Partita, dt: number, camera = true): void {
     const c = p.corsa, { palco } = this;
@@ -53,11 +74,11 @@ export class VistaCorsa {
     if (this.tq > 1 / 7) { this.tq %= 1 / 7; this.quadro++; }
     // ogni tanto si torna vicino allo zero, perché i numeri restino precisi
     const o = Math.floor(p.s / TRATTO) * TRATTO;
-    if (o !== this.origine) { const d = o - this.origine; this.origine = o; this.eroe.trasla(d); this.amata.trasla(d); }
+    if (o !== this.origine) { const d = o - this.origine; this.origine = o; this.eroe.trasla(d); this.amata.trasla(d); this.schizzi.trasla(d); }
     const s = p.s - o, L = livello(p.id), v = c.v;
-    this.anima.aggiorna(c, p.x, p.y, s, dt * p.lento * (p.ferma > 0 ? 0.04 : 1), (c.capi as number) === 0);
-    if (camera) this.occhio.segui(p.x, p.y, -s, v, this.anima.fase, c.modo === 'terra', dt);
-    for (const e of p.eventi) {
+    if (!this.regia) this.anima.aggiorna(c, p.x, p.y, s, dt * p.lento * (p.ferma > 0 ? 0.04 : 1), (c.capi as number) === 0);
+    if (camera && !this.regia) this.occhio.segui(p.x, p.y, -s, v, this.anima.fase, c.modo === 'terra', dt);
+    if (!this.regia) for (const e of p.eventi) {
       if (e.t === 'colpo') { this.occhio.colpo(1); palco.botta.value = 1; this.cose.colpita(e.o, 'urto', p.x < 0 ? -1 : 1, v); this.vola(e.capo, p, s, v); }
       else if (e.t === 'sbatte') this.occhio.colpo(0.7);
       else if (e.t === 'mossa') { if (e.mossa === 'volante' || e.mossa === 'atterramento' || e.mossa === 'trampolino' || e.mossa === 'spinta' || e.mossa === 'laterale') this.cose.colpita(e.o, e.mossa, Math.sign(xDi(c.corsia) - c.x) || (e.o & 1 ? 1 : -1), v); if (e.mossa === 'volante' || e.mossa === 'laterale' || e.mossa === 'trampolino') this.occhio.strattone(1); if (e.mossa === 'spinta' || e.mossa === 'atterramento') this.occhio.colpo(0.45); }
@@ -71,10 +92,32 @@ export class VistaCorsa {
     const qui = L.corsie[k], poi = L.corsie[Math.min(k + 1, L.corsie.length - 1)];
     this.terra.aggiorna(palco.camera.position.x, -s, this.quadro % 5, [qui[1], qui[2]], [poi[1], poi[2]], k + 1 < L.corsie.length ? -(poi[0] - o) : -1e6);
     this.cartelli.aggiorna(p.s, o, palco.camera.position.x, this.quadro, dt);
+    const r = this.regia, amata = this.aspetta;
+    this.cose.piedi = r ? [[r.E.x, r.E.z, r.E.y]] : [[p.x, -s, p.y]];
+    if (r?.tipo === 'bacio') this.cose.piedi.push([r.A.x, r.A.z, r.A.y]);
+    else if (!r && this.amata.visibile) this.cose.piedi.push(this.davanti && p.corsa.p.lungo + ARRIVO - p.s > 70 ? [this.davanti.x, o - this.davanti.s, this.davanti.y] : [amata.x, amata.z, 0]);
     this.cose.aggiorna(p, o, dt, palco.camera);
     this.luce.segui(-s);
+    this.schizzi.passo(dt, palco.camera);
+    if (this.regia) { this.regia.passo(dt); return; }
+    this.lontana(p, o, dt);
     this.eroe.visibile = c.salvo <= 0 || c.stato !== 'corre' || Math.floor(c.salvo * 14) % 2 === 0;
     this.eroe.disegna(this.anima.g, this.anima.guarda, this.anima.petto, palco.camera, dt);
+  }
+  /** la persona amata: ferma al traguardo a salutare, oppure in corsa più avanti */
+  private lontana(p: Partita, o: number, dt: number): void {
+    const f = this.davanti, a = this.aspetta, resta = p.corsa.p.lungo + ARRIVO - p.s;
+    if (f && resta > 70) {
+      this.amata.visibile = this.amata.mesh.visible = f.corsa.stato === 'corre';
+      this.animaAmata.aggiorna(f.corsa, f.x, f.y, f.s - o, dt * p.lento);
+      this.amata.disegna(this.animaAmata.g, this.animaAmata.guarda, this.animaAmata.petto, this.palco.camera, dt);
+    } else if (resta < 110) {
+      this.amata.visibile = this.amata.mesh.visible = true;
+      a.x = 0; a.z = -(p.corsa.p.lungo + ARRIVO - o); a.imba = Math.PI;
+      const w = Math.sin((this.agita += dt) * 8);
+      a.passo(SALUTA.clona().metti('avamD', 0.15 + w * 0.5, 1, -0.1), dt, 14);
+      this.amata.disegna(a.g, a.guarda, a.petto, this.palco.camera, dt);
+    } else this.amata.visibile = this.amata.mesh.visible = false;
   }
   private vola(capo: Capo, p: Partita, s: number, v: number): void {
     const g = this.figura?.(capo);
