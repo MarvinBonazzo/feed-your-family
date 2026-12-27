@@ -259,6 +259,7 @@ COSE = dict(pianoforte=pianoforte, betoniera=betoniera, frigorifero=frigorifero,
     auto=D('covered_car', w=1.78, d=4.3, h=1.4), bancone_a=D('GothicCommode_01', w=1.5, d=.72, h=1.05), bancone_b=D('industrial_storage_cart', w=1.45, d=.8, h=1.05), bancone_c=D('metal_tool_chest', w=1.4, d=.74, h=1.05), barriera_a=D('concrete_road_barrier', w=1.6, d=.62, h=.85), barriera_b=D('concrete_road_barrier_02', w=1.6, d=.5, h=.85),
     armadio_a=D('vintage_cabinet_01', w=1.6, d=.68, h=2.1), armadio_b=D('GothicCabinet_01', w=1.56, d=.72, h=2.1), armadio_c=D('chinese_cabinet', w=1.3, d=.62, h=2.1), scatola=D('cardboard_box_01', w=.5, d=.4, h=.36, fronte=False),
     l_stivale=D('rubber_boots', h=.36, fronte=False), l_torta=D('strawberry_chocolate_cake', w=.36, fronte=False), l_faldone=D('binder_notebook', w=.5, fronte=False), l_vaso=D('ceramic_vase_01', h=.42, fronte=False), l_melagrana=D('food_pomegranate_01', w=.2, fronte=False), l_sveglia=D('alarm_clock_01', h=.28, fronte=False), l_pianta=D('potted_plant_02', h=.62, fronte=False), l_sturalavandini=D('plunger', h=.52, fronte=False), l_valigia=D('vintage_suitcase', w=.62, fronte=False))
+LASTRE = ('armadio_b', 'bancone_a', 'bancone_c')
 TRI = dict(auto=9000, armadio_a=6500, l_stivale=1500, l_torta=2600, l_faldone=900, l_vaso=900, l_melagrana=500, l_sveglia=1500, l_pianta=3500, l_sturalavandini=700, l_valigia=2200, scatola=700, telefono=160, calice=420)
 
 # ------------------------------------------------------------ cottura: dal modello fitto a uno leggero, con tutto dentro a tre fogli
@@ -275,7 +276,9 @@ def main():
     if n0 > tri: d = basso.modifiers.new('d', 'DECIMATE'); d.ratio = tri / n0; applica(basso)
     while basso.data.uv_layers: basso.data.uv_layers.remove(basso.data.uv_layers[0])
     basso.data.uv_layers.new(name='UVMap'); bpy.ops.object.select_all(action='DESELECT'); basso.select_set(True); bpy.context.view_layer.objects.active = basso
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=.003, area_weight=.2, correct_aspect=True); bpy.ops.uv.pack_islands(margin=.004, rotate=True); bpy.ops.object.mode_set(mode='OBJECT'); liscio(basso, 38)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=.003, area_weight=.2, correct_aspect=True); bpy.ops.uv.pack_islands(margin=.004, rotate=True); bpy.ops.object.mode_set(mode='OBJECT'); liscio(basso, 24 if NOME in LASTRE else 38)
+    # le lastre grandi e piatte comandano sugli intagli vicini: senza, il riflesso nei pannelli si spezza lungo la diagonale
+    if NOME in LASTRE: d = basso.modifiers.new('n', 'WEIGHTED_NORMAL'); d.keep_sharp = True; d.weight = 100; applica(basso)
     basso.data.materials.clear(); mb = bpy.data.materials.new(NOME); mb.use_nodes = True; basso.data.materials.append(mb); [setattr(p, 'material_index', 0) for p in basso.data.polygons]
     segna('modello pronto'); sc.render.engine = 'CYCLES'; pr = bpy.context.preferences.addons['cycles'].preferences
     # i materiali (usura, occlusione) si cuociono col processore: sulla scheda video la compilazione dura minuti

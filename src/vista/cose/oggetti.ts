@@ -1,7 +1,7 @@
 /** Gli oggetti veri: si caricano una volta sola, poi se ne usano quante copie servono. */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-const { abs, float, pow, mix, normalMap, positionLocal, sin, smoothstep, step, texture, uniform, uv, vec3, vec4, normalLocal } = TSL as any;
+const { abs, clamp, dot, float, pow, mix, normalMap, positionLocal, sin, smoothstep, step, texture, uniform, uv, vec3, vec4, normalLocal } = TSL as any;
 import { gltf, immagine } from './gente';
 import { vero } from './materia';
 
@@ -33,7 +33,7 @@ async function carica(nome: string, piena: boolean, salto: number): Promise<Ogge
   const u = base + nome, s = piena ? '' : 'p', [g, c, n, o] = await Promise.all([gltf.loadAsync(u + '.glb'), immagine(`${u}_c${s}.webp`, true, piena ? 8 : 4), immagine(`${u}_n${s}.webp`, false), immagine(`${u}_o${s}.webp`, false)]);
   const m = new THREE.MeshStandardNodeMaterial(), t = texture(o, uv()) as any, vetro = /vassoio|calice/.test(nome);
   m.normalNode = normalMap(texture(n, uv()) as any) as any;
-  const col = texture(c, uv()).rgb as any;
+  let col = texture(c, uv()).rgb as any;
   let ruv = t.g as any, met = t.b as any, segno: { colore: any; k: any } | undefined;
   if (salto < 0) {
     // la pancia di quello che si passa sotto: blu, come le frecce per terra
@@ -48,6 +48,11 @@ async function carica(nome: string, piena: boolean, salto: number): Promise<Ogge
     // passate storte, una sull'altra: si vede che è pennarello e non una striscia di colore
     const tratto = sin(p.x.mul(41).add(p.z.mul(67)).add(p.y.mul(90)).add(sin(p.x.mul(7)).mul(2.2))).mul(0.5).add(0.5), secco = smoothstep(0.86, 1, tratto);
     segno = { colore: vec3(accento).mul(float(0.84).add(tratto.mul(0.2))), k: k.mul(float(1).sub(secco.mul(0.55))) }; ruv = mix(ruv, float(0.34), k); met = met.mul(float(1).sub(k));
+  }
+  if (nome === 'auto') {
+    // telo color sabbia invece che nero: si vedono le pieghe, il parabrezza e le ruote che spuntano sotto
+    const y = (positionLocal as any).y, stoffa = smoothstep(0.24, 0.34, y), l = dot(col, vec3(0.3, 0.59, 0.11)) as any;
+    col = mix(col, vec3(0.8, 0.74, 0.62).mul(clamp(pow(l.mul(13.5), 1.35), 0.2, 1.05)), stoffa);
   }
   vero(m, segno);
   m.colorNode = vec4(col, 1);
