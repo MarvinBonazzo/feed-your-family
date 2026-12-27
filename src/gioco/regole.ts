@@ -80,7 +80,6 @@ export const TIPI = T({
   lancio_basso: { classe: 'lancio', alto: 0.55, lunga: 0.5 },
 });
 export type TipoId = keyof typeof TIPI;
-export const TIPO_IDS = Object.keys(TIPI) as TipoId[];
 
 /** Una cosa sulla strada. Tutto quello che si muove è funzione di dove si trova chi corre: così l'incontro avviene sempre nel punto deciso. */
 export interface Ostacolo {

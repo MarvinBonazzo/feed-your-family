@@ -53,7 +53,6 @@ export const VERGOGNA = posa({
   vita: [0, 0.95, 0.3], torace: [0, 0.9, 0.42], collo: [0.08, 1, 0.05], omeroS: [-0.42, -0.9, 0.12], avamS: [0.62, -0.62, 0.48], manoS: [0.9, -0.4, 0.2], omeroD: [0.46, -0.86, -0.22], avamD: [-0.62, -0.5, -0.6], manoD: [-0.9, -0.4, 0],
   cosciaS: [0.1, -0.96, 0.28], cosciaD: [-0.14, -0.96, 0.24], stincoS: [-0.14, -0.96, -0.26], stincoD: [0.1, -0.95, -0.3], piedeS: [0.35, -0.12, 0.9], piedeD: [-0.3, -0.12, 0.95], h: 0.8,
 });
-export const POSE = { SCIVOLA, DI_LATO, GATTO, SEDUTO, RACCOLTO, APERTO, TUFFO, VOLANTE, SPINGE, CALCIO_LATO, VERGOGNA, RITTO };
 
 const BUSTO: OssoId[] = ['vita', 'torace', 'collo', 'spallaS', 'spallaD', 'omeroS', 'omeroD', 'avamS', 'avamD', 'manoS', 'manoD', 'guarda', 'petto'];
 

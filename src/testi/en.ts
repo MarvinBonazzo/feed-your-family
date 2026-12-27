@@ -2,12 +2,11 @@ import type { Testi } from './it';
 /** English, written from scratch: same places, its own voice. */
 export const en: Testi = {
   gioca: 'Run', continua: 'Continue', indietro: 'Back', livelli: 'Levels', negozio: 'Wardrobe', classifica: 'Leaderboard', combo: 'Combos', opzioni: 'Settings', chiudi: 'Close',
-  carico: 'Drawing it', prontoTocca: 'Tap to run',
-  motto: 'Sixty seconds, a thousand obstacles, one kiss.',
+  carico: 'Drawing it',
   chiSei: 'You are', chiAmi: 'You want to kiss', lui: 'Him', lei: 'Her', lingua: 'Language', andiamo: 'Let’s go',
   corsa: { matrimonio: 'Motorway wedding', ufficio: 'Office on the seabed', supermercato: 'Moon supermarket', condominio: 'Volcano house meeting', fattoria: 'Barnyard disco', aeroporto: 'Medieval airport', infinita: 'As long as it lasts' },
   sotto: { matrimonio: 'The guests are in the overtaking lane.', ufficio: 'Nine o’clock meeting, nine thousand metres down.', supermercato: 'Bargains that weigh nothing.', condominio: 'First on the agenda: the lava.', fattoria: 'The hens have been dancing since four.', aeroporto: 'The dragon boards at gate seven.', infinita: 'It never ends. Almost.' },
-  chiuso: 'Finish the previous level first', chiusoInfinita: 'Opens after your first kiss', record: 'Best', maiFatto: 'Never run', difficolta: 'Difficulty',
+  chiuso: 'Finish the previous level first', chiusoInfinita: 'Opens after your first kiss', record: 'Best', maiFatto: 'Never run',
   mosse: { schivata: 'Dodge', parkour: 'Parkour', tetto: 'Rooftop', rimbalzo: 'Bounce', scivolata: 'Slide', spinta: 'Shove', laterale: 'Side kick', volante: 'Flying kick', atterramento: 'Sweep', picchiata: 'Dive', trampolino: 'Springboard', involo: 'Air switch' },
   pelo: 'By a hair', capi: { giacca: 'jacket', scarpe: 'shoes', maglia: 'shirt', pantaloni: 'trousers', mutande: 'pants' }, capiF: { giacca: 'jacket', scarpe: 'shoes', maglia: 'top', pantaloni: 'skirt', mutande: 'knickers' },
   perso: 'There goes the {x}', ripreso: 'Back on: {x}', metri: 'm', pausa: 'Paused', riprendi: 'Resume', ricomincia: 'Restart', esci: 'Back to menu',

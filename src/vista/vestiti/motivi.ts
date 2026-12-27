@@ -32,7 +32,6 @@ export const cuore = (x: number, y: number, r: number): P[] => [[x, y + r], [x -
 export const stella = (x: number, y: number, r: number, n = 5): P[] => Array.from({ length: n * 2 }, (_, i) => { const a = (i / n) * Math.PI - Math.PI / 2, k = i % 2 ? r * 0.45 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k] as P; });
 export const pois = (c: string, r = 8, passo = 40): Motivo => semina((p, x, y) => p.pieno(p.giro(x, y, r), c), passo);
 export const cuori = (c: string, r = 11, passo = 42): Motivo => semina((p, x, y) => p.pieno(cuore(x, y, r), c, { morbido: true }), passo);
-export const stelle = (c: string, r = 12, passo = 46): Motivo => semina((p, x, y) => p.pieno(stella(x, y, r), c), passo);
 export const fiori = (c: string, dentro = '#ffd84d', r = 7, passo = 54): Motivo => semina((p, x, y) => { for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283; p.pieno(p.giro(x + Math.cos(a) * r * 1.25, y + Math.sin(a) * r * 1.25, r), c); } p.pieno(p.giro(x, y, r * 0.75), dentro); }, passo);
 export const macchie = (fuori: string, dentro: string, passo = 38): Motivo => semina((p, x, y, i) => { p.pieno([[x - 11, y - 3], [x - 3, y - 11], [x + 9, y - 8], [x + 11, y + 6], [x, y + 11], [x - 10, y + 7]], fuori, { morbido: true }); p.pieno(p.giro(x + (i % 3) - 1, y, 5, 4), dentro); }, passo);
 export const mimetica = (a: string, b: string): Motivo => semina((p, x, y, i) => p.pieno([[x - 26, y], [x - 8, y - 16], [x + 14, y - 10], [x + 28, y + 6], [x + 6, y + 16], [x - 14, y + 12]], i % 2 ? a : b, { morbido: true }), 50, 10);

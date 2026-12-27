@@ -3,14 +3,13 @@ import type { CorsaId } from '../gioco/livelli';
 /** Tutti i testi del gioco in italiano. Le battute parlate stanno in battute.ts, i nomi dei vestiti nei cataloghi. */
 export const it = {
   gioca: 'Corri', continua: 'Continua', indietro: 'Indietro', livelli: 'Livelli', negozio: 'Armadio', classifica: 'Classifica', combo: 'Combo', opzioni: 'Impostazioni', chiudi: 'Chiudi',
-  carico: 'Sto disegnando', prontoTocca: 'Tocca per correre',
-  motto: 'Sessanta secondi, mille ostacoli, un bacio.',
+  carico: 'Sto disegnando',
   // prima volta
   chiSei: 'Tu sei', chiAmi: 'Vuoi baciare', lui: 'Lui', lei: 'Lei', lingua: 'Lingua', andiamo: 'Andiamo',
   // livelli
   corsa: { matrimonio: 'Matrimonio in autostrada', ufficio: 'Ufficio in fondo al mare', supermercato: 'Supermercato sulla luna', condominio: 'Riunione nel vulcano', fattoria: 'Discoteca in fattoria', aeroporto: 'Aeroporto medievale', infinita: 'Finché dura' } as Record<CorsaId, string>,
   sotto: { matrimonio: 'Gli invitati sono in seconda corsia.', ufficio: 'Riunione alle nove, a novemila metri.', supermercato: 'Offerte che non pesano niente.', condominio: 'Ordine del giorno: la lava.', fattoria: 'Le galline ballano dalle quattro.', aeroporto: 'Il drago parte dal cancello sette.', infinita: 'Non finisce. Quasi.' } as Record<CorsaId, string>,
-  chiuso: 'Finisci prima il livello precedente', chiusoInfinita: 'Si apre dopo il primo bacio', record: 'Record', maiFatto: 'Mai corso', difficolta: 'Difficoltà',
+  chiuso: 'Finisci prima il livello precedente', chiusoInfinita: 'Si apre dopo il primo bacio', record: 'Record', maiFatto: 'Mai corso',
   // in corsa
   mosse: { schivata: 'Schivata', parkour: 'Parkour', tetto: 'Sul tetto', rimbalzo: 'Rimbalzo', scivolata: 'Scivolata', spinta: 'Spinta', laterale: 'Calcio laterale', volante: 'Calcio volante', atterramento: 'Sgambetto', picchiata: 'Picchiata', trampolino: 'Trampolino', involo: 'Cambio in volo' } as Record<Mossa, string>,
   pelo: 'Per un pelo', capi: { giacca: 'giacca', scarpe: 'scarpe', maglia: 'maglia', pantaloni: 'pantaloni', mutande: 'mutande' } as Record<Capo, string>,
