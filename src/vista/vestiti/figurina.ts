@@ -5,6 +5,8 @@ import type { CapoVestito, Dipinge, ZonaId } from './atlante';
 
 const N = 384, NERO = '#141217';
 const GRANDI: Record<ZonaId, [number, number]> = { bustoD: [256, 256], bustoA: [256, 256], manicaS: [96, 256], manicaD: [96, 256], gambaS: [128, 256], gambaD: [128, 256], bacinoD: [192, 128], bacinoA: [192, 128], scarpa: [96, 128], scarpaSu: [96, 64], gonnaD: [256, 256], gonnaA: [256, 256], mantello: [256, 288], extra: [256, 256], bianco: [20, 20] };
+/** quelli che hanno il bello sulla schiena, che poi è il lato che si vede correndo */
+const DIETRO = new Set(['m_m_evaso', 'm_m_mamma', 'm_m_armatura', 'm_g_chiodo', 'm_g_jeans', 'm_g_accappatoio', 'f_m_dieci', 'f_g_pelle', 'f_g_salvataggio']);
 export function figurina(c: CapoVestito, lato = N): HTMLCanvasElement {
   const out = document.createElement('canvas'), zone = new Map<ZonaId, HTMLCanvasElement>();
   out.width = out.height = lato;
@@ -25,7 +27,7 @@ export function figurina(c: CapoVestito, lato = N): HTMLCanvasElement {
     if (f.bacino && c.parte === 'pantaloni' && !f.gonna) add([[-0.18, -0.07], [0.18, -0.07], [0.2, 0.09], [0.0, 0.13], [-0.2, 0.09]], 'bacinoA');
     if (c.parte === 'mutande' && f.bacino) { const g = f.bacino.giu, w = f.bacino.largo / 2 + 0.05; add(g > 0.1 ? [[-w, -0.1], [w, -0.1], [w + 0.03, 0.13], [0.03, 0.14], [0, 0.07], [-0.03, 0.14], [-w - 0.03, 0.13]] : [[-w, -0.09], [w, -0.09], [w, -0.02], [0.05, 0.12], [-0.05, 0.12], [-w, -0.02]], 'bacinoA'); }
     if (f.manica) { const m = f.manica, l = 0.52 * m.lunga + 0.05, s = f.busto?.spalle ?? 0.38; for (const d of [-1, 1]) add([[d * s * 0.42, -0.25], [d * (s * 0.42 + l * 0.72), -0.25 + l * 0.7], [d * (s * 0.42 + l * 0.72 - m.giu * 0.7), -0.25 + l * 0.7 + m.giu * 0.62], [d * s * 0.36, -0.25 + m.su * 1.25]], d < 0 ? 'manicaS' : 'manicaD'); }
-    if (f.busto) { const b = f.busto, l = 0.22 + Math.max(-0.02, b.lunga); add([[-b.spalle * 0.22, -0.28], [b.spalle * 0.22, -0.28], [b.spalle * 0.5, -0.23], [b.spalle * 0.47 - b.vita * 0.5, 0.02], [b.orlo * 0.52, l], [-b.orlo * 0.52, l], [-b.spalle * 0.47 + b.vita * 0.5, 0.02], [-b.spalle * 0.5, -0.23]], 'bustoA'); }
+    if (f.busto) { const b = f.busto, l = 0.22 + Math.max(-0.02, b.lunga); add([[-b.spalle * 0.22, -0.28], [b.spalle * 0.22, -0.28], [b.spalle * 0.5, -0.23], [b.spalle * 0.47 - b.vita * 0.5, 0.02], [b.orlo * 0.52, l], [-b.orlo * 0.52, l], [-b.spalle * 0.47 + b.vita * 0.5, 0.02], [-b.spalle * 0.5, -0.23]], DIETRO.has(c.id) ? 'bustoD' : 'bustoA'); }
   }
   if (!pezzi.length) return out;
   const x0 = Math.min(...pezzi.map((p) => p.riq[0])), y0 = Math.min(...pezzi.map((p) => p.riq[1])), x1 = Math.max(...pezzi.map((p) => p.riq[0] + p.riq[2])), y1 = Math.max(...pezzi.map((p) => p.riq[1] + p.riq[3]));

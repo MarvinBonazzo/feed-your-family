@@ -2,6 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { Penna, type P } from '../penna';
 import type { Attrezzi } from '../omino';
+import type { Disegno } from '../schizzi';
 
 export type Sesso = 'm' | 'f';
 export interface Zona { u0: number; v0: number; u1: number; v1: number }
@@ -24,6 +25,9 @@ export interface Forme {
   scarpa?: { largo: number; alta: number; suola: number; colSuola: string };
 }
 export type Parte = 'cappello' | 'giacca' | 'maglia' | 'pantaloni' | 'scarpe' | 'mutande' | 'gadget';
+/** dove sta un gadget: se ne porta uno per posto */
+export type Posto = 'viso' | 'schiena' | 'scia' | 'passi' | 'festa';
+export type Festa = 'robot' | 'capriola';
 export type Dipinge = (zona: ZonaId, come: (p: Penna, w: number, h: number) => void) => void;
 export interface CapoVestito {
   id: string;
@@ -32,8 +36,14 @@ export interface CapoVestito {
   dipingi?: (z: Dipinge) => void;
   /** cappelli */
   testa?: (a: Attrezzi) => void;
+  /** gadget */
+  posto?: Posto;
+  viso?: (a: Attrezzi) => void;
+  schiena?: 'zaino' | 'mantello' | 'ali' | 'chitarra';
+  disegno?: Disegno;
+  festa?: Festa;
 }
-export interface Aspetto { sesso: Sesso; texture: THREE.Texture; forme: Forme; capelli?: (a: Attrezzi) => void; cappello?: (a: Attrezzi) => void }
+export interface Aspetto { sesso: Sesso; texture: THREE.Texture; forme: Forme; capelli?: (a: Attrezzi) => void; cappello?: (a: Attrezzi) => void; viso?: (a: Attrezzi) => void; schiena?: CapoVestito['schiena']; scia?: Disegno; passi?: Disegno; festa?: Festa }
 
 /** Tinta di pennarello: piatta, con qualche passata più scura e i segni della punta. */
 export function tinta(p: Penna, w: number, h: number, c: string, o: { righe?: number; angolo?: number } = {}): void {
@@ -48,9 +58,9 @@ export function tinta(p: Penna, w: number, h: number, c: string, o: { righe?: nu
 export class Guardaroba {
   readonly tela: HTMLCanvasElement;
   readonly texture: THREE.CanvasTexture;
-  constructor() {
+  constructor(lato = LATO) {
     this.tela = document.createElement('canvas');
-    this.tela.width = this.tela.height = LATO;
+    this.tela.width = this.tela.height = lato;
     this.texture = new THREE.CanvasTexture(this.tela);
     this.texture.flipY = false;
     this.texture.colorSpace = THREE.SRGBColorSpace;
@@ -59,14 +69,21 @@ export class Guardaroba {
   }
   vesti(sesso: Sesso, capi: readonly CapoVestito[], capelli?: (a: Attrezzi) => void): Aspetto {
     const t = this.tela.getContext('2d')!, forme: Forme = {};
-    t.setTransform(1, 0, 0, 1, 0, 0);
+    const k = this.tela.width / LATO;
+    t.setTransform(k, 0, 0, k, 0, 0);
     t.globalAlpha = 1;
     t.fillStyle = '#fff';
     t.fillRect(0, 0, LATO, LATO);
     let cappello: Aspetto['cappello'], n = 1;
+    const g: Partial<Aspetto> = {};
     for (const c of capi) {
       Object.assign(forme, c.forme);
       if (c.testa) cappello = c.testa;
+      if (c.viso) g.viso = c.viso;
+      if (c.schiena) g.schiena = c.schiena;
+      if (c.posto === 'scia') g.scia = c.disegno;
+      if (c.posto === 'passi') g.passi = c.disegno;
+      if (c.festa) g.festa = c.festa;
       c.dipingi?.((zona, come) => {
         const [x, y, w, h] = RETTI[zona];
         t.save();
@@ -79,7 +96,7 @@ export class Guardaroba {
       });
     }
     this.texture.needsUpdate = true;
-    return { sesso, texture: this.texture, forme, capelli, cappello };
+    return { sesso, texture: this.texture, forme, capelli, cappello, ...g };
   }
   libera(): void { this.texture.dispose(); }
 }

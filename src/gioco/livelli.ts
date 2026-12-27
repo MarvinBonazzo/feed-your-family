@@ -18,7 +18,7 @@ export interface Livello {
 export const LIVELLI: readonly Livello[] = [
   {
     id: 'matrimonio', v0: 10, v1: 12.5, lungo: 720, d0: 0.02, d1: 0.24, corsie: [[0, 1, 3]],
-    roba: { tavolo: 5, tavolata: 2, auto: 3, transenna: 3, barriera: 3, scala: 3, striscione: 4, pianoforte: 4, betoniera: 3, cameriere: 5, invitata: 5, distratto: 2, lancio_basso: 1 },
+    roba: { tavolo: 5, tavolata: 2, auto: 3, transenna: 3, barriera: 3, scala: 3, striscione: 4, tubo: 1, pianoforte: 4, betoniera: 3, cameriere: 5, invitata: 5, distratto: 2, lancio_basso: 1 },
   },
   {
     id: 'ufficio', v0: 11.2, v1: 13.8, lungo: 860, d0: 0.2, d1: 0.4, corsie: [[0, 1, 3], [430, 0, 3]],

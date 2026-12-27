@@ -3,10 +3,12 @@
  * Da qualunque parte lo si guardi resta un disegno, ma mani e piedi stanno davvero dove sono.
  */
 import * as THREE from 'three/webgpu';
+import * as TSL from 'three/tsl';
+const { texture, uv, attribute } = TSL as any;
 import { G, MISURE, NG } from './moto/pose';
 import { ZONE, type Zona, type Aspetto } from './vestiti/atlante';
 
-const MAX = 9000;
+const MAX = 12000;
 type V = [number, number, number];
 const LINEA = 0.058, ORLO = 0.026, ALONE = 0.034;
 const colore = new THREE.Color();
@@ -67,12 +69,16 @@ export class Omino {
     for (const [n, a, k] of [['position', this.pos, 3], ['uv', this.uv, 2], ['color', this.col, 3]] as const) { const b = new THREE.BufferAttribute(a, k); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, b); }
     const i = new THREE.BufferAttribute(this.idx, 1); i.setUsage(THREE.DynamicDrawUsage); geo.setIndex(i);
     geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-    const mat = new THREE.MeshBasicNodeMaterial({ map: aspetto.texture, vertexColors: true, side: THREE.DoubleSide, toneMapped: false, fog: false });
+    const mat = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, toneMapped: false, fog: false });
+    // la stoffa si cambia al volo: un nodo solo, senza rifare il programma della scheda video
+    this.stoffe = texture(aspetto.texture, uv());
+    mat.colorNode = (this.stoffe as any).mul(attribute('color', 'vec3'));
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;
     this.mesh.matrixAutoUpdate = false;
   }
-  cambia(a: Aspetto): void { this.aspetto = a; (this.mesh.material as THREE.MeshBasicNodeMaterial).map = a.texture; (this.mesh.material as THREE.MeshBasicNodeMaterial).needsUpdate = true; }
+  private stoffe: { value: THREE.Texture };
+  cambia(a: Aspetto): void { this.aspetto = a; this.stoffe.value = a.texture; }
   /** le coordinate del mondo sono state spostate di `d` metri */
   trasla(d: number): void { this.codino.trasla(d); this.sciarpa.trasla(d); this.mantello.trasla(d); }
   libera(): void { this.geo.dispose(); (this.mesh.material as THREE.Material).dispose(); }
@@ -215,6 +221,7 @@ export class Omino {
       this.stoffa(pp, larghezza, davanti ? ZONE.bustoA : ZONE.bustoD, 47, { bias: 0.045, colonne: 4 });
       if (b.collo) this.linea([mix(alto, sS, 0.34), mix(collo, testa, 0.16), mix(alto, sD, 0.34)].map((p) => Omino.verso(p, -0.07)), 0.05, tinta(b.collo), 49, true);
     }
+    if (a.schiena) this.indosso(a.schiena, collo, vita, bac, testa, sS, sD, pe, davanti, largo, pv, dt);
     // ---- braccia: davanti o dietro al busto a seconda di dove sono davvero
     for (const l of ['S', 'D'] as const) {
       const sp = J(`spalla${l}`), go = J(`gomito${l}`), po = J(`polso${l}`), ma = J(`mano${l}`), seme = l === 'S' ? 61 : 73, z = (go[2] + po[2]) / 2 - (collo[2] + vita[2]) / 2, k = Math.max(-1, Math.min(1, z / 0.12)) * 0.11;
@@ -248,6 +255,12 @@ export class Omino {
     // ---- faccia, solo se la si vede
     const segno = (pp: V[], w: number, col: V = NERO): void => { const [s, d] = this.bordi(pp, () => w, 95, 0.002); this.striscia(s, d, col, null); this.disco(pp[0], w / 2, col, undefined, 7); this.disco(pp[pp.length - 1], w / 2, col, undefined, 7); };
     const F = (x: number, y: number): V => vicino(T(x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y))), 0.02), vede = (x: number): boolean => av[2] * Math.sqrt(1 - x * x) + de[2] * x > 0.12;
+    const comuni: Omit<Attrezzi, 'catena'> = {
+      tornio: this.tornio(T, R), T, F, vede, g, pv, mondo, dt, dietro: av[2] < 0,
+      ciuffo: (pp, w, col, sott = 0.35, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.012)), 4), w, tinta(col), 97, alone, sott),
+      segno: (pp, w, col) => segno(pp.map((p) => vicino(p, 0.012)), w, tinta(col)),
+      toppa: (p, r, col, ry) => { this.disco(vicino(p, 0.01), r + 0.012, NERO, (ry ?? r) + 0.012, 14); this.disco(vicino(p, 0.016), r, tinta(col), ry ?? r, 14); },
+    };
     const fc = this.faccia, donna = a.sesso === 'f';
     for (const l of [-1, 1]) {
       if (!vede(l * 0.34)) continue;
@@ -261,9 +274,10 @@ export class Omino {
       if (fc.bocca > 0.05) this.disco(F(0, -0.4), 0.026 + fc.bocca * 0.012, NERO, 0.012 + fc.bocca * 0.035, 12);
       else segno([F(-0.17, -0.38), F(0, -0.41), F(0.17, -0.38)], 0.017);
     }
+    a.viso?.({ ...comuni, catena: this.sciarpa });
     // ---- capelli e cappello: solidi veri, tinta piatta e bordo nero
-    a.capelli?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 0.35, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.012)), 4), w, tinta(col), 97, alone, sott), g, pv, mondo, catena: this.codino, dt, dietro: av[2] < 0 });
-    a.cappello?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 1, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.03)), 4), w, tinta(col), 99, alone, sott), g, pv, mondo, catena: this.sciarpa, dt, dietro: av[2] < 0 });
+    a.capelli?.({ ...comuni, catena: this.codino });
+    a.cappello?.({ ...comuni, ciuffo: (pp, w, col, sott = 1, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.03)), 4), w, tinta(col), 99, alone, sott), catena: this.sciarpa });
   }
   /**
    * Solido di rotazione sulla testa: profilo [raggio, altezza, colore] dal basso in alto. `giro` limita l'arco (capelli solo dietro), `inclina` lo butta indietro.
@@ -290,6 +304,27 @@ export class Omino {
       passa(0, false);
     };
   }
+  /** zaini, mantelli, ali e chitarre: stanno sulla schiena, quindi da dietro coprono il busto e da davanti spuntano */
+  private indosso(che: NonNullable<Aspetto['schiena']>, collo: V, vita: V, bac: V, testa: V, sS: V, sD: V, pe: V, davanti: boolean, largo: (a: number, b: number) => number, pv: (x: number, y: number, z: number) => V, dt: number): void {
+    const m = (p: V, q: V, k: number): V => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k], dietro = (p: V, d: number): V => [p[0] - pe[0] * d, p[1] - pe[1] * d, p[2] - pe[2] * d], bias = davanti ? -0.12 : 0.1;
+    if (che === 'zaino') {
+      this.stoffa([m(collo, vita, 0.02), m(collo, vita, 0.3), m(vita, bac, 0.1), m(vita, bac, 0.75)].map((p) => dietro(p, 0.13)), () => largo(0.31, 0.2), ZONE.extra, 111, { bias, colonne: 2 });
+      if (davanti) for (const s of [sS, sD]) this.linea([m(collo, s, 0.62), m(m(collo, s, 0.7), vita, 0.55)].map((p) => Omino.verso(p, -0.09)), 0.035, NERO, 113, false);
+    } else if (che === 'chitarra') {
+      const a = dietro(m(bac, sS, 0.1), 0.15), b = dietro(m(collo, sD, 1.2), 0.15), c: V = [b[0] + (b[0] - a[0]) * 0.55, b[1] + (b[1] - a[1]) * 0.55, b[2]];
+      this.linea([b, c].map((p) => Omino.verso(p, -bias)), 0.05, tinta('#6b4226'), 115, true);
+      this.stoffa([a, m(a, b, 0.35), m(a, b, 0.62), b], (u) => 0.27 + 0.09 * Math.cos(u * 9.4) - u * 0.07, ZONE.extra, 116, { bias, colonne: 2 });
+    } else if (che === 'ali') {
+      for (const [s, k] of [[sS, 1], [sD, 2]] as const) { const r = m(collo, vita, 0.35), d: V = [s[0] - collo[0], s[1] - collo[1], s[2] - collo[2]], su: V = [testa[0] - vita[0], testa[1] - vita[1], testa[2] - vita[2]], q = (x: number, y: number): V => dietro([r[0] + d[0] * x + su[0] * y, r[1] + d[1] * x + su[1] * y, r[2] + d[2] * x + su[2] * y], 0.12); this.stoffa([q(0.2, 0), q(1.7, 0.42), q(3.0, 0.2), q(3.5, -0.42)], (u) => 0.16 + 0.24 * Math.sin(Math.min(1, u * 0.9 + 0.1) * Math.PI), ZONE.extra, 117 + k, { bias, colonne: 2 }); }
+    } else {
+      const W = this.mesh.matrix.elements, c = dietro(collo, 0.07), x = W[0] * c[0] + W[4] * c[1] + W[8] * c[2] + W[12], y = W[1] * c[0] + W[5] * c[1] + W[9] * c[2] + W[13], z = W[2] * c[0] + W[6] * c[1] + W[10] * c[2] + W[14], q = this.mantello, b = dietro(bac, 0), bx = W[0] * b[0] + W[4] * b[1] + W[8] * b[2] + W[12], by = W[1] * b[0] + W[5] * b[1] + W[9] * b[2] + W[13], bz = W[2] * b[0] + W[6] * b[1] + W[10] * b[2] + W[14];
+      q.palla = [bx, by + 0.2, bz, 0.2];
+      q.passo(x, y, z, dt, 0, -0.8, 0.6);
+      const pp: V[] = [c]; for (let i = 1; i < q.n; i++) pp.push(pv(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]));
+      this.stoffa(pp, (u) => largo(0.3, 0.14) + 0.26 * u, ZONE.mantello, 121, { bias: davanti ? -0.16 : 0.12, colonne: 3 });
+      this.linea([m(sS, collo, 0.35), m(collo, testa, 0.1), m(sD, collo, 0.35)].map((p) => Omino.verso(p, -0.1)), 0.045, tinta('#b81f36'), 122, true);
+    }
+  }
   private scarabocchio(a: V, b: V): void {
     const n = Math.max(2, Math.round(26 * this.censura)), pp: V[] = [];
     for (let i = 0; i < n; i++) { const u = i / 26, x = (i % 2 ? 1 : -1) * (0.15 + 0.05 * this.trema(i, 5)), m = Omino.verso([a[0] + (b[0] - a[0]) * u * 1.3, a[1] + 0.09 + (b[1] - a[1] - 0.12) * u * 1.15, a[2]], -0.2); pp.push([m[0] + x, m[1] + 0.02 * this.trema(i, 6), m[2]]); }
@@ -300,6 +335,13 @@ export class Omino {
 export type Attrezzi = {
   tornio: (prof: readonly (readonly [number, number, string])[], o?: { arco?: number; inclina?: number; schiaccia?: number; bordo?: number; ovale?: number; avanti?: number }) => void;
   T: (x: number, y: number, z: number) => V;
+  /** un punto della faccia, e se si vede da qui */
+  F: (x: number, y: number) => V;
+  vede: (x: number) => boolean;
+  /** linea piatta appoggiata sulla faccia */
+  segno: (pp: V[], w: number, c: string) => void;
+  /** tondo pieno col bordo nero */
+  toppa: (p: V, r: number, c: string, ry?: number) => void;
   ciuffo: (pp: V[], w: number, c: string, sottile?: number, alone?: boolean) => void;
   g: Float32Array;
   pv: (x: number, y: number, z: number) => V;

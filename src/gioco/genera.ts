@@ -19,6 +19,8 @@ export const aperteDi = (l: Livello) => (s: number): readonly [number, number] =
   return [r[1], r[2]];
 };
 
+/** semi sotto a questo numero: il primo livello comincia con la lezione, una cosa per volta e senza sorprese attorno */
+export const LEZIONE = 1000;
 /** `fino`: per le prove basta un pezzo di strada; quello che c'è prima è identico alla corsa intera. */
 export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
   const caso = new Caso(seme), velocita = velocitaDi(l), durezza = durezzaDi(l), aperte = aperteDi(l);
@@ -53,6 +55,13 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
     return fine;
   };
 
+  if (l.id === 'matrimonio' && seme < LEZIONE) {
+    metti('pianoforte', 2, 36);
+    metti('tavolo', 1, 68); metti('transenna', 2, 68); metti('tavolo', 3, 68);
+    metti('tubo', 1, 100);
+    metti('cameriere', 1, 134); metti('invitata', 2, 134); metti('distratto', 3, 134);
+    m = 168;
+  }
   while (m < fondo) {
     const v = velocita(m), d = durezza(m), [a, b] = aperte(m), tutte = new Set<number>();
     for (let c = a; c <= b; c++) tutte.add(c);

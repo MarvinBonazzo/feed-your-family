@@ -1,0 +1,1 @@
+{ "name": "Wanna Kiss", "short_name": "Wanna Kiss", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#fdfcf8", "theme_color": "#fdfcf8", "icons": [{ "src": "./icona.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

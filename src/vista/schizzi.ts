@@ -7,10 +7,9 @@ const { Fn, attribute, texture, uv, vec2, vec4, varying, floor, mod } = TSL as a
 export const DISEGNI = ['cuore', 'stella', 'bolla', 'sbuffo', 'goccia', 'nota', 'botto', 'fiore', 'saetta', 'foglia', 'moneta', 'zampa', 'bacio', 'stellina', 'riga', 'fiamma'] as const;
 export type Disegno = (typeof DISEGNI)[number];
 const LATO = 128, MAX = 220;
-function atlante(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = LATO * 4; c.height = LATO * 4;
-  const t = c.getContext('2d')!, N = '#17151a', stella = (n: number, r: number, q: number): P[] => Array.from({ length: n * 2 }, (_, i) => { const a = (i / n) * Math.PI - Math.PI / 2, k = i % 2 ? q : r; return [64 + Math.cos(a) * k, 64 + Math.sin(a) * k]; });
+/** disegna uno schizzo su un foglio da 128 punti */
+export function schizzo(d: Disegno, p: Penna): void {
+  const N = '#17151a', stella = (n: number, r: number, q: number): P[] => Array.from({ length: n * 2 }, (_, i) => { const a = (i / n) * Math.PI - Math.PI / 2, k = i % 2 ? q : r; return [64 + Math.cos(a) * k, 64 + Math.sin(a) * k]; });
   const cuore: P[] = [[64, 108], [22, 66], [26, 32], [50, 26], [64, 46], [78, 26], [102, 32], [106, 66]];
   const come: Record<Disegno, (p: Penna) => void> = {
     cuore: (p) => p.forma(cuore, '#f0415f', { morbido: true, piatto: true, w: 7 }),
@@ -30,7 +29,13 @@ function atlante(): THREE.CanvasTexture {
     riga: (p) => p.linea([[64, 6], [66, 122]], { w: 12 }),
     fiamma: (p) => { p.forma([[64, 10], [92, 52], [100, 88], [64, 116], [28, 88], [38, 56], [54, 66]], '#ff7a2f', { morbido: true, piatto: true, w: 6 }); p.pieno([[64, 62], [80, 90], [64, 108], [48, 90]], '#ffd23f', { morbido: true }); },
   };
-  DISEGNI.forEach((d, i) => { t.save(); t.translate((i % 4) * LATO, Math.floor(i / 4) * LATO); t.beginPath(); t.rect(1, 1, LATO - 2, LATO - 2); t.clip(); come[d](new Penna(t, i + 3, 7, N, 1.6)); t.restore(); });
+  come[d](p);
+}
+function atlante(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = LATO * 4; c.height = LATO * 4;
+  const t = c.getContext('2d')!;
+  DISEGNI.forEach((d, i) => { t.save(); t.translate((i % 4) * LATO, Math.floor(i / 4) * LATO); t.beginPath(); t.rect(1, 1, LATO - 2, LATO - 2); t.clip(); schizzo(d, new Penna(t, i + 3, 7, '#17151a', 1.6)); t.restore(); });
   const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.flipY = false; return x;
 }
 interface Schizzo { d: number; p: THREE.Vector3; v: THREE.Vector3; r: number; w: number; s: number; cresce: number; t: number; vita: number; peso: number }
