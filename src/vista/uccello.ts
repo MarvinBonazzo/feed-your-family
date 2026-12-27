@@ -66,6 +66,10 @@ export class Uccello {
   /** nido: bocca aperta o chiusa */
   apre = 0;
   scala = 1.14;
+  /** 1 = seduto: le ali stanno su, appena socchiuse */
+  posato = 0;
+  /** quanto sono grandi occhi e becco: i piccoli sono quasi solo quello */
+  faccia = 1;
   readonly m = new THREE.Matrix4();
   /** le due ali, cinque punti l'una: chi cuce i vestiti parte da qui */
   ali: [V3[], V3[]] = [[], []];
@@ -74,7 +78,7 @@ export class Uccello {
   private qv = new THREE.Vector3();
   constructor(a: Partial<Aspetto> = {}) { this.aspetto = { ...ASPETTO, ...a }; }
 
-  azzera(x = 0): void { this.xPrima = x; this.vx = this.inclina = this.slancio = this.becca = 0; this.acro = ''; this.guaio = ''; this.tGuaio = 0; this.orgoglio = 0; this.fatica = 0; }
+  azzera(x = 0): void { this.xPrima = x; this.vx = this.inclina = this.slancio = this.becca = 0; this.acro = ''; this.guaio = ''; this.tGuaio = 0; this.orgoglio = 0; this.fatica = 0; this.girato = this.apre = this.posato = 0; this.scala = 1.14; this.faccia = 1; }
   get inAcrobazia(): Acrobazia | '' { return this.acro; }
   /** una spinta d'ali: a ogni cambio di corsia */
   spinta(f = 1): void { this.slancio = max(this.slancio, f); }
@@ -111,7 +115,7 @@ export class Uccello {
   disegna(p: Tratti, base: THREE.Matrix4, t: number, o: { alfa?: number; orlo?: number } = {}): void {
     const a = this.aspetto, q: Posa = { gira: 0, becca: 0, volta: 0, dx: 0, dy: 0, dz: 0, chiuse: 0, batti: 1 };
     if (this.acro) (ACROBAZIE[this.acro] as Acro).fa(this.tAcro, this.latoAcro, q);
-    const f = this.fase * PI * 2, forte = q.batti * (0.62 + this.slancio * 0.5 + this.orgoglio * 0.35) * (a.battito === 'colibri' ? 0.7 : a.battito === 'aquila' ? 1.25 : 1) * (a.battito === 'farfalla' ? 1.35 : 1);
+    const f = this.fase * PI * 2, forte = q.batti * (0.62 + this.slancio * 0.5 + this.orgoglio * 0.35) * (a.battito === 'colibri' ? 0.7 : a.battito === 'aquila' ? 1.25 : 1) * (a.battito === 'farfalla' ? 1.35 : 1) * (1 - this.posato * 0.8);
     // giù veloce, su lento: è la spinta che lo tiene in aria
     const w = sin(f) * 0.72 + sin(f * 2 + 0.7) * 0.2, su = w * forte, punta = sin(f - 1.05) * 0.78 * forte + sin(f * 2 - 0.6) * 0.14 * forte;
     const brivido = this.guaio === 'gelo' || this.guaio === 'scossa' ? 0.07 : this.fatica * 0.015;
@@ -120,11 +124,11 @@ export class Uccello {
     this.m.makeRotationFromEuler(this.e);
     this.m.setPosition(q.dx, q.dy - su * 0.16 + sin(t * 1.7) * 0.05, q.dz);
     this.m.premultiply(base);
-    const S = this.scala, P = (x: number, y: number, z: number): V3 => { this.qv.set(x * S, y * S, z * S).applyMatrix4(this.m); return [this.qv.x, this.qv.y, this.qv.z]; };
+    const S = this.scala; const P = (x: number, y: number, z: number): V3 => { this.qv.set(x * S, y * S, z * S).applyMatrix4(this.m); return [this.qv.x, this.qv.y, this.qv.z]; };
     const c = 1 - q.chiuse * 0.72, gela = this.guaio === 'gelo' ? 0.5 : 1;
     // un'ala: spalla, gomito, polso, punta. Il braccio spinge, la punta arriva dopo
     const ala = (l: number): V3[] => {
-      const a1 = 0.42 + su * 0.75 * gela, a2 = -0.12 + punta * 0.95 * gela, a3 = -0.42 + punta * 1.25 * gela, r1 = 0.4, r2 = 0.42, r3 = 0.34;
+      const w1 = this.posato, a1 = 0.42 + w1 * 0.42 + su * 0.75 * gela, a2 = -0.12 + w1 * 0.75 + punta * 0.95 * gela, a3 = -0.42 + w1 * 0.7 + punta * 1.25 * gela, r1 = 0.4, r2 = 0.42, r3 = 0.34;
       const x1 = cos(a1) * r1 * c, y1 = sin(a1) * r1, x2 = x1 + cos(a2) * r2 * c, y2 = y1 + sin(a2) * r2, x3 = x2 + cos(a3) * r3 * c, y3 = y2 + sin(a3) * r3, z = q.chiuse;
       return [P(0, tr(1), 0), P(l * x1 * 0.55, y1 * 0.72 + tr(2), -0.03), P(l * x1, y1 + tr(3), -0.06 + z * 0.15), P(l * x2, y2 + tr(4 + l), 0.05 + z * 0.4), P(l * x3, y3 + tr(6 + l), 0.24 + z * 0.62)];
     };
@@ -142,11 +146,12 @@ export class Uccello {
     // il petto, dove le due linee si incontrano: un nodo di inchiostro, e un becco che si vede quando si gira
     const petto = P(0, tr(1), 0), becco = P(0, -0.02, -0.26), coda = P(0, -0.05, 0.22);
     p.linea([P(0, 0.02, 0.05), P(0, -0.015, -0.1)], W * 1.45, colore, { alfa: al, orlo, seme: 3, morbida: false });
-    if (this.girato > 0.2 || this.apre) {
-      const ap = this.apre * 0.13;
-      p.linea([P(0, 0.03, -0.1), P(0, 0.02 + ap, -0.3)], (u) => W * 0.8 * (1 - u * 0.75), '#f0912d', { alfa: al, orlo: orlo * 0.8, avanti: 0.03, seme: 4, morbida: false });
-      p.linea([P(0, -0.01, -0.1), P(0, -0.015 - ap, -0.27)], (u) => W * 0.7 * (1 - u * 0.75), '#e07f1f', { alfa: al, orlo: orlo * 0.8, avanti: 0.02, seme: 5, morbida: false });
-      for (const l of [-1, 1]) { const o2 = P(l * 0.07, 0.1, -0.09); p.linea([o2, [o2[0], o2[1] + 0.002, o2[2]]], 0.085 * S, '#ffffff', { alfa: al, avanti: 0.07, morbida: false, orlo: 0.014 * S, orloC: '#141217' }); p.linea([o2, [o2[0], o2[1] + 0.002, o2[2]]], 0.036 * S, '#141217', { alfa: al, avanti: 0.1, morbida: false }); }
+    if (abs(this.girato) > 0.2 || this.apre) {
+      const ap = this.apre * 0.13, F = this.faccia, z1 = -0.1 - 0.2 * F, o3 = 0.07 * F;
+      p.linea([P(0, 0.03, -0.1), P(0, 0.02 + ap * F, z1)], (u) => W * 0.8 * F * (1 - u * 0.75), '#f0912d', { alfa: al, orlo: orlo * 0.8, avanti: 0.03, seme: 4, morbida: false });
+      p.linea([P(0, -0.01, -0.1), P(0, -0.015 - ap * F, z1 + 0.03)], (u) => W * 0.7 * F * (1 - u * 0.75), '#e07f1f', { alfa: al, orlo: orlo * 0.8, avanti: 0.02, seme: 5, morbida: false });
+      if (ap > 0.05) p.linea([P(0, 0.01 + ap * F * 0.5, z1 * 0.72), P(0, -0.01 - ap * F * 0.5, z1 * 0.72)], W * 0.75 * F, '#8f3038', { alfa: al, avanti: 0.01, morbida: false });
+      for (const l of [-1, 1]) { const o2 = P(l * o3, 0.06 + 0.05 * F, -0.09); p.linea([o2, [o2[0], o2[1] + 0.002, o2[2]]], 0.085 * S * F, '#ffffff', { alfa: al, avanti: 0.07, morbida: false, orlo: 0.014 * S, orloC: '#141217' }); p.linea([o2, [o2[0], o2[1] + 0.002, o2[2]]], 0.036 * S * F, '#141217', { alfa: al, avanti: 0.1, morbida: false }); }
     }
     if (this.guaio === 'acqua') for (let i = 0; i < 5; i++) { const u = (t * 1.6 + i * 0.37) % 1, b = (i % 2 ? dx : sx)[1 + (i % 4)]; p.linea([[b[0], b[1] - u * 0.7, b[2]], [b[0], b[1] - u * 0.7 - 0.1, b[2]]], 0.05, '#4aa8df', { alfa: 1 - u, morbida: false }); }
     if (this.guaio === 'fuoco') for (let i = 0; i < 6; i++) { const u = (t * 1.3 + i * 0.29) % 1, b = (i % 2 ? dx : sx)[1 + (i % 4)]; p.linea([[b[0], b[1] + u * 0.6, b[2] + u * 0.5], [b[0] + sin(t * 9 + i) * 0.1, b[1] + u * 0.6 + 0.16, b[2] + u * 0.6]], 0.09 * (1 - u) + 0.02, i % 3 ? '#8b8792' : '#ff7a1f', { alfa: (1 - u) * 0.9, morbida: false }); }

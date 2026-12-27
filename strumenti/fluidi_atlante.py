@@ -42,13 +42,16 @@ def posa(q, ff, col, righe):
     w, h = 1024 // col, 1024 // righe; ox, oy = (q % 2) * 1024, (q // 2) * 1024
     for i, f in enumerate(ff[:col * righe]):
         if f.shape[:2] != (h, w): f = scala(f, w, h)
+        if q in (1, 2, 3, 5): X_ = np.linspace(0, 1, w)[None, :]; Y_ = np.linspace(0, 1, h)[:, None]; e_ = np.minimum(np.minimum(X_, 1 - X_), Y_ if q == 2 else np.minimum(Y_, 1 - Y_)); f = f * np.clip(e_ / .1, 0, 1)[..., None] ** 1.2
         # un filo di vuoto attorno, che le miniature non si mescolino
         b = np.ones((h, w, 1), np.float32); b[0] = b[-1] = 0; b[:, 0] = b[:, -1] = 0; x, y = ox + round((i % col) * 1024 / col), oy + round((i // col) * 1024 / righe); A[y:y + h, x:x + w] = f * b
 def c_e(n, m): return len(glob.glob(D + n + '/*.png')) >= m
-if c_e('fuoco', 60): F = leggi('fuoco'); F[..., 2] *= 1 / max(.05, np.percentile(F[..., 2].max((1, 2)), 60)); F[:, -3:] *= np.array([1, .8, .4])[None, :, None, None]; posa(0, ciclo(F, 60 if len(F) >= 70 else len(F) - 1, min(10, len(F) - 60)) if len(F) > 60 else list(F), 11, 6)
+if c_e('fuoco', 60):
+    # fotografato al buio: la luce c'e' tutta, il fumo si ricava da dove c'e' stata fiamma
+    F = leggi('fuoco'); x_ = np.linspace(0, 1, F.shape[2]); L_ = F[..., 2] * (np.clip(np.minimum(x_, 1 - x_) / .16, 0, 1) ** 1.5)[None, None, :]; y_ = 1 - np.linspace(0, 1, F.shape[1])[:, None]; L_ = L_ * np.clip((y_ - .16 * np.abs(2 * x_[None] - 1) ** 2 - .015) / .09, 0, 1)[None]; al_ = np.clip(L_ * 4.5, 0, 1) ** .8 * .96; L_ = L_ ** 1.4; F = np.stack([al_ * .1, al_ * .05, L_, al_], -1); F[..., 2] *= .62 / max(.05, np.percentile(F[..., 2].max((1, 2)), 60)); F[:, -3:] *= np.array([1, .8, .4])[None, :, None, None]; posa(0, ciclo(F, 60 if len(F) >= 70 else len(F) - 1, min(10, len(F) - 60)) if len(F) > 60 else list(F), 11, 6)
 if c_e('fumo', 60): F = segui(leggi('fumo'), 128); posa(1, F[:64], 8, 8)
 if c_e('scoppio', 50): posa(2, list(leggi('scoppio')), 6, 10)
-if c_e('fiammata', 50): F = leggi('fiammata'); F[..., 2] *= 1 / max(.05, np.percentile(F[..., 2].max((1, 2)), 85)); posa(3, segui(F, 128), 8, 8)
+if c_e('fiammata', 50): F = np.stack([gaussian_filter(a, (1.6, 1.6, 0)) for a in leggi('fiammata')]); F[..., 2] *= 1 / max(.05, np.percentile(F[..., 2].max((1, 2)), 85)); posa(3, segui(F, 128), 8, 8)
 posa(4, spruzzo(48, 170, 128), 6, 8)
 if c_e('bolle', 70): F = leggi('bolle'); posa(5, segui(np.stack(ciclo(F, 64, min(14, len(F) - 64))), 128, 1.06), 8, 8)
 al = A[..., 3:]; rgb = np.where(al > .004, A[..., :3] / np.maximum(al, .004), 0)

@@ -235,7 +235,7 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
       d.apri('lava', q, xa + 0.15, xb - 0.15, q.o.m, q.o.m + l, 0.1 + v * 0.55, liscio(0, 0.3, q.vita), 1.1);
       if (v < 0.03) continue;
       if (d.una(q, 'b' + xa)) d.segno('bruciato', q.o.m + l / 2, (xa + xb) / 2, w * 1.5, l * 1.25);
-      for (let r = 0; q.o.m + r * pz < q.o.m + l; r++) { const m = q.o.m + 0.4 + r * pz; if (m < qui) continue; const fuori = liscio(0, 0.4, v * 1.5 - r * 0.05); for (let i = 0; i < nx; i++) { const sm = r * 7.1 + i * 3.3 + q.o.seme * 0.001, h = (1.7 + 1.5 * caso(sm, 1)) * fuori; d.fuoco(m + caso(sm, 4) * 0.8, xa + (w * (i + 0.5)) / nx + (caso(sm, 5) - 0.5) * 0.5, -0.12, h, v, sm, h * 0.78); } }
+      for (let r = 0; q.o.m + r * pz < q.o.m + l; r++) { const m = q.o.m + 0.4 + r * pz; if (m < qui) continue; const fuori = liscio(0, 0.4, v * 1.5 - r * 0.05); for (let i = 0; i < nx; i++) { const sm = r * 7.1 + i * 3.3 + q.o.seme * 0.001, h = (2.5 + 2 * caso(sm, 1)) * fuori; d.fuoco(m + caso(sm, 4) * 0.8, xa + (w * (i + 0.5)) / nx + (caso(sm, 5) - 0.5) * 0.5, -0.12, h, v, sm, h * 0.78); } }
       for (let r = 0; r < l / 5; r++) { const m = q.o.m + 2 + r * 5; if (m < qui) continue; d.sbuffi.mostra('bolle', m - d.s, (xa + xb) / 2 + Math.sin(q.t + r) * 0.4, 4.4 + r % 2, 3.4, q.t / 3 + r * 0.3, { c: CENERE, alfa: 0.5 * v, gira: r }); }
       const ml = Math.max(q.o.m + 1.5, q.s + 6); if (ml < q.o.m + l + 3) d.luce(Math.min(ml, q.o.m + l - 1), (xa + xb) / 2, 1.4, 13, [1, 0.42, 0.1], v * (1.15 + 0.25 * Math.sin(q.t * 21) + 0.15 * Math.sin(q.t * 34)));
     }

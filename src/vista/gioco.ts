@@ -23,6 +23,7 @@ import { Compagnia } from './cose/compagnia';
 import { COSE_CAL, Disastri } from './disastri/regia';
 import { BUIO, Gigante } from './gigante';
 import { Festa } from './festa';
+import { Nido, POSTI, quandoForziere } from './nido';
 import { Scia, SCIE } from './scia';
 import { Ago } from './ago';
 import { vesti, type Cucito, type Tenuta } from './vestiti';
@@ -50,6 +51,11 @@ export class VistaVolo {
   readonly disastri: Disastri;
   readonly gigante: Gigante;
   readonly festa: Festa;
+  readonly nido: Nido;
+  /** secondi da quando si è arrivati a casa */
+  tNido = 0;
+  /** da dove si parte per l'ultimo tratto */
+  private daCasa = new THREE.Matrix4();
   readonly scia = new Scia();
   private ago = new Ago();
   private cucito: Cucito = vesti({});
@@ -71,6 +77,7 @@ export class VistaVolo {
     this.disastri = new Disastri(q, this.compagnia);
     this.gigante = new Gigante(this.disastri);
     this.festa = new Festa(q.id === 'bassa' ? 220 : q.id === 'media' ? 360 : 520);
+    this.nido = new Nido(lingua);
     this.attori = new Attori((t) => this.disastri.attore(t) ?? this.compagnia.attore(t));
     if (!palco.scena.environment) new Luce(palco.renderer, palco.scena, 0, 9999);
     this.occhio = new Telecamera(palco.camera);
@@ -80,7 +87,7 @@ export class VistaVolo {
     this.eroe = new Uccello();
     this.indossaVestiti(tenuta);
     this.vermi.arrivato = (tipo, x, y, z) => { this.festa.verme(tipo, x, y, z, Math.round(VERMI[tipo].punti * this.molt)); this.mucchio++; };
-    this.radice.add(this.cielo.mesh, this.terreno.gruppo, this.quinte.gruppo, this.avvisi.mesh, this.attori.gruppo, this.compagnia.gruppo, this.disastri.gruppo, this.vermi.stuolo.mesh, this.tratti.mesh, this.festa.gruppo);
+    this.radice.add(this.cielo.mesh, this.terreno.gruppo, this.quinte.gruppo, this.avvisi.mesh, this.attori.gruppo, this.compagnia.gruppo, this.disastri.gruppo, this.nido.gruppo, this.vermi.stuolo.mesh, this.tratti.mesh, this.festa.gruppo);
     palco.scena.add(this.radice);
   }
   private molt = 1;
@@ -98,7 +105,7 @@ export class VistaVolo {
     await Promise.all([this.disastri.carica(), this.compagnia.prepara(ids, () => passo?.(++n, ids.size))]);
     this.disastri.prepara(tt);
   }
-  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); this.disastri.azzera(); this.gigante.azzera(); this.festa.azzera(); this.scia.azzera(); this.mucchio = this.calore = this.pericolo = 0; this.molt = 1; this.cielo.velo.value = 0; }
+  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); this.disastri.azzera(); this.gigante.azzera(); this.festa.azzera(); this.scia.azzera(); this.mucchio = this.calore = this.pericolo = 0; this.molt = 1; this.cielo.velo.value = 0; this.tNido = 0; this.nido.azzera(); this.nido.prepara(p.volo.p.ambiente(p.volo.p.lungo)); }
 
   aggiorna(p: Partita, dt: number): void {
     const c = p.volo, { palco, eroe } = this, s = p.s;
@@ -132,10 +139,10 @@ export class VistaVolo {
     eroe.fatica = Math.max(0, 1 - c.vita / 45);
     eroe.muovi(p.x, c.v, ora);
     this.occhio.segui(p.tracciato, s, p.x, eroe.velLaterale, c.v, dt, this.calmo);
-    palco.corsa.value += (this.occhio.velocita - palco.corsa.value) * Math.min(1, dt * 3);
+    palco.corsa.value += ((c.stato === 'nido' ? 0 : this.occhio.velocita) - palco.corsa.value) * Math.min(1, dt * 3);
     this.cielo.aggiorna(palco.camera, this.quadro, dt);
     this.corsie(p, s);
-    this.quinte.aggiorna(c.p, s, palco.camera, this.t, this.quadro, dt, palco.q.lontano);
+    this.quinte.aggiorna(c.p, s, palco.camera, this.t, this.quadro, dt, c.stato === 'nido' ? Math.max(48, palco.q.lontano * (1 - this.tNido * 0.6)) : palco.q.lontano);
     this.avvisi.inizia(this.quadro % 5);
     this.compagnia.inizia(this.t, this.quadro);
     this.disastri.inizia(s, this.t, ora, this.quadro, palco.camera);
@@ -154,14 +161,17 @@ export class VistaVolo {
     // chi vola
     const { tratti } = this, becchi: [number, number, number][] = [];
     tratti.quadro = this.quadro % 6; tratti.inizia(palco.camera);
-    if (c.salvo <= 0 || c.finito || Math.floor(c.salvo * 13) % 2 === 0) { via.matrice(s, p.x, QUOTA, this.M); eroe.disegna(tratti, this.M, this.t); }
+    this.nido.inizia(); this.casa(p, s, dt, ora);
+    if (c.stato === 'nido') { /* ci pensa la scena del nido */ }
+    else if (c.salvo <= 0 || c.finito || Math.floor(c.salvo * 13) % 2 === 0) { via.matrice(s, p.x, QUOTA, this.M); eroe.disegna(tratti, this.M, this.t); }
     else eroe.disegna(tratti, via.matrice(s, p.x, QUOTA, this.M), this.t, { alfa: 0.28 });
-    this.vestito(p, s, dt);
+    if (c.stato !== 'nido') this.vestito(p, s, dt);
+    this.nido.fine();
     becchi.push([...eroe.misure.petto] as [number, number, number]);
     const n = EFFETTI.stormo(c.gradi);
     for (let i = 0; i < n; i++) { const k = this.compagni[i]; k.scala = 0.62; k.muovi(p.x + COMPAGNI[i] * LARGA, c.v, ora); via.matrice(s, p.x + COMPAGNI[i] * LARGA, QUOTA + 0.15, this.M); k.disegna(tratti, this.M, this.t + i, { alfa: 0.9 }); becchi.push([...k.misure.petto] as [number, number, number]); }
     tratti.fine();
-    this.porta(c.vermi, dt);
+    if (c.stato !== 'nido') this.porta(c.vermi, dt); else if (this.tNido < 0.9) this.porta(c.vermi * (1 - this.tNido), 0);
     this.vermi.aggiorna(c, s, this.t, ora || dt, becchi);
     this.festa.aggiorna(palco.camera, dt * (c.stato === 'scelta' ? 0.25 : 1), this.calore, this.pericolo);
     luci.fine();
@@ -191,6 +201,22 @@ export class VistaVolo {
     const n = Math.min(26, Math.ceil(Math.sqrt(this.mucchio) * 1.7)), [x, y, z] = this.eroe.misure.zampe, k = Math.min(1, n / 26), t = this.t;
     for (let i = 0; i < n; i++) { const a = i * 2.4, r = Math.sqrt(i) * 0.082, dy = Math.sin(t * 6 + i) * 0.015; this.vermi.mostra(i % 9 === 8 ? 1 : 0, x + Math.cos(a) * r * 1.35 - this.eroe.inclinazione * 0.12, y - 0.1 + Math.sin(a) * r * 0.62 + dy - k * 0.06, z + 0.06 + i * 0.004, 0.36 + k * 0.1, t, i, a * 0.4); }
   }
+  /** Il nido in fondo al livello, e quelli accanto a cui si passa nel volo infinito. */
+  private casa(p: Partita, s: number, dt: number, ora: number): void {
+    const c = p.volo, f = c.p, L = 17, { nido, tratti, eroe, palco } = this;
+    for (const m of f.nidi) { const d = m - s; if (d > -9 && d < 135) { const l = Math.floor(m / 900) % 2 ? 1 : -1, dato = d < 0.5; nido.scena(f.ambiente(m), m, l * 9.4, this.t, ora, this.quadro, tratti, { sazi: dato ? 3 : 0, mangia: -1, punto: 0, festa: dato ? 1 : 0, scala: 0.95 }); } }
+    if (f.lungo + L - s > 150 || !Number.isFinite(f.finale)) return;
+    const a = f.ambiente(f.lungo);
+    if (c.stato !== 'nido') { via.matrice(s, p.x, QUOTA, this.daCasa); nido.scena(a, f.lungo + L, 0, this.t, ora, this.quadro, tratti, { sazi: 0, mangia: -1, punto: 0, festa: 0, alfa: Math.min(1, (150 - f.lungo - L + s) / 20) }); return; }
+    this.tNido += dt; this.piccoliOra = c.piccoli;
+    nido.pranzo(a, f.lungo + L, this.daCasa, { t: this.tNido, piccoli: c.piccoli, dt }, this.t, this.quadro, tratti, eroe, this.vermi, this.festa, () => { const g = this.ago.prendi(tratti, eroe, this.t); for (const q of this.cucito.pezzi) q.cuci!(g); });
+    // l'obiettivo si avvicina e gira appena attorno
+    const k = Math.min(1, this.tNido / 1.5), e = k * k * (3 - 2 * k), stretto = palco.camera.aspect < 0.9, g = Math.sin(this.t * 0.22) * 0.55, su = POSTI[a].su, [ox, oy, oz] = nido.punto(stretto ? g * 0.6 : 1.35 + g, su + 1.0, stretto ? 13.2 : 7.3), [mx, my, mz] = nido.punto(stretto ? 0 : 1.55, su + (stretto ? -1.7 : 0.05), 0), o = this.occhio.occhio, q = this.occhio.mira, w = (x: number, y: number): number => x + (y - x) * e;
+    this.occhio.ferma(w(o.x, ox), w(o.y, oy), w(o.z, oz), w(q.x, mx), w(q.y, my), w(q.z, mz), w(palco.camera.fov, stretto ? 50 : 42));
+  }
+  /** il forziere si è aperto? */
+  get aperto(): boolean { return this.tNido > quandoForziere(this.piccoliOra) + 0.6; }
+  private piccoliOra = 1;
   private q = new THREE.Vector3();
   private corsie(p: Partita, s: number): void {
     const f = p.volo.p, qui = f.aperte(s - 6);
@@ -198,5 +224,5 @@ export class VistaVolo {
     for (let q = -6; q < 200; q += 3) { const a = f.aperte(s + q); if (a[0] !== qui[0] || a[1] !== qui[1]) { poi = a; d = q; break; } }
     this.terreno.aggiorna(this.quadro % 5, qui, poi, d);
   }
-  libera(): void { this.palco.scena.remove(this.radice); this.terreno.libera(); this.cielo.libera(); this.quinte.libera(); this.vermi.libera(); this.tratti.libera(); this.avvisi.libera(); this.attori.libera(); this.compagnia.libera(); this.disastri.libera(); this.festa.libera(); }
+  libera(): void { this.palco.scena.remove(this.radice); this.terreno.libera(); this.cielo.libera(); this.quinte.libera(); this.vermi.libera(); this.tratti.libera(); this.avvisi.libera(); this.attori.libera(); this.compagnia.libera(); this.disastri.libera(); this.festa.libera(); this.nido.libera(); }
 }

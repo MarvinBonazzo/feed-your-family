@@ -41,7 +41,7 @@ export class Gocce {
       const lun = U.z.add(2), y = U.y.mul(lun).toVar(), testa = lun.sub(1), t = clamp(y.sub(1).div(maggiore(testa.sub(1), 1e-3)), 0, 1), cy = clamp(y, 1, testa), r = length(vec2(U.x, y.sub(cy))).div(mix(0.35, 1, t)).toVar();
       const forma = smoothstep(1, 0.72, r), tipo = U.w, giorno = luci.giorno as any;
       // braci
-      const cal = V.w.mul(mix(0.35, 1, t)).toVar(), nucleo = exp(r.mul(r).mul(-2.6)), calda = vec3(1).sub(exp(V.rgb.mul(cal.mul(cal).mul(3.6).add(0.12)).mul(-1))).mul(nucleo);
+      const cal = V.w.mul(mix(0.35, 1, t)).toVar(), nucleo = exp(r.mul(r).mul(-2.6)), calda = vec3(1).sub(exp(V.rgb.mul(cal.mul(cal).mul(1.75).add(0.1)).mul(-1))).mul(nucleo);
       const brace = vec4(calda.mul(1.15), clamp(nucleo.mul(smoothstep(0.02, 0.2, cal)).mul(1.2), 0, 1).mul(0.9));
       const luce = giorno.mul(float(0.62).add(U.x.mul(-0.3)).add(t.mul(0.12))).add(W), sc = vec4(V.rgb.mul(luce).mul(forma), forma).mul(smoothstep(0, 0.15, V.w));
       const orlo = smoothstep(0.3, 0.95, r), ac = mix(V.rgb.mul(0.72), vec3(1), orlo.mul(0.4).add(smoothstep(0.35, 0.1, length(vec2(U.x.add(0.35), y.sub(cy).sub(0.3)))))), aA = forma.mul(orlo.mul(0.5).add(0.42)).mul(smoothstep(0, 0.2, V.w)), acqua = vec4(ac.mul(giorno.add(W)).mul(aA), aA);
