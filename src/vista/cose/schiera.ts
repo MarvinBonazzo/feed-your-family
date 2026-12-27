@@ -10,6 +10,8 @@ import { conPelo, LARGA_TAB, type Cosa } from './cosa';
 const { Fn, abs, agxToneMapping, attribute, cameraPosition, cameraViewMatrix, clamp, cross, dFdx, dFdy, dot, exp, float, floor, fract, int, ivec2, length, max, min, mix, mx_noise_float, mx_worley_noise_float, normalView, normalize, positionWorld, pow, saturation, sin, smoothstep, sqrt, step, texture, textureLoad, uniform, varying, vec2, vec3, vec4 } = TSL as any;
 
 export const quadroU = uniform(0), tempoU = uniform(0);
+/** a un palmo dall'obiettivo una cosa coprirebbe tutto: si dirada prima */
+const fitta = (): any => { const p = TSL.screenCoordinate as any, n = fract(fract(dot(floor(p.xy), vec2(0.06711056, 0.00583715))).mul(52.9829189)); return smoothstep(1.5, 4.2, length((positionWorld as any).sub(cameraPosition))).greaterThan(n.mul(0.98).add(0.01)); };
 export interface Pelle {
   /** da che parte la si disegna: di fianco o davanti */
   asse: 'lato' | 'fronte';
@@ -27,6 +29,8 @@ export interface Pelle {
   brace?: number;
   /** neve posata su quello che guarda in alto; ghiaccio che lascia passare la luce; bagliore proprio */
   neve?: number; ghiaccio?: number; bagliore?: number;
+  /** ghiaccio limpido con le vene bianche, al posto del colore della pietra */
+  vetro?: boolean;
   /** cose fatte di mille pezzi (chiome, foglie): il disegno sta su un cartoncino, e quando si strappa ne esce quella vera */
   cartone?: boolean;
   /** usa il modello di un'altra cosa */
@@ -115,7 +119,7 @@ export class Schiera {
     m.positionNode = Fn(() => { const { P, vita, seme, E } = N; R.assign(P); V.assign(vec4(vita, seme, E.x, 0)); const o = this.posto(N, P).toVar(); W.assign(o); return o; })();
     m.fragmentNode = Fn(() => {
       const f = this.fronte(R, V.y), s = this.soglia(V.x), dd = s.sub(f), t = texture(this.c.disegno!, U) as any;
-      dd.greaterThan(0).discard(); t.a.lessThan(0.5).discard(); V.z.greaterThan(0.99).discard();
+      dd.greaterThan(0).discard(); t.a.lessThan(0.5).discard(); fitta().not().discard(); V.z.greaterThan(0.99).discard();
       const bordo = smoothstep(-0.05, -0.008, dd).mul(smoothstep(0.02, 0.2, V.x)) as any, brucia = orlo.luce ? smoothstep(-0.16, -0.05, dd).mul(0.55).mul((bordo as any).oneMinus()) : float(0);
       return vec4(mix(illumina(t.rgb, W), vec3(...orlo.c).mul(orlo.luce ? 1 : (luci.giorno as any)), bordo.mul(0.92)).mul((brucia as any).oneMinus()), 1);
     })();
@@ -137,7 +141,7 @@ export class Schiera {
     })();
     m.fragmentNode = Fn(() => {
       const f = this.fronte(R, V.y), s = this.soglia(V.x);
-      s.greaterThan(f.sub(0.02)).discard(); V.z.greaterThan(0.99).discard();
+      s.greaterThan(f.sub(0.02)).discard(); fitta().not().discard(); V.z.greaterThan(0.99).discard();
       return vec4(illumina(vec3(0.0085, 0.0075, 0.0105), W), 1);
     })();
     this.mat.push(m);
@@ -182,6 +186,8 @@ export class Schiera {
       nw = normalize(nw.add(vec3(h1.sub(0.5), 0, fract(h1.mul(17.3)).sub(0.5)).mul(0.55)));
     } else if (c.alfa) m.maskNode = mix(float(1), cc.a, vero).greaterThan(0.42);
     if (k.cartone) m.maskNode = c.alfa ? vero.greaterThan(0.5).and(cc.a.greaterThan(0.42)) : vero.greaterThan(0.5);
+    m.maskNode = m.maskNode ? (m.maskNode as any).and(fitta()) : fitta();
+    if (k.vetro) { const lum = dot(col, vec3(0.3, 0.59, 0.11)) as any, vv = mx_noise_float(R.mul(3.1).add(seme.mul(9))).mul(0.5).add(0.5) as any, cr = smoothstep(0.12, 0.02, abs(mx_noise_float(R.mul(2.3).add(seme.mul(5).add(4))))).mul(0.6).add(smoothstep(0.1, 0.02, abs(mx_noise_float(R.mul(5.7).add(seme.mul(3))))).mul(0.35)) as any; col = mix(mix(vec3(0.16, 0.46, 0.62), vec3(0.62, 0.86, 0.95), vv), vec3(0.95, 0.99, 1), clamp(cr, 0, 1)).mul(lum.mul(1.7).add(0.62)); ruv = mix(float(0.16), float(0.5), cr); }
     if (k.grana) { col = col.mul(gr.mul(k.grana * 0.35).add(1)); ruv = clamp(ruv.add(gr.mul(k.grana * 0.3)), 0.05, 1); }
     if (k.bagnata) { ruv = mix(ruv, ruv.mul(0.32), k.bagnata); col = col.mul(1 - k.bagnata * 0.18); }
     if (k.neve) { const su = smoothstep(0.42, 0.72, nw.y.mul(0.55).add(nn.y.mul(0.45)).add(mx_noise_float(R.mul(2.6)).mul(0.22))).mul(k.neve) as any; col = mix(col, vec3(0.9, 0.94, 0.99), su); ruv = mix(ruv, float(0.62), su); ao = mix(ao, float(1), su.mul(0.4)); }

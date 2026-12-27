@@ -5,6 +5,7 @@ import { CORSIE, LARGA } from '../../gioco/regole';
 import { Penna, CARTA } from '../penna';
 import { luceIn, luci } from '../luci';
 import { LONTANO_V, DIETRO_V, gira, piega, stretta, via } from '../via';
+import { tramaA } from '../disastri/trama';
 import type { Tema } from './tipi';
 const { Fn, abs, attribute, clamp, color, cross, dot, exp, float, floor, fract, fwidth, max, min, mix, mx_noise_float, normalize, positionWorld, sin, smoothstep, step, texture, time, uniform, varying, vec2, vec3, vec4 } = TSL as any;
 
@@ -91,11 +92,17 @@ export class Terreno {
     })();
     m.colorNode = Fn(() => {
       const s = loc.z.add(via.s).toVar(), x = loc.x, d = loc.z;
-      const q = floor(this.quadro).mul(0.0013), uv = vec2(x.div(PIASTRA).add(q), s.div(PIASTRA).add(q));
+      const q = floor(this.quadro).mul(0.0013);
+      // sulle pareti il disegno segue la salita, così non si stira
+      const lungo = x.add(TSL.sign(x).mul(loc.y.add(suoloU.quota)).mul(0.92)).toVar(), uv = vec2(lungo.div(PIASTRA).add(q), s.div(PIASTRA).add(q));
       const dis = texture(this.pianta, uv).rgb.toVar();
       // ombreggiato a tratti dove la sponda è ripida: è il pennarello a dare il volume, non la luce
-      const n = normalize(nor), ripido = clamp(float(1).sub(dot(n, normalize(vec3(-0.45, 0.8, 0.35)))), 0, 1), tr = abs(fract(x.mul(0.9).add(s.mul(0.9)).add(sin(s.mul(0.7)).mul(0.2))).sub(0.5)), aa = fwidth(x.mul(0.9).add(s.mul(0.9))).add(0.02), ombra = smoothstep(ripido.mul(0.32).add(aa), ripido.mul(0.32).sub(aa), tr).mul(smoothstep(0.25, 0.5, ripido)).mul(smoothstep(90, 40, d));
-      dis.mulAssign(ombra.mul(-0.22).add(1));
+      const n = normalize(nor), ripido = clamp(float(1).sub(dot(n, normalize(vec3(-0.45, 0.8, 0.35)))), 0, 1).toVar();
+      const g = lungo.mul(1.9).add(s.mul(0.75)).add(sin(s.mul(0.9).add(lungo.mul(0.4))).mul(0.35)).toVar(), riga = floor(g), macchia = tramaA(vec2(lungo.mul(0.021), s.mul(0.017)), 1).toVar();
+      // ogni riga comincia e finisce per conto suo, a mazzi, come fa una mano svelta
+      const pezzo = tramaA(vec2(s.mul(0.045).sub(lungo.mul(0.03)).add(riga.mul(0.137)), riga.mul(0.37)), 0).r, w = smoothstep(0.42, 0.72, ripido.mul(0.8).add(macchia.r.mul(0.42))).mul(0.17).mul(smoothstep(0.42, 0.62, pezzo)), aa = fwidth(g).mul(0.8).add(0.03), tr = abs(fract(g).sub(0.5));
+      const ombra = smoothstep(w.add(aa), w.sub(aa).max(0), tr).mul(smoothstep(0, 0.05, w)).mul(smoothstep(0.6, 0.25, aa)).mul(smoothstep(80, 34, d));
+      dis.mulAssign(ombra.mul(-0.2).add(1));
       const c = mix(dis, this.inchiostro as any, this.corsie(x, s, d)).toVar();
       // lontano sbiadisce nella carta
       const f = smoothstep(125, 225, d.add(abs(x).mul(0.8))).toVar();

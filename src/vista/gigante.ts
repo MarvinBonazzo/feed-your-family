@@ -45,13 +45,13 @@ export class Gigante {
 }
 type Come = (d: Disastri, s: number, t: number, k: number, g: Gigante, q: Istante) => void;
 /** pareti di nuvole ai due lati, fuori dalle corsie */
-const pareti = (d: Disastri, s: number, t: number, k: number, c1: Tinta, c2: Tinta, alta: number, passo: number, x0: number): void => {
+const pareti = (d: Disastri, s: number, t: number, k: number, c1: Tinta, c2: Tinta, alta: number, passo: number, x0: number, lume = 0): void => {
   const P = passo / max(0.55, d.k);
-  for (let i = floor((s - 4) / P); i * P < s + 118; i++) { const m = i * P, dd = m - s, q = caso(i), f = liscio(120, 80, dd); for (const l of [-1, 1]) { const x = l * (x0 + 5 * q + dd * 0.02), h = alta * (0.75 + 0.5 * caso(i + l * 31)); d.sbuffi.mostra('bolle', dd, x + l * h * 0.35, h * 0.32, h * (0.5 + 0.5 * k), t / 3.6 + q + l * 0.3, { c: (i + (l > 0 ? 1 : 0)) % 2 ? c1 : c2, alfa: k * f, gira: q * 6 + t * 0.06 * l, specchio: q > 0.5 }); } }
+  for (let i = floor((s - 4) / P); i * P < s + 118; i++) { const m = i * P, dd = m - s, q = caso(i), f = liscio(120, 80, dd); for (const l of [-1, 1]) { const x = l * (x0 + 5 * q + dd * 0.02), h = alta * (0.75 + 0.5 * caso(i + l * 31)); d.sbuffi.mostra('bolle', dd, x + l * h * 0.35, h * 0.32, h * (0.5 + 0.5 * k), t / 3.6 + q + l * 0.3, { c: (i + (l > 0 ? 1 : 0)) % 2 ? c1 : c2, alfa: k * f, lume, gira: q * 6 + t * 0.06 * l, specchio: q > 0.5 }); } }
 };
 /** colonna di fumo enorme all'orizzonte */
 const colonnaDi = (d: Disastri, t: number, k: number, L: number, c1: Tinta, c2: Tinta, alta: number, larga: number, lume = 0): void => {
-  const n = floor(9 * max(0.6, d.k)) + 4; for (let i = 0; i < n; i++) { const u = i / (n - 1), y = -8 + u * alta * k, r = larga * (0.55 + u * u * 1.5), o = sin(t * 0.5 + i * 1.9) * r * 0.16; d.sbuffi.mostra('bolle', L - u * 10, o + (i % 2 ? r * 0.28 : -r * 0.26), y, r * 1.7, t / 6 + i * 0.13, { c: i % 2 ? c1 : c2, alfa: min(1, k * 1.3), gira: i * 1.3 + t * 0.03, lume: i < 3 ? lume : 0, specchio: i % 3 > 1 }); }
+  const n = floor(9 * max(0.6, d.k)) + 4; for (let i = 0; i < n; i++) { const u = i / (n - 1), y = -8 + u * alta * k, r = larga * (0.55 + u * u * 1.5), o = sin(t * 0.5 + i * 1.9) * r * 0.16; d.sbuffi.mostra('bolle', L - u * 10, o + (i % 2 ? r * 0.28 : -r * 0.26), y, r * 1.7, t / 6 + i * 0.13, { c: i % 2 ? c1 : c2, alfa: min(1, k * 1.3), gira: i * 1.3 + t * 0.03, lume, specchio: i % 3 > 1 }); }
 };
 const COME: Record<Ambiente, Come> = {
   vulcano: (d, s, t, k, g) => {
@@ -83,7 +83,7 @@ const COME: Record<Ambiente, Come> = {
     if (g.ogni(t, 2.6)) d.rumore('acqua', 1.3, 0);
   },
   ghiaccio: (d, s, t, k, g, q) => {
-    colonnaDi(d, t, k, 146, [0.84, 0.91, 0.97], [0.97, 0.99, 1], 70, 62); pareti(d, s, t, k, [0.83, 0.9, 0.97], [0.97, 0.99, 1], 15, 8, 11);
+    colonnaDi(d, t, k, 146, [0.9, 0.97, 1.05], [1.02, 1.07, 1.12], 70, 62, 0.2); pareti(d, s, t, k, [0.93, 1, 1.08], [1.05, 1.1, 1.14], 15, 8, 11, 0.2);
     for (let i = floor((s - 6) / 9); i * 9 < s + 80; i++) for (const l of [-1, 1]) { const m = i * 9 + (l > 0 ? 4 : 0), c = caso(i * 3 + l); d.compagnia.metti('grandine', { ...q, m }, m, l * (10 + c * 6), 1.2 + Math.abs(sin(t * 3 + i * 1.3)) * 3.4, { roll: t * 4 * l, pitch: t * 3 + i, s: 1.8 + c * 2.4, k: i * 2 + l, vita: 1, ombra: 0 }); }
     for (let i = d.quante(150 * k); i > 0; i--) d.gocce.nasci('neve', s + fra(4, 50), (random() < 0.5 ? -1 : 1) * fra(5, 14), fra(1, 13), fra(-4, 4), fra(-4, 2), fra(-9, -2), fra(0.04, 0.12), 1.3, [0.95, 0.98, 1], { g: 1.5, scia: 0.04 });
     if (g.ogni(t, 2.2)) { d.rumore('frana', 1.1, 0); d.scossa = 1.6; }
@@ -100,8 +100,9 @@ const COME: Record<Ambiente, Come> = {
   },
   spazio: (d, s, t, k, g, q) => {
     // il buco nero: un disco di plasma che gira attorno al niente, e tutto ci cade dentro
-    const L = 136, N = floor(34 * max(0.6, d.k)); for (let i = 0; i < N; i++) { const a = (i / N) * 6.283 + t * 0.8, r = 44 + 8 * sin(i * 2.4), dav = sin(a); d.sbuffi.mostra(i % 3 ? 'fuoco' : 'fiammata', L - dav * 30, cos(a) * r * k, 18 + dav * 9 * -1 + cos(a) * 9, 22, i % 3 ? t * 0.5 + i * 0.17 : 0.1 + 0.25 * ((t * 0.3 + i * 0.13) % 1), { c: [0.3, 0.12, 0.08], arde: 6, lume: 0.1, alfa: k, gira: a + 1.57 }, 15); }
-    d.sbuffi.mostra('bolle', L, 0, 18, 58 * k, t / 9, { c: [0.004, 0.003, 0.008], alfa: k }); d.sbuffi.mostra('bolle', L - 1, 0, 18, 50 * k, t / 7 + 0.4, { c: [0.002, 0.002, 0.004], alfa: k, gira: 2 }); d.sbuffi.mostra('bolle', L - 2, 0, 18, 44 * k, t / 8 + 0.7, { c: [0, 0, 0], alfa: k, gira: 4 });
+    const L = 132; d.nero().metti(6 * sin(t * 0.23), 22, L, 17, k);
+    // lingue di plasma che si staccano dal disco
+    for (let i = 0; i < 7; i++) { const u = (t * 0.16 + i / 7) % 1, a = i * 2.4 + u * 5, r = 64 * (1 - u) + 18; d.sbuffi.mostra('fiammata', L + 6 + sin(a) * 22, cos(a) * r, 22 + sin(a) * r * 0.2, 15 * (1 - u * 0.5), 0.12 + u * 0.4, { c: [0.75, 0.32, 0.2], arde: 5.5, alfa: k * 0.8 * sin(u * 3.14), gira: a + 1.57 }); }
     for (const l of [-1, 1] as const) d.parete(true, l * 11, l, s + 6, s + 118, 14 + 2 * sin(t + l), k, 0);
     for (let i = 0; i < 16; i++) { const u = (t * 0.13 + i / 16) % 1, a = i * 2.39 + u * 7, r = 40 * (1 - u) + 6, id = ['sasso', 'cristallo', 'anello', 'sasso'][i % 4]; if (d.compagnia.schiere.has(id)) d.compagnia.metti(id, { ...q, m: s + 40 + u * 90 }, s + 40 + u * 90, cos(a) * r, 14 + sin(a) * r * 0.5, { roll: t + i, pitch: t * 0.8, s: 2.6 * (1 - u * 0.6), k: 30 + i, vita: 1, ombra: 0 }); }
     for (let i = d.quante(110 * k); i > 0; i--) { const l = random() < 0.5 ? -1 : 1; d.gocce.nasci('brace', s + fra(6, 70), l * fra(7, 16), fra(-3, 14), -l * fra(1, 4), fra(-1, 2), fra(8, 22), fra(0.04, 0.12), 1.2, random() < 0.6 ? [3.2, 1.7, 0.7] : [1.4, 1.8, 3.4], { g: 0, scia: 0.07 }); }

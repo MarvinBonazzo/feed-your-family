@@ -79,7 +79,8 @@ export class Quinte {
     for (const dove of Object.keys(FITTI) as Dove[]) while (this.fino[dove] < s + lontano) {
       const m = this.fino[dove], [passo, extra] = FITTI[dove];
       this.fino[dove] += (passo + caso.fra(0, extra)) * this.rado * (dove === 'bordo' || dove === 'dietro' ? 0.5 : 1);
-      const a = p.ambiente(m), ti = this.temi.findIndex((q) => q.id === a && this.album.has(a));
+      const a = p.ambiente(m); if (a === 'spazio' && dove !== 'gigante') this.fino[dove] += passo * (dove === 'aria' ? 0.6 : 0.75) * this.rado;
+      const ti = this.temi.findIndex((q) => q.id === a && this.album.has(a));
       if (ti < 0) continue;
       const g = this.pesca(this.temi[ti], dove);
       if (g < 0) continue;

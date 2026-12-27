@@ -1,11 +1,11 @@
 /** Dove colpirà: disegnato per terra a pennarello rosso, molto prima. Tratteggio, righe che si infittiscono, frecce verso dove andrà. */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { CORSIE, LARGA, TIPI, avantiDi, lungaDi, spostoDi, xDi, type Ostacolo } from '../gioco/regole';
+import { CORSIE, LARGA, TIPI, avantiDi, lungaDi, spostoDi, xDi, type Ostacolo, type TipoId } from '../gioco/regole';
 import { piega, via } from './via';
 const { Fn, abs, attribute, float, floor, fract, fwidth, max, min, mix, sin, smoothstep, step, uniform, varying, vec2, vec3, vec4 } = TSL as any;
 
-const MAX = 48;
+const MAX = 48, APRE = new Set<TipoId>(['crepa', 'voragine', 'lastra', 'gorgo', 'buco', 'fiamme']);
 export class Avvisi {
   readonly mesh: THREE.Mesh;
   readonly quadro = uniform(0);
@@ -30,17 +30,19 @@ export class Avvisi {
     })();
     // ib: forza, quanto è vicino (0..1), freccia (-1, 0, 1), tipo di segno (0 zona, 1 traccia)
     m.colorNode = Fn(() => {
+      // 0 zona, 1 traccia, 2 zona dove si apre qualcosa: lì le righe lasciano il posto al buco vero
+      const buco = step(1.5, V.w).toVar(), scia = step(0.5, V.w).mul(buco.oneMinus()).toVar();
       const q = this.quadro, x = L.x.add(sin(L.y.mul(2.3).add(q.mul(2.7))).mul(0.045)), y = L.y.add(sin(L.x.mul(3.1).add(q.mul(1.9))).mul(0.06)), aa = max(fwidth(L.x), fwidth(L.y).mul(0.5)).add(0.012).toVar();
       const bx = min(x, L.z.sub(x)), by = min(y, L.w.sub(y)), b = min(bx, by).toVar(), lungo = mix(y, x, step(by, bx));
       const pezzo = fract(lungo.mul(0.72).add(q.mul(0.13))), tr = smoothstep(0.03, 0.1, pezzo).mul(smoothstep(0.74, 0.66, pezzo));
       const bordo = smoothstep(float(0.085).add(aa), float(0.085).sub(aa).max(0), abs(b.sub(0.14))).mul(max(tr, V.y.sub(0.55).mul(3).clamp(0, 1)));
       // righe storte dentro, che si infittiscono quando sta per arrivare
-      const r = abs(fract(U.x.mul(0.9).add(U.y.mul(0.9)).add(sin(U.y.mul(1.3).add(q)).mul(0.05))).sub(0.5)), fitto = mix(float(0.05), float(0.2), V.y), righe = smoothstep(fitto.add(aa), fitto.sub(aa).max(0), r).mul(step(0.16, b)).mul(0.62);
+      const r = abs(fract(U.x.mul(0.9).add(U.y.mul(0.9)).add(sin(U.y.mul(1.3).add(q)).mul(0.05))).sub(0.5)), fitto = mix(float(0.05), float(0.2), V.y), righe = smoothstep(fitto.add(aa), fitto.sub(aa).max(0), r).mul(step(0.16, b)).mul(0.62).mul(mix(float(1), smoothstep(0.62, 0.45, V.y), buco));
       // freccia: una punta che corre verso dove andrà
       const f = V.z, u = fract(x.div(1.25).mul(f).sub(float(q).mul(0.2))), v = abs(y.sub(L.w.mul(0.5))), punta = smoothstep(aa.add(0.1), 0.02, abs(u.sub(0.82).add(v.mul(0.55))).mul(1.25)).mul(step(v, 0.95)).mul(abs(f));
       const zona = max(bordo, max(righe.mul(mix(1, 0.35, abs(f))), punta));
       const traccia = max(smoothstep(float(0.06).add(aa), float(0.06).sub(aa).max(0), abs(bx.sub(0.25))), punta).mul(tr);
-      return vec4(mix(vec3(0.79, 0.045, 0.07), vec3(1, 0.1, 0.03), V.y), mix(zona, traccia, V.w).mul(V.x));
+      return vec4(mix(vec3(0.79, 0.045, 0.07), vec3(1, 0.1, 0.03), V.y), mix(zona, traccia, scia).mul(V.x));
     })();
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = -12;
   }
@@ -68,7 +70,7 @@ export class Avvisi {
     for (let c = 0; c <= CORSIE; c++) {
       const si = c < CORSIE && o.corsie & (1 << c);
       if (si && a < 0) a = c;
-      if (!si && a >= 0) { const xa = xDi(a) - LARGA / 2 + 0.1, xb = xDi(c - 1) + LARGA / 2 - 0.1; this.zona(xa, xb, o.m - s, o.m + Math.max(l, 1.8) - s, forza * (T.modo === 'fisso' && T.fam !== 'calamita' ? 0.7 : 1), vicino, o.verso ?? 0); if (T.passo) this.zona(xa, xb, o.m + l - s, avantiDi(o, s) - s, forza * 0.8, 0.2, 0, 1); a = -1; }
+      if (!si && a >= 0) { const xa = xDi(a) - LARGA / 2 + 0.1, xb = xDi(c - 1) + LARGA / 2 - 0.1; this.zona(xa, xb, o.m - s, o.m + Math.max(l, 1.8) - s, forza * (T.modo === 'fisso' && T.fam !== 'calamita' ? 0.7 : 1), vicino, o.verso ?? 0, APRE.has(o.tipo) ? 2 : 0); if (T.passo) this.zona(xa, xb, o.m + l - s, avantiDi(o, s) - s, forza * 0.8, 0.2, 0, 1); a = -1; }
     }
   }
   fine(): void { this.geo.instanceCount = this.n; this.mesh.visible = this.n > 0; for (const n of ['ia', 'ib']) { const q = this.geo.attributes[n] as THREE.InstancedBufferAttribute; q.clearUpdateRanges(); q.addUpdateRange(0, this.n * 4); q.needsUpdate = true; } }

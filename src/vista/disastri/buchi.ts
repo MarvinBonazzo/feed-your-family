@@ -42,8 +42,8 @@ export class Buchi {
       const n = tramaA(p.mul(0.085).add(q.z.mul(7)), liv).r.sub(0.5).mul(1.9).add(tramaA(p.mul(0.31).add(q.z.mul(3)), liv).b.sub(0.5).mul(tondo ? 0.2 : 0.75)) as any;
       if (tondo) { const r = min(h.x, h.y); return length(vec2(p.x.div(h.x.div(r)), p.y.div(h.y.div(r)))).sub(r.mul(q.x)).add(n.mul(0.16)); }
       // fessura: si allarga dal centro verso i lati, e alle punte si stringe
-      const e = abs(p.y).div(h.y), punta = pow(clamp(e, 0, 1.2), 3), storta = n.mul(0.55).mul(smoothstep(0, 0.5, q.x));
-      return abs(p.x.add(sin(p.y.mul(0.7).add(q.z.mul(20))).mul(0.35).mul(q.x.oneMinus()))).sub(h.x.mul(q.x).mul(punta.mul(0.75).oneMinus())).add(storta).add(smoothstep(0.96, 1.08, e).mul(2));
+      const e = abs(p.y).div(h.y), punta = pow(clamp(e, 0, 1.2), 7), storta = n.mul(clamp(h.x.mul(0.34), 0.2, 0.55)).mul(smoothstep(0, 0.5, q.x));
+      return abs(p.x.add(sin(p.y.mul(0.7).add(q.z.mul(20))).mul(0.35).mul(q.x.oneMinus()))).sub(h.x.mul(q.x).mul(punta.mul(0.6).oneMinus())).add(storta).add(smoothstep(0.96, 1.08, e).mul(2));
     };
     m.colorNode = Fn(() => {
       const h = L.zw, p0 = L.xy.toVar(), q = Q, giorno = luci.giorno as any, t = time as any;
@@ -70,9 +70,9 @@ export class Buchi {
           if (fondo === 'ghiaccio') {
             const n = trama(uvp.mul(0.7)).b as any; c.assign(mix(vec3(0.16, 0.52, 0.68), vec3(0.8, 0.95, 1), exp(giu.mul(-3.6)).mul(n.mul(0.6).add(0.5))).mul(luce.mul(0.7).add(0.35)));
             // in fondo l'acqua nera, che si muove
-            const ond = trama(p.mul(0.12).add(vec2(t.mul(0.03), t.mul(0.021)))).r as any, ac = mix(vec3(0.004, 0.03, 0.05), vec3(0.25, 0.5, 0.6), pow(ond, 5)); c.assign(mix(ac, c, smoothstep(0.62, 0.5, giu)));
+            const ond = trama(p.mul(0.12).add(vec2(t.mul(0.03), t.mul(0.021)))).r as any, ac = mix(vec3(0.006, 0.11, 0.19), vec3(0.42, 0.78, 0.88), pow(ond, 3.2)); c.assign(mix(ac, c, smoothstep(0.42, 0.3, giu)));
           } else {
-            c.assign(r.rgb.mul(r.rgb).mul(1.7).add(r.rgb.mul(0.25)).mul(luce).mul(1.25));
+            const gr = dot(r.rgb, vec3(0.3, 0.59, 0.11)), rb = mix(r.rgb, vec3(1.04, 0.95, 0.84).mul(gr), 0.72); c.assign(rb.mul(rb).mul(1.7).add(rb.mul(0.25)).mul(luce).mul(1.25));
             if (fondo === 'lava') {
               const n = trama(p.mul(0.11).add(vec2(t.mul(0.05), t.mul(-0.035)))).r.mul(0.65).add(trama(p.mul(0.29).sub(vec2(t.mul(0.07), 0))).b.mul(0.35)) as any, cal = pow(clamp(n.mul(1.5).sub(0.18), 0, 1), 1.6), lava = vec3(cal.mul(1.7).add(0.35), cal.mul(cal).mul(0.95).add(0.03), cal.mul(cal).mul(cal).mul(0.3));
               c.assign(mix(c.add(vec3(1.5, 0.34, 0.05).mul(pow(giu, 1.4)).mul(r.rgb.add(0.18)).mul(2.6)), lava.mul(1.25), smoothstep(0.86, 0.93, giu)));
@@ -83,8 +83,8 @@ export class Buchi {
           // imbuto d'acqua: la spirale scende e accelera
           const rr = length(p0.div(h)).div(max(q.x, 0.1)).toVar(), an = atan(p0.y.div(h.y), p0.x.div(h.x)), sv = pow(max(rr, 0.03), -0.55), gi = an.div(6.283).add(sv.mul(0.42)).add(t.mul(0.42).mul(sv.mul(0.35).add(0.5)));
           const st = trama(vec2(gi.mul(3), rr.mul(0.55).sub(t.mul(0.09)))).rgb as any, sch = smoothstep(0.52, 0.82, st.r.mul(0.6).add(st.b.mul(0.5))), fo = exp(rr.mul(-3.4));
-          c.assign(mix(vec3(0.02, 0.2, 0.26), vec3(0.1, 0.5, 0.55), rr).mul(st.g.mul(0.7).add(0.55))); c.assign(mix(c, vec3(0.93, 0.99, 1), sch.mul(smoothstep(0.08, 0.5, rr)).mul(0.85))); c.mulAssign(fo.mul(0.93).oneMinus());
-          const lato2 = cos(an.add(0.9)).mul(0.3).add(0.85); c.mulAssign(lato2); c.assign(mix(c, vec3(0.96, 1, 1), smoothstep(0.86, 1, rr.add(st.r.mul(0.12))))); c.mulAssign(giorno); c.addAssign(W.mul(0.3));
+          c.assign(mix(vec3(0.005, 0.12, 0.24), vec3(0.05, 0.5, 0.62), rr).mul(st.g.mul(0.7).add(0.6))); c.assign(mix(c, vec3(0.93, 0.99, 1), sch.mul(smoothstep(0.08, 0.5, rr)).mul(0.62))); c.mulAssign(fo.mul(0.93).oneMinus());
+          const lato2 = cos(an.add(0.9)).mul(0.3).add(0.85); c.mulAssign(lato2); c.assign(mix(c, vec3(0.96, 1, 1), smoothstep(0.9, 1.02, rr.add(st.r.mul(0.14))).mul(0.8))); c.mulAssign(giorno); c.addAssign(W.mul(0.3));
         } else {
           // buco nero: disco che gira, anello di luce, niente al centro
           const rr = length(p0.div(h)).div(max(q.x, 0.1)).toVar(), an = atan(p0.y.div(h.y), p0.x.div(h.x)), gi = an.div(6.283).add(pow(max(rr, 0.05), -1).mul(0.2)).add(t.mul(0.35).div(rr.add(0.35)));

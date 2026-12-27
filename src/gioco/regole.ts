@@ -155,8 +155,8 @@ export const GESTI = {
   fila: 200, schivata: 90, perfetta: 220, filo: 170, bestia: 130, pulito: 300, raro: 120, zigzag: 110, calamita: 600, dono: 80,
 } as const;
 export type Gesto = keyof typeof GESTI;
-export const RISCHIO: Record<Gesto, number> = { fila: 0.2, schivata: 0.3, perfetta: 0.7, filo: 0.6, bestia: 0.4, pulito: 0.5, raro: 0.3, zigzag: 0.3, calamita: 1, dono: 0.2 };
-export const COMBO_REGOLE = { attesa: 4, massimo: 12, metro: 2, nido: 1500, piccolo: 1000, verme: 30, vita: 12, fila: 10, pulito: 12 };
+export const RISCHIO: Record<Gesto, number> = { fila: 0.1, schivata: 0.15, perfetta: 0.35, filo: 0.3, bestia: 0.2, pulito: 0.25, raro: 0.15, zigzag: 0.15, calamita: 0.5, dono: 0.1 };
+export const COMBO_REGOLE = { attesa: 4, massimo: 8, metro: 2, nido: 1500, piccolo: 1000, verme: 30, vita: 12, fila: 10, pulito: 12 };
 
 /** Le combo con un nome: la fila esatta di gesti che le fa scattare, e quanto valgono. */
 export const COMBO: readonly { id: string; gesti: readonly Gesto[]; punti: number }[] = [

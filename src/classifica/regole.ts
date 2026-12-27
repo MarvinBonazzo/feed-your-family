@@ -49,7 +49,7 @@ export function controllaNome(s: string): EsitoNome {
 }
 
 /** Più di così non si può, nemmeno con tutti i poteri al massimo: parecchio sopra al miglior pilota automatico (lo controlla una prova). */
-export const PIU_PUNTI = 420, PIU_VERMI = 1.6;
+export const PIU_PUNTI = 700, PIU_VERMI = 1.6;
 const intero = (v: unknown, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max;
 /** Un punteggio che nel gioco può esistere davvero? È un primo setaccio che costa niente: la risposta vera la dà l'arbitro. */
 export function credibile(v: Esito, c: CorsaId): boolean {

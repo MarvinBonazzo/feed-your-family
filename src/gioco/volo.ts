@@ -390,7 +390,7 @@ export class Volo {
   private gesto(m: Gesto, rischio: number, o: number, lato = 1): void {
     const n = this.fila.length;
     // variare e rischiare fa crescere, ripetersi fa calare
-    if (n && this.fila[n - 1] === m) this.molt = Math.max(1, this.molt - 0.25);
+    if (n && this.fila[n - 1] === m) this.molt = Math.max(1, this.molt - 0.15);
     else this.molt = Math.min(COMBO_REGOLE.massimo, this.molt + RISCHIO[m] * (n > 1 && this.fila[n - 2] === m ? 0.6 : 1));
     this.fila.push(m);
     if (this.fila.length > 8) this.fila.shift();

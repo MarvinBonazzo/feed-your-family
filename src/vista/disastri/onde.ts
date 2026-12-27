@@ -35,9 +35,11 @@ export class Onde {
       const t = time as any, v = L.y, alt = L.z, s = L.x, qui = normalize(cameraPosition.sub(positionWorld)).toVar(), n1 = normalize(N) as any, n0 = n1.mul(dot(n1, qui).lessThan(0).select(-1, 1)).toVar(), sole = normalize(vec3(-0.72, 0.66, 0.34));
       const uv = vec2(s.mul(0.075), v.mul(1.9)), r1 = trama(uv.mul(vec2(1.6, 0.7)).add(vec2(0, t.mul(-0.16)))) as any, r2 = trama(uv.mul(vec2(4.7, 1.5)).add(vec2(t.mul(0.03), t.mul(-0.3)))) as any;
       if (plasma) {
-        // filamenti che risalgono l'arco
-        const f = pow(r1.b.mul(0.62).add(r2.b.mul(0.5)), 2.2), cal = clamp(f.mul(1.5).add(r2.r.mul(0.35)).add(smoothstep(0.55, 0.3, v).mul(0.15)), 0, 1.5).toVar(), c = vec3(1).sub(exp(vec3(pow(cal, 0.8).mul(2.2), pow(cal, 1.7).mul(1.25), pow(cal, 3).mul(0.6)).mul(-1.4)));
-        const bordo = pow(clamp(TSL.abs(dot(n0, qui)), 0, 1), 0.5), a = clamp(cal.mul(1.7).add(0.2), 0, 1).mul(bordo.mul(0.65).add(0.35)).mul(smoothstep(0, 0.35, V.x)).mul(smoothstep(0, 0.06, alt.add(0.03)));
+        // fili di fuoco che risalgono l'arco, ognuno per conto suo: fra l'uno e l'altro si vede attraverso
+        const onda = r2.r.sub(0.5).mul(0.05).add(sin(v.mul(6).add(s.mul(0.4)).add(t.mul(1.3))).mul(0.035)), f1 = trama(vec2(s.mul(0.115).add(onda), v.mul(0.2).sub(t.mul(0.07)))) as any, f2 = trama(vec2(s.mul(0.34).add(onda.mul(1.7)).add(0.4), v.mul(0.42).sub(t.mul(0.17)))) as any, brace = trama(vec2(s.mul(0.05), v.mul(0.8).sub(t.mul(0.28)))) as any;
+        const fili = pow(clamp(f1.b, 0, 1), 5).mul(1.25).add(pow(clamp(f2.b, 0, 1), 6).mul(0.95)), massa = smoothstep(0.42, 0.85, brace.r.mul(0.7).add(brace.g.mul(0.4))).mul(0.34), cal = clamp(fili.mul(brace.r.mul(0.9).add(0.5)).add(massa), 0, 1.6).toVar();
+        const c = vec3(1).sub(exp(vec3(pow(cal, 0.62).mul(3).add(0.12), pow(cal, 1.35).mul(1.05), pow(cal, 3).mul(0.2)).mul(-1.3))), orlo = pow(clamp(TSL.abs(dot(n0, qui)), 0, 1), 0.6);
+        const a = clamp(smoothstep(0.08, 0.62, cal).mul(1.05), 0, 1).mul(orlo.mul(0.45).add(0.55)).mul(smoothstep(0, 0.35, V.x)).mul(smoothstep(0, 0.06, alt.add(0.03))).mul(smoothstep(0.03, 0.55, L.w)).mul(smoothstep(0, 0.16, v));
         return vec4(c, a);
       }
       const n = normalize(n0.add(vec3(r1.r.sub(0.5), r2.r.sub(0.5), r1.g.sub(0.5)).mul(vec3(0.85, 0.6, 0.85)))).toVar(), fr = pow(clamp(dot(n, qui), 0, 1).oneMinus(), 4).mul(0.5).add(0.04), rf = reflect(qui.negate(), n);

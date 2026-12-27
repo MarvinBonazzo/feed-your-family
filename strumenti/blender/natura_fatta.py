@@ -154,8 +154,18 @@ def anello():
         a = i / 46 * 6.28 + g.random() * .08; R = 1.05 + (g.random() - .5) * .26; s = .07 + g.random() * .15; v, f = roccia((s, s * .85, s * .8), i, 2, .4, 1.3); (pg if i % 3 == 0 else pp).append(([(x + math.cos(a) * R, y + (g.random() - .5) * .04 + 0, z + math.sin(a) * R) for x, y, z in v], f))
     ogg('rocce', *unisci(pp), pelle_roccia('rocce', (.26, .23, .21), (.52, .47, .43), 13, 0, .9), scala=.36); ogg('ghiaccio', *unisci(pg), mat('ghiaccio', pelle_ghiaccio('anello', (.9, .96, 1), (.45, .7, .85)), None, .15), scala=.36)
 def guglia():
-    V, F = roccia((1.0, .92, 1), 41, 5, .3, 1.5, 9); V = [(x * (1 - .8 * ((z + 1) / 2) ** 1.25) * (1 + .12 * math.sin(z * 9)) + .16 * math.sin(z * 2.2), y * (1 - .8 * ((z + 1) / 2) ** 1.25), (z + .72) * 2.9) for x, y, z in V]; W, G = roccia((.62, .58, 1), 43, 4, .34, 1.6, 7); W = [(x * (1 - .78 * ((z + 1) / 2)) + .62, y * (1 - .78 * ((z + 1) / 2)) - .3, (z + .72) * 1.6) for x, y, z in W]
-    ogg('guglia', *unisci([(V, F), (W, G)]), pelle_roccia('guglia', (.27, .2, .14), (.58, .47, .35), 23, 1.1, .9), scala=.42)
+    # un dente di roccia: strati che sporgono, spigoli verticali, cima spezzata di sbieco, schegge appoggiate
+    def dente(seme, r0, alto, x0, y0, pende, liv, cima=.42):
+        V, F = roccia((1, 1, 1), seme, liv, .2, 1.7, 9); W = []
+        for x, y, z in V:
+            t = min(1, max(0, (z + 1) / 2)); a = math.atan2(y, x); fianco = math.hypot(x, y); g = (t * 6.3 + .35 * math.sin(a * 2 + seme)) % 1
+            spigoli = 1 + .16 * math.cos(3 * a + seme + 1.6 * t) + .1 * math.cos(5 * a - 2.3 * t) + .05 * math.cos(11 * a + 4 * t); mensole = .075 * (1 - g) ** 2 - .02
+            r = r0 * ((1 - t) ** 1.15 * (1 - cima) + cima * (1 - .35 * t) + mensole) * spigoli; k = min(1, fianco / .5) ** .6
+            h = t * alto - (alto * .2 * (1 + math.cos(a - .8 - seme)) * .5 * max(0, t - .72) / .28)
+            W.append((math.cos(a) * r * k + x0 + pende[0] * t * alto + .07 * math.sin(t * 5 + seme), math.sin(a) * r * k + y0 + pende[1] * t * alto, h - .25))
+        return W, F
+    pz = [dente(41, .98, 5.4, 0, 0, (.03, 0), 5, .62), dente(43, .55, 3.3, .82, -.3, (.07, .02), 4, .66), dente(47, .52, 2.4, -.78, .25, (-.09, .03), 4, .46), dente(53, .42, 1.5, .25, -.95, (.02, -.1), 4, .5)]
+    ogg('guglia', *unisci(pz), pelle_roccia('guglia', (.25, .19, .14), (.6, .5, .39), 23, 1.1, .9), scala=.42)
 def lastrone():
     q = np.random.default_rng(3); n = 9; an = np.sort(q.random(n)) * .5 + np.arange(n) / n * 6.28; r = .75 + q.random(n) * .4; V, F = [], []
     for k, (z, s) in enumerate([(0, .93), (.05, 1), (.3, .97), (.36, .9)]): V += [(math.cos(a) * b * s, math.sin(a) * b * s * .85, z) for a, b in zip(an, r)]
