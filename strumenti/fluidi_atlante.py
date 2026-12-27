@@ -29,13 +29,25 @@ def ciclo(F, n, sfuma):
     for i in range(sfuma): k = (i + 1) / (sfuma + 1); o[n - sfuma + i] = o[n - sfuma + i] * (1 - k) + F[i] * k
     return o
 def spruzzo(n, w, h, S=3):
-    g = np.random.default_rng(4); N = 5200; W, H = w * S, h * S; an = g.random(N) * 6.28; tipo = g.random(N); r0 = np.where(tipo < .62, .23 + .05 * g.normal(size=N), .1 * np.sqrt(g.random(N))); x = np.cos(an) * r0; z = np.sin(an) * r0; vr = np.where(tipo < .62, 1.05 + .3 * g.normal(size=N), .2 * g.normal(size=N)); vy = np.where(tipo < .62, 2.5 + .55 * g.normal(size=N) + .5 * np.sin(an * 7), 3.6 * g.random(N) ** .6); vx, vz = np.cos(an) * vr * .55, np.sin(an) * vr * .55; t0 = .1 * g.random(N) * (tipo >= .62); rr = (.6 + g.random(N) ** 3 * 2.4) * S; o = []
+    """acqua che scoppia in aria: una corona di getti che si sfilacciano in gocce, un ciuffo in mezzo e il pulviscolo attorno. La schiuma è bianca e morbida: il rilievo è poco, contano i fili e i vuoti."""
+    g = np.random.default_rng(4); W, H = w * S, h * S; G, P = 150, 120; o = []
+    # ogni getto ha la sua direzione; le sue gocce la seguono con velocità diverse, e si mettono in fila
+    an = np.repeat(g.random(G) * 6.283, P); dentro = np.repeat(g.random(G) < .34, P); forza = np.repeat(.42 + .75 * g.random(G) ** 1.5, P); lungo = g.random(G * P) ** .55; N = G * P
+    vy = np.where(dentro, 2.75, 2.15) * forza * (.12 + .95 * lungo) + .05 * g.normal(size=N); vr = np.where(dentro, .16, .62) * (.7 + .5 * np.repeat(g.random(G), P)) * (.25 + .85 * lungo) + .03 * g.normal(size=N); r0 = np.where(dentro, .05, .15) + .025 * g.normal(size=N)
+    an = an + .06 * g.normal(size=N) * lungo; x0, z0 = np.cos(an) * r0, np.sin(an) * r0; vx, vz = np.cos(an) * vr, np.sin(an) * vr; peso = g.random(N); t0 = .05 * g.random(N)
+    M = 900; mx, my, mv, mu = g.normal(size=M) * .13, g.random(M) * .1, g.normal(size=M) * .34, g.random(M) * 1.5
     for i in range(n):
-        t = np.maximum(0, i / n * .92 - t0); X = x + vx * t; Y = vy * t - 3.6 * t * t; Zz = z + vz * t; ok = (Y > -.01) & (t > 0); D_ = np.zeros((H, W)); px = (X / 1.3 * .92 + .5) * W; py = H * (1 - .04 - Y / 1.0 * .92); vita = np.clip(1.5 - i / n * 1.5, 0, 1)
-        for s in range(3):
-            q = ok & (rr / S >= [0, 1, 1.9][s]) & (rr / S < [1, 1.9, 9][s]); im = np.zeros((H, W)); a, b = px[q].astype(int), py[q].astype(int); k = (a >= 0) & (a < W) & (b >= 0) & (b < H); np.add.at(im, (b[k], a[k]), 1); sg = [.8, 1.5, 2.5][s] * S * (.75 + .5 * i / n); D_ += gaussian_filter(im, sg) * sg * sg * 6.28 * [.55, .8, 1][s]
-        neb = gaussian_filter(D_, 5 * S); dens = D_ * .8 + neb * .35; al = 1 - np.exp(-dens * 1.35 * vita); hh = np.sqrt(np.clip(D_, 0, 4)) * 5 * S; gy, gx = np.gradient(gaussian_filter(hh, S * .7)); nz = 1 / np.sqrt(gx * gx + gy * gy + 1); L1 = np.clip((gx * .62 + gy * .5 + .62) * nz, 0, 1); L2 = np.clip((-gx * .55 + gy * .6 + .58) * nz, 0, 1); sp = np.clip((gx * .5 + gy * .6 + .55) * nz, 0, 1) ** 14
-        f = np.stack([L1 ** 2 * .75 + sp * .6 + .12, L2 ** 2 * .75 + .16, np.zeros_like(al), np.ones_like(al)], -1) * al[..., None]; o.append(f.reshape(h, S, w, S, 4).mean((1, 3)))
+        t = np.maximum(0, i / n * .98 - t0); X, Y = x0 + vx * t, vy * t - 2.6 * t * t; ok = (Y > -.005) & (t > 0); fine = np.clip((1 - i / n) * 2.2, 0, 1); px = (X / 1.3 + .5) * W; py = H * (1 - .03 - Y * .82); D_ = np.zeros((H, W)); rotta = min(1, i / n * 1.8)
+        for q0, q1, sg, k in ((0, .74, .55, .62), (.74, .96, 1.05, .9), (.96, 1.01, 1.9, 1.2)):
+            q = ok & (peso >= q0) & (peso < q1); im = np.zeros((H, W)); a, b = px[q].astype(int), py[q].astype(int); v = (a >= 0) & (a < W) & (b >= 0) & (b < H); np.add.at(im, (b[v], a[v]), 1); sg *= S * (1 - .25 * rotta); D_ += gaussian_filter(im, (sg * 1.5, sg)) * sg * sg * 9.4 * k
+        # pulviscolo
+        tt = i / n; im = np.zeros((H, W)); a = ((mx + mv * tt) / 1.3 * W + W / 2).astype(int); b = (H * (1 - .03 - np.maximum(0, my + mu * tt - 1.3 * tt * tt) * .82)).astype(int); v = (a >= 0) & (a < W) & (b >= 0) & (b < H); np.add.at(im, (b[v], a[v]), 1); neb = gaussian_filter(im, 9 * S) * (9 * S) ** 2 * .055 + gaussian_filter(D_, 4 * S) * .3
+        dens = D_ * .5 + neb * .8; al = 1 - np.exp(-dens * .72 * fine)
+        largo = gaussian_filter(np.log1p(D_ * .8 + neb * 2), 4.5 * S) * 11 * S; fino = gaussian_filter(np.sqrt(np.clip(D_, 0, 3)), 1.0 * S) * 2.3 * S; hh = largo + fino; gy, gx = np.gradient(hh); nz = 1 / np.sqrt(gx * gx + gy * gy + 1)
+        L1 = np.clip((gx * .5 + gy * .42 + .74) * nz, 0, 1); L2 = np.clip((-gx * .5 + gy * .5 + .7) * nz, 0, 1); luccica = np.clip(D_ - 1.2, 0, 1) * np.clip((gx * .5 + gy * .6 + .6) * nz, 0, 1) ** 8
+        f = np.stack([.1 + L1 ** 1.6 * .62 + luccica * .3, .08 + L2 ** 1.6 * .5, np.zeros_like(al), np.ones_like(al)], -1) * al[..., None]
+        X_ = np.linspace(0, 1, W)[None, :]; Y_ = np.linspace(0, 1, H)[:, None]; orlo = np.clip(np.minimum(X_, 1 - X_) / .14, 0, 1) ** 1.3 * np.clip(Y_ / .12, 0, 1); f = f * orlo[..., None]
+        o.append(np.clip(f, 0, 1).reshape(h, S, w, S, 4).mean((1, 3)))
     return o
 A = np.zeros((3072, 2048, 4), np.float32)
 def posa(q, ff, col, righe):

@@ -35,7 +35,7 @@ export class Gigante {
     const [quale, fine] = PRIMA[a], L = 165, vita = liscio(0.1, 0.8, k);
     // il disegno: tre figure alte come montagne, che si strappano una dopo l'altra
     if (k < 0.95 && s < finale + v * 3) [0, -1, 1].forEach((l, i) => d.bozze.metti(quale, l * 52, -6, L - i * 12, 64, 58 + i * 6, liscio(0, 1, vita * 1.25 - i * 0.12), 0.21 + i * 0.3, fine, { specchio: l > 0 }));
-    const Q = { m: s, s, v, manca: 0, vita, esito: 0, dopo: 0, t, dt: d.dt, quadro: d.quadro, x: 0, i: -1, o: null } as unknown as Istante;
+    const Q = { m: s, s, v, manca: 0, vita, esito: 0, dopo: 0, t, dt: d.dt, quadro: d.quadro, x: 0, i: -1, o: { seme: 0.37 } } as unknown as Istante;
     COME[a](d, s, t, vita, this, Q);
     // scossa di fondo, che non dà mai pace
     d.scossa = max(d.scossa, 0.35 * vita + 0.35 * vita * max(0, sin(t * 0.9)) ** 6);

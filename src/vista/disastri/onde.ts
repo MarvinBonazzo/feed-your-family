@@ -32,7 +32,7 @@ export class Onde {
       const q = piega(vec3(A.x.add(out.mul(A.y)), h.mul(P.y), d)).toVar(); W.assign(luceIn(q)); return q;
     })();
     m.colorNode = Fn(() => {
-      const t = time as any, v = L.y, alt = L.z, s = L.x, qui = normalize(cameraPosition.sub(positionWorld)).toVar(), n0 = normalize(N).toVar(), sole = normalize(vec3(-0.72, 0.66, 0.34));
+      const t = time as any, v = L.y, alt = L.z, s = L.x, qui = normalize(cameraPosition.sub(positionWorld)).toVar(), n1 = normalize(N) as any, n0 = n1.mul(dot(n1, qui).lessThan(0).select(-1, 1)).toVar(), sole = normalize(vec3(-0.72, 0.66, 0.34));
       const uv = vec2(s.mul(0.075), v.mul(1.9)), r1 = trama(uv.mul(vec2(1.6, 0.7)).add(vec2(0, t.mul(-0.16)))) as any, r2 = trama(uv.mul(vec2(4.7, 1.5)).add(vec2(t.mul(0.03), t.mul(-0.3)))) as any;
       if (plasma) {
         // filamenti che risalgono l'arco
@@ -40,12 +40,12 @@ export class Onde {
         const bordo = pow(clamp(TSL.abs(dot(n0, qui)), 0, 1), 0.5), a = clamp(cal.mul(1.7).add(0.2), 0, 1).mul(bordo.mul(0.65).add(0.35)).mul(smoothstep(0, 0.35, V.x)).mul(smoothstep(0, 0.06, alt.add(0.03)));
         return vec4(c, a);
       }
-      const n = normalize(n0.add(vec3(r1.r.sub(0.5), r2.r.sub(0.5), r1.g.sub(0.5)).mul(vec3(0.85, 0.6, 0.85)))).toVar(), fr = pow(clamp(dot(n, qui), 0, 1).oneMinus(), 4).mul(0.75).add(0.05), rf = reflect(qui.negate(), n);
+      const n = normalize(n0.add(vec3(r1.r.sub(0.5), r2.r.sub(0.5), r1.g.sub(0.5)).mul(vec3(0.85, 0.6, 0.85)))).toVar(), fr = pow(clamp(dot(n, qui), 0, 1).oneMinus(), 4).mul(0.5).add(0.04), rf = reflect(qui.negate(), n);
       const cielo = mix(vec3(0.55, 0.74, 0.8), vec3(1, 1, 1), smoothstep(-0.1, 0.55, rf.y)), sottile = smoothstep(0.35, 1, alt).mul(smoothstep(0.98, 0.55, v)), controluce = pow(clamp(dot(qui.negate(), normalize(sole.add(n.mul(0.6)))), 0, 1), 2);
-      const corpo = mix(vec3(0.004, 0.075, 0.105), vec3(0.05, 0.42, 0.44), sottile.mul(0.85).add(r1.g.mul(0.2))).add(vec3(0.1, 0.62, 0.52).mul(controluce.add(0.25)).mul(sottile).mul(0.75)).toVar();
+      const corpo = mix(vec3(0.004, 0.115, 0.185), vec3(0.03, 0.46, 0.52), sottile.mul(0.85).add(r1.g.mul(0.24))).add(vec3(0.1, 0.62, 0.52).mul(controluce.add(0.25)).mul(sottile).mul(0.75)).toVar();
       const spec = pow(clamp(dot(rf, sole), 0, 1), 60).mul(1.6).add(pow(clamp(dot(rf, sole), 0, 1), 9).mul(0.16)), c = mix(corpo, cielo, fr).add(spec).toVar();
       // schiuma: sul labbro, a strisce lungo la pancia, a ribollire ai piedi
-      const labbro = smoothstep(0.26, 0.36, v).mul(smoothstep(0.62, 0.46, v)), vene = smoothstep(0.6, 0.86, r1.b.mul(0.72).add(r2.b.mul(0.36))), piedi = smoothstep(0.84, 0.95, v), dorso = smoothstep(0.22, 0.05, v).mul(0.4), sch = clamp(labbro.mul(r2.r.mul(1.3).add(0.25)).add(vene.mul(0.62)).add(piedi.mul(r2.g.mul(1.6).add(0.3))).add(dorso.mul(vene)), 0, 1);
+      const labbro = smoothstep(0.26, 0.36, v).mul(smoothstep(0.62, 0.46, v)), vene = smoothstep(0.6, 0.86, r1.b.mul(0.72).add(r2.b.mul(0.36))), piedi = smoothstep(0.84, 0.95, v), dorso = smoothstep(0.22, 0.05, v).mul(0.4), sch = clamp(labbro.mul(r2.r.mul(1.3).add(0.25)).add(vene.mul(0.36)).add(piedi.mul(r2.g.mul(1.6).add(0.3))).add(dorso.mul(vene)), 0, 1);
       c.assign(mix(c, vec3(0.93, 0.985, 1).mul(r2.a.mul(0.22).add(0.8)).mul(clamp(dot(n, sole).mul(0.28).add(0.8), 0.45, 1.1)), sch));
       c.assign(c.mul((luci.giorno as any)).add(W.mul(0.4)).add((luci.lampo as any).mul(0.3)));
       return vec4(clamp(c, 0, 1.1), smoothstep(0.02, 0.3, L.w).mul(smoothstep(0, 0.3, V.x)));

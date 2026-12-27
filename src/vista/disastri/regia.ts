@@ -333,7 +333,7 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
     const v = liscio(0.16, 0.8, q.vita), l = lungaDi(q.o);
     for (const [xa, xb] of blocchi(q.o)) {
       const w = xb - xa, n = Math.max(1, Math.round(l / (w * 1.35))), L = l / n; d.bozza(q, (xa + xb) / 2, 0.3, 3.4, 2.6, 'cola');
-      for (let i = 0; i < n; i++) { const a = q.o.m + i * L, c = a + L / 2; if (c < q.s - 5) continue; d.apri('gorgo', q, xa + 0.05, xb - 0.05, a, a + L, v, liscio(0, 0.35, q.vita), 5); if (v > 0.2) for (let j = 0; j < 3; j++) { const u = (q.t * 0.7 + j / 3) % 1, g = q.t * 1.6 + j * 2.1 + i; d.sbuffi.mostra('spruzzo', c + Math.sin(g) * L * 0.42 - d.s, (xa + xb) / 2 + Math.cos(g) * w * 0.42, -0.1, 1.5 * v, u, { c: VAPORE, alfa: 0.9, base: 1 }); } if (Math.random() < d.dt * 22) d.spruzzi(2, c, (xa + xb) / 2 + fra(-0.4, 0.4) * w, 0.1, 4); }
+      for (let i = 0; i < n; i++) { const a = q.o.m + i * L, c = a + L / 2; if (c < q.s - 5) continue; d.apri('gorgo', q, xa + 0.05, xb - 0.05, a, a + L, v, liscio(0, 0.35, q.vita), 5); if (v > 0.2) for (let j = 0; j < 3; j++) { const u = (q.t * 0.9 + j / 3) % 1, g = q.t * 1.6 + j * 2.1 + i; d.sbuffi.mostra('spruzzo', c + Math.sin(g) * L * 0.42 - d.s, (xa + xb) / 2 + Math.cos(g) * w * 0.42, -0.1, 0.85 * v, u, { c: VAPORE, alfa: 0.9, base: 1 }); } if (Math.random() < d.dt * 22) d.spruzzi(2, c, (xa + xb) / 2 + fra(-0.4, 0.4) * w, 0.1, 4); }
     }
     if (v > 0.3 && d.una(q, 's')) d.rumore('acqua', 0.8, q.x);
   },
