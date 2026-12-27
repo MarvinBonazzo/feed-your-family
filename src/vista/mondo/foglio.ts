@@ -43,9 +43,10 @@ export class Foglio {
   }
   /** bocca: su = contento */
   bocca(x: number, y: number, l: number, su = 1): this { return this.m([x - l, y - su * l * 0.4, x, y + su * l * 0.45, x + l, y - su * l * 0.5]); }
-  /** testo di un cartello, preso dalle parole nella lingua scelta; va a capo dove c'è | */
-  t(id: string, x: number, y: number, alta: number, c = INK): this {
+  /** testo di un cartello, preso dalle parole nella lingua scelta; va a capo dove c'è | e si stringe se non ci sta in `largo` */
+  t(id: string, x: number, y: number, alta: number, c = INK, largo = 0): this {
     const righe = this.parole(id).split('|');
+    if (largo) { const w = Math.max(...righe.map((r) => this.p.misura(r, alta * this.k))) / this.k; if (w > largo) { y -= (alta * (1 - largo / w)) * 0.35; alta *= largo / w; } }
     righe.forEach((r, i) => this.p.scritta(r, x * this.k, (y + i * alta * 1.05) * this.k, alta * this.k, { c, centro: true, storta: 0.12 }));
     return this;
   }

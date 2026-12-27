@@ -74,6 +74,8 @@ class Suono {
       this.intensita(this.livello, 0.4);
     });
   }
+  /** scarica un brano prima che serva */
+  precarica(b: Brano): void { if (this.c) for (let i = 0; i < tempi[b].strati; i++) void this.prendi(`musica/${b}${i}.mp3`); }
   /** quanti strati si sentono, 0..3 con le mezze misure */
   intensita(l: number, k = 0.5): void { this.livello = l; if (!this.c) return; this.strati.forEach((s, i) => s.g.gain.setTargetAtTime(i === 0 ? 1 : Math.max(0, Math.min(1, l - i + 1)), this.c!.currentTime, k)); }
   /** dopo un colpo la musica si svuota e resta ovattata, poi si riapre */

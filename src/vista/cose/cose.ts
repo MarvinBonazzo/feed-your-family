@@ -27,7 +27,7 @@ const SEGNO: Partial<Record<TipoId, number>> = { tavolo: 0.78, bancone: 1.05, tr
 const SCHIENALE: Record<string, number> = { divano_a: 0.84, divano_b: 0.79, divano_c: 0.9, divano_d: 0.8 };
 const RILASCIO = 2.2, VOLO = 0.85;
 
-interface Viva { o: Ostacolo; i: number; gruppo: THREE.Object3D[]; copie: Copia[]; gente: Persona[]; mano: THREE.Object3D | null; attrezzo: string; caduta: boolean; x: number; z: number; modello: string }
+interface Viva { o: Ostacolo; i: number; gruppo: THREE.Object3D[]; copie: Copia[]; gente: Persona[]; mano: THREE.Object3D | null; attrezzo: string; caduta: boolean; x: number; z: number; modello: string; lanciata?: boolean }
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), SU = new THREE.Vector3(0, 1, 0);
 
 export class Cose {
@@ -35,6 +35,10 @@ export class Cose {
   readonly volanti = new Volanti();
   /** disegna il vestito che si può riprendere: lo fornisce chi conosce il guardaroba */
   figura: ((c: Capo) => THREE.Object3D) | null = null;
+  /** rumori delle cose: chi li sente decide il volume in base a dove si trova */
+  suona: (n: 'lancio' | 'tonfo' | 'cade' | 'vetro', lato: number) => void = () => {};
+  /** nomi dei modelli in uso, per sapere cosa si può buttare via */
+  readonly usa = new Set<string>();
   private segni: Segni;
   private vive = new Map<number, Viva>();
   private oo: readonly Ostacolo[] = [];
@@ -53,6 +57,8 @@ export class Cose {
   piedi: [number, number, number][] = [];
   constructor(private piena: boolean, private ombre: boolean, private campioni: number, lontano: number) { this.segni = new Segni(lontano); this.gruppo.add(this.segni.gruppo, this.volanti.gruppo); }
 
+  /** solo i file, per averli pronti dopo: niente viene messo in scena */
+  async scarica(id: CorsaId, tema: { striscione: Record<string, string>; tinta: string }): Promise<void> { await this.prepara(id, Object.values(tema.striscione)[0], tema.tinta); }
   /** scarica quello che serve a un livello; `fatto` racconta a che punto è */
   async prepara(id: CorsaId, scritta: string, tinta: string, fatto?: (u: number) => void): Promise<void> {
     this.id = id;
@@ -63,6 +69,7 @@ export class Cose {
       if (t === 'scala' || t === 'tubo' || t === 'tappeto') { chi.add('traslocatore'); chi.add('traslocatrice'); }
       if (TIPI[t].classe === 'lancio') { LANCIATORI.forEach((p) => chi.add(p)); PROIETTILI[id].forEach((p) => cose.set(p, 0)); }
     }
+    for (const k of [...cose.keys(), ...chi]) this.usa.add(k);
     let n = 0;
     const tot = cose.size + chi.size, uno = (): void => { fatto?.(++n / tot); };
     await Promise.all([...[...cose].map(async ([k, s]) => { this.oggetti.set(k, await oggetto(k, this.piena, s)); uno(); }), ...[...chi].map(async (p) => { this.modelli.set(p, await persona(p, this.piena, this.campioni)); uno(); })]);
@@ -208,6 +215,7 @@ export class Cose {
     q.viso({ rabbia: tc > 0.6 ? 1 : 0.3 });
     q.aggiorna(0.0001, dist);
     this.segni.ombra(px, pz, 0.35, 0.3, 0.6, true);
+    if (tc >= RILASCIO && !w.lanciata && quando > 0) { w.lanciata = true; this.suona('lancio', px / 6); }
     if (tc < RILASCIO) {
       q.gruppo.updateMatrixWorld(true);
       const f = (q.ossa.get('middle_01_r') ?? q.ossa.get('hand_r'))!.getWorldPosition(v1);
@@ -220,7 +228,7 @@ export class Cose {
       const tt = u * T;
       g.position.set(w.x + (x - w.x) * u, Math.max(o.tipo === 'lancio_basso' ? 0.12 : 0.1, y0 + vy * tt - 4.9 * tt * tt), w.z + (zb - w.z) * u);
       g.rotation.set(tt * 9, tt * 4, tt * 7 * lato);
-      if (u > 1.04) { w.caduta = true; w.gruppo = w.gruppo.filter((k) => k !== g); this.volanti.lancia(g, v1.set((x - w.x) / T, vy - 9.8 * tt, (zb - w.z) / T), v2.set(8, 3, 6 * lato), 0.12, 2.4); w.mano = null; const c = w.copie.pop()!, n = w.attrezzo; w.attrezzo = ''; void c; void n; }
+      if (u > 1.04) { w.caduta = true; this.suona('tonfo', x / 6); w.gruppo = w.gruppo.filter((k) => k !== g); this.volanti.lancia(g, v1.set((x - w.x) / T, vy - 9.8 * tt, (zb - w.z) / T), v2.set(8, 3, 6 * lato), 0.12, 2.4); w.mano = null; const c = w.copie.pop()!, n = w.attrezzo; w.attrezzo = ''; void c; void n; }
     }
     void s; void dt; void v;
     if (quando < 3.1 && quando > -0.05) this.segni.bersaglio(x, zb, 1.25 + Math.max(0, quando - 0.5) * 0.12 + Math.sin(this.tempo * 14) * 0.05, Math.min(1, (3.1 - quando) * 3));
@@ -236,6 +244,7 @@ export class Cose {
     const [ux, uy, uz, alto] = { volante: [verso * 0.6, 2.6, -8.5 * f, 0.72], atterramento: [verso * 1.2, 0.6, -5.2 * f, 0.02], spinta: [verso * 5, 1.1, -2.2 * f, 0.78], laterale: [verso * 7.2, 2, -2 * f, 0.55], trampolino: [0, -2.4, -2.5 * f, 0.95], urto: [verso * 1.8, 1, -4.4 * f, 0.6] }[come] as [number, number, number, number];
     q.colpisci(mossa.clone(), new THREE.Vector3(ux, uy, uz), alto);
     if (w.mano) {
+      if (w.attrezzo === 'vassoio' || w.attrezzo === 'calice') this.suona('vetro', w.x / 6);
       const g = w.mano, n = w.attrezzo, c = w.copie.pop()!;
       w.gruppo = w.gruppo.filter((k) => k !== g);
       w.mano = null; w.attrezzo = '';

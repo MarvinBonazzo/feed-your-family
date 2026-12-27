@@ -8,7 +8,7 @@ import { vero } from './materia';
 /** Il colore che dice "qui si salta": arancione pennarello, sempre e solo questo. */
 export const ACCENTO = '#ff5a1f';
 const accento = uniform(new THREE.Color(ACCENTO)), base = import.meta.env.BASE_URL + 'modelli/cose/';
-export interface Oggetto { geo: [THREE.BufferGeometry, THREE.BufferGeometry]; mat: THREE.Material }
+export interface Oggetto { geo: [THREE.BufferGeometry, THREE.BufferGeometry]; mat: THREE.Material; tt: THREE.Texture[] }
 /** le posizioni compresse tornano in metri: così il materiale sa a che altezza si trova */
 function inMetri(g: THREE.BufferGeometry, m: THREE.Matrix4): THREE.BufferGeometry {
   const o = new THREE.BufferGeometry(), v = new THREE.Vector3(), nm = new THREE.Matrix3().getNormalMatrix(m), P = g.attributes.position, N = g.attributes.normal, p = new Float32Array(P.count * 3), n = new Float32Array(P.count * 3);
@@ -48,7 +48,11 @@ async function carica(nome: string, piena: boolean, salto: number): Promise<Ogge
   const geo: THREE.BufferGeometry[] = [];
   g.scene.updateMatrixWorld(true);
   g.scene.traverse((x) => { const q = x as THREE.Mesh; if (q.isMesh) { const i = /_1(?:_\d+)?$/.test(q.name) && !/_1$/.test(nome) ? 1 : 0; geo[i] = inMetri(q.geometry, q.matrixWorld); } });
-  return { geo: [geo[0], geo[1] ?? geo[0]], mat: m };
+  return { geo: [geo[0], geo[1] ?? geo[0]], mat: m, tt: [c, n, o] };
+}
+/** libera la memoria della scheda video da quello che non serve più; `tieni` = nomi dei modelli da non toccare */
+export async function scordaOggetti(tieni: ReadonlySet<string>): Promise<void> {
+  for (const [k, p] of [...pronti]) { if ([...tieni].some((n) => k.startsWith(`${n}true`) || k.startsWith(`${n}false`))) continue; pronti.delete(k); const o = await p; o.geo.forEach((g) => g.dispose()); o.mat.dispose(); o.tt.forEach((t) => { (t.image as ImageBitmap | undefined)?.close?.(); t.dispose(); }); }
 }
 /** Una copia di un oggetto: sceglie da sola quanto dettaglio mostrare. */
 export class Copia {

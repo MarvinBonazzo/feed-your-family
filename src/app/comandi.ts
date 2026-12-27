@@ -56,7 +56,7 @@ export class Comandi {
   private id: number | null = null;
   constructor(zona: HTMLElement) {
     window.addEventListener('keydown', (e) => {
-      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if ((e.code === 'Escape' || e.code === 'KeyP') && this.pausa && !(e.target as HTMLElement).closest?.('input')) { e.preventDefault(); this.pausa(); return; }
       const a = TASTI[e.code];
       if (!a || !this.su) return;

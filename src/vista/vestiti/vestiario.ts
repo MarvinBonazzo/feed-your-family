@@ -2,13 +2,13 @@
 import { CAPI, type Capo } from '../../gioco/regole';
 import type { Tenuta } from '../../app/memoria';
 import { Guardaroba, type Aspetto, type CapoVestito, type Parte, type Posto, type Sesso } from './atlante';
-import { BASE, capelliLei, capelliLui } from './base';
-import { articolo } from './catalogo';
+import { capelliLei, capelliLui } from './base';
+import { articolo, partenza } from './catalogo';
 
 export const POSTI: readonly Posto[] = ['viso', 'schiena', 'scia', 'passi', 'festa'];
 /** i cinque capi che contano, più cappello e gadget */
-export function scelti(sesso: Sesso, t: Tenuta): { capi: Record<Capo, CapoVestito>; extra: CapoVestito[] } {
-  const capi = Object.fromEntries(CAPI.map((c) => [c, articolo(t[c])?.capo ?? BASE[sesso].find((x) => x.parte === (c as Parte))!])) as Record<Capo, CapoVestito>;
+export function scelti(sesso: Sesso, t: Tenuta, gemelli = false): { capi: Record<Capo, CapoVestito>; extra: CapoVestito[] } {
+  const capi = Object.fromEntries(CAPI.map((c) => [c, articolo(t[c])?.capo ?? partenza(sesso, gemelli).find((x) => x.parte === (c as Parte))!])) as Record<Capo, CapoVestito>;
   const extra = [t.cappello, ...POSTI.map((p) => t[p])].map((id) => articolo(id)?.capo).filter((x): x is CapoVestito => !!x);
   return { capi, extra };
 }
@@ -17,8 +17,8 @@ export class Vestiario {
   readonly aspetti: Aspetto[] = [];
   readonly capi: Record<Capo, CapoVestito>;
   private fogli: Guardaroba[] = [];
-  constructor(readonly sesso: Sesso, t: Tenuta, lato = 1024, tutti = true) {
-    const { capi, extra } = scelti(sesso, t), capelli = sesso === 'f' ? capelliLei() : capelliLui();
+  constructor(readonly sesso: Sesso, t: Tenuta, lato = 1024, tutti = true, gemelli = false) {
+    const { capi, extra } = scelti(sesso, t, gemelli), capelli = sesso === 'f' ? (gemelli ? capelliLei('#a5522a', '#3f63c4') : capelliLei()) : capelliLui(gemelli ? '#a5522a' : undefined);
     this.capi = capi;
     const fai = (parti: Capo[]): Aspetto => { const g = new Guardaroba(lato); this.fogli.push(g); return g.vesti(sesso, [...parti.map((p) => capi[p]), ...extra], capelli); };
     const pieno = fai(['mutande', 'pantaloni', 'maglia', 'scarpe', 'giacca']);

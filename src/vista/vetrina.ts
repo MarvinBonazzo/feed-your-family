@@ -50,7 +50,7 @@ export class Vetrina {
   private mi = new THREE.Vector3(0, 1, 0);
   private fov = 40;
   private cu = 0;
-  constructor(readonly palco: Palco, readonly tema: Tema, lingua: Lingua, io: Aspetto, amata: Aspetto) {
+  constructor(readonly palco: Palco, readonly tema: Tema, readonly lingua: Lingua, io: Aspetto, amata: Aspetto) {
     const { q } = palco, carta = new THREE.Color('#fdfcf8'), l = q.lontano, L = livello(tema.id).corsie[0];
     const nebbia = (c: any): any => mix(c, vec3(carta.r, carta.g, carta.b), smoothstep(l * 0.5, l, length(positionWorld.xz.sub(cameraPosition.xz))));
     this.terra = new Terra(tema, nebbia, q.anisotropia, false);
@@ -60,6 +60,8 @@ export class Vetrina {
     this.radice.add(this.terra.mesh, this.terra.ombra, this.cartelli.cielo, this.cartelli.mesh, this.segni.gruppo, this.schizzi.mesh, ...this.omini.map((x) => x.o.mesh));
     palco.scena.add(this.radice);
   }
+  /** disegna il mondo un po' per volta; vero finché ne manca */
+  prepara(): boolean { return this.cartelli.prepara(14); }
   vesti(chi: 'io' | 'amata', x: Aspetto): void { const w = this.omini[chi === 'io' ? 0 : 1]; w.o.cambia(x); Object.assign(w, { festa: x.festa, scia: x.scia, passi: x.passi }); }
   /** un attimo di gioia per il vestito nuovo */
   gioia(): void { const a = this.omini[this.quadro === 'amata' ? 1 : 0].a; this.schizzi.fai('stella', 9, a.x, 1.3, a.z, { sparso: 2, lato: 0.24, vita: 0.9, peso: 3 }); }

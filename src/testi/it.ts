@@ -19,13 +19,13 @@ export const it = {
   // tutorial
   lez: { lato: 'Spostati', su: 'Salta', giu: 'Scivola', calcio: 'Salta addosso' }, lezDito: { lato: 'Trascina di lato', su: 'Trascina in su', giu: 'Trascina in giù', calcio: 'In su, adesso' }, spazio: 'SPAZIO',
   // fine
-  bacio: 'Bacio', nudo: 'Senza più niente addosso', punti: 'Punti', comboMax: 'Combo massima', vestiti: 'Vestiti rimasti', distanza: 'Distanza', nuovoRecord: 'Nuovo record', alPortafoglio: 'nel portafoglio',
+  bacio: 'Bacio', nudo: 'Senza più niente addosso', punti: 'Punti', comboMax: 'Combo massima', vestiti: 'Vestiti rimasti', distanza: 'Distanza', nuovoRecord: 'Nuovo record', alPortafoglio: 'Nel portafoglio',
   nick: 'Il tuo nickname', carica: 'Carica', caricato: 'Sei in classifica: {n}°', caricatoFuori: 'Caricato', inAttesa: 'Niente rete: parte da solo appena torna', nickCorto: 'Servono almeno 2 lettere', nickNo: 'Questo nickname non va bene, scegline un altro', carico2: 'Carico…', nonCaricato: 'Non sono riuscito a caricarlo. Riprova.',
-  riprova: 'Riprova', prossimo: 'Prossimo livello', condividi: 'Condividi', copiato: 'Copiato', invito: 'Ho fatto {p} punti in “{l}”. Fai di meglio, se hai il coraggio di restare in mutande.', sbloccato: 'Aperto: {x}', comboNuove: 'Combo scoperte',
+  riprova: 'Riprova', prossimo: 'Prossimo livello', condividi: 'Condividi', copiato: 'Copiato', invito: 'Ho fatto {p} punti in “{l}”. Fai di meglio, se hai il coraggio di restare in mutande.', sbloccato: 'Aperto: {x}', comboNuove: 'Combo scoperte', menuC: 'Menu', provaNo: 'Questa partita non si può caricare',
   // classifica
-  mondiale: 'Classifica mondiale', vuota: 'Nessuno ha ancora corso qui. Il primo posto è tuo.', attendi: 'Chiedo in giro…', nonRaggiungo: 'La classifica non risponde. I tuoi punti restano qui e partono dopo.', tu: 'tu', cancella: 'Cancella i miei punteggi', cancellaSicuro: 'Cancello tutti i tuoi punteggi, qui e online?', cancellati: 'Cancellati', si: 'Sì, cancella', no: 'No', tuoPosto: 'Il tuo posto',
+  mondiale: 'Classifica mondiale', vuota: 'Nessuno ha ancora corso qui. Il primo posto è tuo.', attendi: 'Chiedo in giro…', nonRaggiungo: 'La classifica non risponde. I tuoi punti restano qui e partono dopo.', tu: 'tu', cancella: 'Cancella i miei punteggi', cancellaSicuro: 'Cancello tutti i tuoi punteggi, qui e online?', cancellati: 'Cancellati', si: 'Sì, cancella', no: 'No', tuoPosto: 'Il tuo posto', comboC: 'Combo', vestitiC: 'Vestiti', cancellaDopo: 'Tolti da qui. Online spariscono appena torna la rete.',
   // negozio
-  io: 'Io', amata: 'Chi amo', compra: 'Compra', indossa: 'Indossa', togli: 'Togli', addosso: 'Addosso', tuo: 'Tuo', mancano: 'Mancano {n}', completi: 'Completi', salvaCompleto: 'Salva questo completo', completo: 'Completo {n}', nessuno: 'Niente', prova: 'In prova',
+  io: 'Io', amata: 'Chi amo', compra: 'Compra', indossa: 'Indossa', togli: 'Togli', addosso: 'Addosso', tuo: 'Tuo', mancano: 'Mancano {n}', completi: 'Completi', salvaCompleto: 'Salva questo completo', completo: 'Completo {n}', nessuno: 'Niente', prova: 'In prova', base: 'I vestiti di partenza', butta: 'Butta via', cambia: 'Cambia',
   parti: { cappello: 'Cappelli', giacca: 'Giacche', maglia: 'Maglie', pantaloni: 'Pantaloni', scarpe: 'Scarpe', mutande: 'Mutande', gadget: 'Gadget' }, partiF: { cappello: 'Cappelli', giacca: 'Giacche', maglia: 'Maglie', pantaloni: 'Gonne e pantaloni', scarpe: 'Scarpe', mutande: 'Mutande', gadget: 'Gadget' },
   // combo
   scoperte: '{a} scoperte su {b}', segreta: 'Ancora da scoprire', volte: 'fatta {n} volte',
@@ -35,6 +35,7 @@ export const it = {
   comandi: [['A  D  o frecce', 'cambi corsia'], ['Spazio', 'salti: davanti a un mobile è parkour, all’ultimo contro una persona è un calcio volante'], ['S o freccia giù', 'scivoli; in aria torni giù di colpo'], ['Di lato, contro chi ti affianca', 'lo spingi']] as [string, string][],
   comandiDito: [['Dito a sinistra o a destra', 'cambi corsia, anche senza mai staccarlo'], ['Dito in su', 'salti: davanti a un mobile è parkour, all’ultimo contro una persona è un calcio volante'], ['Dito in giù', 'scivoli; in aria torni giù di colpo'], ['Di lato, contro chi ti affianca', 'lo spingi']] as [string, string][],
   creditiTesto: 'Le persone e gli oggetti veri vengono da librerie libere. Musica, disegni e parole sono fatti apposta. L’elenco completo è nel codice del gioco.',
+  creditiRighe: [['Persone', 'fatte con MPFB e MakeHuman, mosse con i movimenti registrati dalla Carnegie Mellon University.'], ['Oggetti', 'modelli di Poly Haven, di pubblico dominio.'], ['Rumori', 'raccolte di pubblico dominio da OpenGameArt.'], ['Voci', 'generate al computer con Chatterbox: nessuna imita una persona vera.'], ['Classifica', 'archivi pubblici della rete Nostr. Ci finiscono il nickname, i punti e i comandi della partita. Nient’altro.']] as [string, string][],
   codice: 'Codice e crediti completi', gira: 'Meglio in verticale o in orizzontale: scegli tu.', errore: 'Questo browser non riesce a disegnare in 3D. Prova con Chrome, Edge o Safari aggiornati.',
 };
 export type Testi = typeof it;

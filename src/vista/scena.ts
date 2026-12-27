@@ -89,6 +89,8 @@ export class Palco {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
+  /** aspetta che la scheda video abbia finito quello che le si è chiesto */
+  async finito(): Promise<void> { const d = (this.renderer.backend as { device?: GPUDevice }).device; if (d) await d.queue.onSubmittedWorkDone(); }
   disegna(): void { if (this.catena) this.catena.render(); else this.renderer.render(this.scena, this.camera); }
 
   /** Tiene d'occhio i tempi: se il telefono arranca toglie punti, se avanza tempo li rimette. */

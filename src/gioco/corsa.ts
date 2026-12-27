@@ -88,6 +88,8 @@ export class Corsa {
   get v(): number { return this.p.velocita(this.s) * this.passo; }
   /** alza lo sguardo: il primo ostacolo che può ancora contare */
   get daQui(): number { return this.primo; }
+  /** quanto manca alla fine della combo, da 1 a 0 */
+  get resta(): number { return this.comboLunga ? Math.max(0, this.comboT / COMBO_REGOLE.attesa) : 0; }
 
   /** Una copia da far correre per conto suo: la usa chi cerca una strada. */
   copia(): Corsa {

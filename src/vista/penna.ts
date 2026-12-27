@@ -142,6 +142,8 @@ export class Penna {
     return this;
   }
   /** scritta storta, lettera per lettera */
+  /** quanto viene larga una scritta */
+  misura(s: string, alta: number, font = 'Pennarello, "Comic Sans MS", cursive'): number { this.t.font = `${alta}px ${font}`; return this.t.measureText(s).width; }
   scritta(s: string, x: number, y: number, alta: number, o: { c?: string; bordo?: string; w?: number; font?: string; storta?: number; centro?: boolean } = {}): this {
     const { t } = this;
     t.font = `${alta}px ${o.font ?? 'Pennarello, "Comic Sans MS", cursive'}`;

@@ -18,6 +18,13 @@ export interface Gag {
 }
 export interface Tema {
   id: CorsaId;
+  /** rumore dei passi */
+  passo: 'strada' | 'acqua' | 'luna' | 'roccia' | 'paglia' | 'legno';
+  /** scritta e tinta degli striscioni sotto cui si scivola */
+  striscione: Record<Lingua, string>;
+  tinta: string;
+  /** la gag che fa da copertina nell'elenco dei livelli */
+  copertina: string;
   carta: 'quadretti' | 'righe' | 'punti' | 'pentagramma' | 'millimetrata' | 'bianca';
   /** dipinge cinque corsie, larghe 1/5 ciascuna, che si ripetono ogni 12 metri */
   strada: (p: Penna, w: number, h: number) => void;

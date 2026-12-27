@@ -149,8 +149,24 @@ const NOMI_BASE: Record<string, [string, string]> = {
   m_mutande_base: ['Boxer coi cuori', 'Heart boxers'], m_pantaloni_base: ['Jeans', 'Jeans'], m_maglia_base: ['Maglietta gialla', 'Yellow T-shirt'], m_scarpe_base: ['Scarpe da ginnastica', 'Trainers'], m_giacca_base: ['Giacca verde', 'Green jacket'],
   f_mutande_base: ['Mutande a pallini', 'Spotty knickers'], f_pantaloni_base: ['Gonna a pieghe', 'Pleated skirt'], f_maglia_base: ['Maglietta a righe', 'Stripy top'], f_scarpe_base: ['Scarpe gialle', 'Yellow shoes'], f_giacca_base: ['Giacca rosa', 'Pink jacket'],
 };
+/** i vestiti di partenza di chi aspetta, quando i due sono dello stesso sesso: sennò sembrerebbero gemelli */
+const ALTRI: Record<Sesso, readonly Articolo[]> = {
+  m: [
+    A(0, 'Boxer a righe', 'Striped boxers', capo('m2_mutande', 'mutande', F.boxer(), '#ffffff', strisce('#2f9a5f', 26, 9), cinta('#2f9a5f'))), A(0, 'Pantaloni color sabbia', 'Sand trousers', capo('m2_pantaloni', 'pantaloni', F.gamba(0.165, 0.125, 0.96), '#d9b98a', cuciture('#8a6436'))),
+    A(0, 'Maglietta celeste', 'Sky-blue T-shirt', capo('m2_maglia', 'maglia', F.maglia(), '#8fd0f0', schiena(({ p, w, h }) => p.pieno(cuore(w / 2, h * 0.5, 42), '#ffffff', { morbido: true })))), A(0, 'Scarpe bianche', 'White shoes', capo('m2_scarpe', 'scarpe', F.scarpa(0.105, 0.05, 0.022, '#17151a'), '#ffffff', lacci('#3f63c4'))),
+    A(0, 'Giacca viola', 'Purple jacket', capo('m2_giacca', 'giacca', F.giacca({ collo: '#5b4a8a' }), '#7b6fd0', aperta('#8fd0f0', '#5b4a8a'), cuciture('#463a78'))),
+  ],
+  f: [
+    A(0, 'Mutande gialle', 'Yellow knickers', capo('f2_mutande', 'mutande', F.slip(), '#ffe08a', pois('#ffffff', 7, 34), cinta('#e8a400', 11))), A(0, 'Gonna verde', 'Green skirt', capo('f2_pantaloni', 'pantaloni', F.gonna(0.34, 0.2), '#2f9a5f', gonne(pieghe('#1b5e39', 7), orlo('#ffffff', 9)))),
+    A(0, 'Maglietta bianca', 'White T-shirt', capo('f2_maglia', 'maglia', F.maglia({ spalle: 0.33, vita: 0.055, orlo: 0.29, lunga: 0, ml: 0.3, m0: 0.13, m1: 0.13 }), '#ffffff', busto(({ p, w, h }) => p.pieno(stella(w / 2, h * 0.5, 44), '#ffcf3d')))), A(0, 'Scarpe viola', 'Purple shoes', capo('f2_scarpe', 'scarpe', F.scarpa(0.095, 0.04, 0.02, '#ffffff'), '#7b6fd0', lacci('#ffffff', 2))),
+    A(0, 'Giacca turchese', 'Turquoise jacket', capo('f2_giacca', 'giacca', F.giacca({ spalle: 0.37, fianco: 0.23, vita: 0.045, orlo: 0.33, lunga: 0.03, collo: '#17716d', m0: 0.145, m1: 0.115 }), '#25aaa4', aperta('#ffffff', '#17716d'), cuciture('#0f5552'))),
+  ],
+};
 const base = (s: Sesso): Articolo[] => BASE[s].map((c) => A(0, ...NOMI_BASE[c.id], c));
 export const CATALOGO: Record<Sesso, readonly Articolo[]> = { m: [...base('m'), ...LUI], f: [...base('f'), ...LEI] };
+/** quello che c'è nell'armadio di qualcuno; `gemelli`: chi aspetta è dello stesso sesso di chi corre */
+export const armadioDi = (s: Sesso, gemelli: boolean): readonly Articolo[] => (gemelli ? [...ALTRI[s], ...(s === 'm' ? LUI : LEI)] : CATALOGO[s]);
+export const partenza = (s: Sesso, gemelli: boolean): readonly CapoVestito[] => (gemelli ? ALTRI[s].map((a) => a.capo) : BASE[s]);
 export const PARTI: readonly Parte[] = ['cappello', 'giacca', 'maglia', 'pantaloni', 'scarpe', 'mutande', 'gadget'];
-const indice = new Map<string, Articolo>([...CATALOGO.m, ...CATALOGO.f, ...GADGET].map((a) => [a.capo.id, a]));
+const indice = new Map<string, Articolo>([...CATALOGO.m, ...CATALOGO.f, ...ALTRI.m, ...ALTRI.f, ...GADGET].map((a) => [a.capo.id, a]));
 export const articolo = (id: string | undefined): Articolo | undefined => (id ? indice.get(id) : undefined);

@@ -65,7 +65,7 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
   while (m < fondo) {
     const v = velocita(m), d = durezza(m), [a, b] = aperte(m), tutte = new Set<number>();
     for (let c = a; c <= b; c++) tutte.add(c);
-    const passo = misto(1.2, 0.6, d);
+    const passo = misto(0.98, 0.58, d);
     // di quante corsie ci si può spostare in questo tempo, con un attimo per capirlo
     const lontano = Math.max(1, Math.min(2, Math.floor((passo - 0.24) / 0.2)));
     const scelte = [...tutte].filter((c) => Math.abs(c - p) <= lontano), q = caso.pesato(scelte, (c) => (c === p ? misto(1.6, 0.9, d) : 1.5));
@@ -120,7 +120,7 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
         const t = TIPI[ostacoli[ostacoli.length - 1].tipo];
         ripresa = RIPRESA[t.modo ?? t.classe];
       }
-      fine = Math.max(fine, attorno(tutte, m, d, a, b, misto(0.5, 0.9, d)));
+      fine = Math.max(fine, attorno(tutte, m, d, a, b, misto(0.62, 0.92, d)));
     }
     // ogni tanto un vestito, quasi sempre accanto a qualcosa di scomodo
     if (m - ultimoVestito > v * misto(9, 13, d) && caso.si(0.5)) {
@@ -130,9 +130,9 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
     }
     p = q;
     daRespiro++;
-    const respiro = daRespiro > 6 && caso.si(0.3);
+    const respiro = daRespiro > 7 && caso.si(0.3);
     if (respiro) daRespiro = 0;
-    m = fine + v * (Math.max(passo * caso.fra(0.92, 1.2), 0.5) + ripresa + (respiro ? misto(0.9, 0.5, d) : 0));
+    m = fine + v * (Math.max(passo * caso.fra(0.92, 1.2), 0.5) + ripresa + (respiro ? misto(0.7, 0.45, d) : 0));
   }
   ostacoli.sort((x, y) => x.m - y.m);
   return { ostacoli, vestiti, lungo: l.lungo, velocita, aperte };

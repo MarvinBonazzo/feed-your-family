@@ -8,7 +8,7 @@ import { Crollo } from './crollo';
 
 export type PersonaId = 'cameriere' | 'cameriera' | 'invitata' | 'zia' | 'zio' | 'corridrice' | 'corridore' | 'traslocatore' | 'traslocatrice' | 'distratto' | 'distratta' | 'nonna' | 'capo' | 'fattore';
 export type Faccia = 'spavento' | 'rabbia' | 'sorriso' | 'battito';
-interface Modello { scena: THREE.Object3D; clip: Record<string, { c: THREE.AnimationClip; vel: number }>; alto: number }
+interface Modello { scena: THREE.Object3D; clip: Record<string, { c: THREE.AnimationClip; vel: number }>; alto: number; tt: THREE.Texture[]; mm: THREE.Material[] }
 const base = import.meta.env.BASE_URL + 'modelli/persone/';
 const testi = new THREE.TextureLoader();
 export const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as any);
@@ -25,7 +25,10 @@ async function carica(id: PersonaId, piena: boolean, campioni: number): Promise<
   const u = base + id, [g, s, c, n, o, t] = await Promise.all([gltf.loadAsync(u + (piena ? '.glb' : '_t.glb')), fetch(u + '.json').then((r) => r.json()), immagine(`${u}_c${piena ? 2 : 1}.webp`, true), immagine(`${u}_n.webp`, false), immagine(`${u}_o.webp`, false), immagine(`${u}_t${piena ? 2 : 1}.webp`, true)]);
   const corpo = materialePersona({ colore: c, rilievo: n, orm: o }), capelli = materialeCapelli(t, campioni);
   g.scene.traverse((x) => { const m = x as THREE.SkinnedMesh; if (!m.isMesh) return; m.material = /taglio/.test(m.name) || /taglio/.test(m.parent?.name ?? '') ? capelli : corpo; m.frustumCulled = false; m.castShadow = /pieno/.test(m.name) || /pieno/.test(m.parent?.name ?? ''); m.receiveShadow = true; });
-  return { scena: g.scene, alto: s.alto, clip: Object.fromEntries(g.animations.map((a) => [a.name, { c: a, vel: s.clip[a.name]?.vel ?? 1 }])) };
+  return { tt: [c, n, o, t], mm: [corpo, capelli], scena: g.scene, alto: s.alto, clip: Object.fromEntries(g.animations.map((a) => [a.name, { c: a, vel: s.clip[a.name]?.vel ?? 1 }])) };
+}
+export async function scordaPersone(tieni: ReadonlySet<string>): Promise<void> {
+  for (const [k, p] of [...pronti]) { if ([...tieni].some((n) => k === `${n}true` || k === `${n}false`)) continue; pronti.delete(k); const m = await p; m.scena.traverse((x) => { const q = x as THREE.SkinnedMesh; if (q.isMesh) q.geometry.dispose(); }); m.mm.forEach((x) => x.dispose()); m.tt.forEach((x) => x.dispose()); }
 }
 export class Persona {
   readonly gruppo = new THREE.Group();

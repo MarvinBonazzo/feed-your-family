@@ -27,11 +27,15 @@ export interface Dati {
   sottotitoli: boolean;
   nick: string;
   partite: number;
+  /** la grafica trovata giusta per questo dispositivo, se è automatica */
+  autoQ?: 'bassa' | 'media' | 'alta';
+  /** a che punto è ogni mazzo di battute */
+  battute: Record<string, number>;
 }
 const CHIAVE = 'wanna-kiss';
 const vuoti = (): Dati => ({
   v: 1, lingua: null, io: 'm', amata: 'f', scelto: false, lezione: false, saldo: 0, comprati: [], addosso: { io: { m: {}, f: {} }, amata: { m: {}, f: {} } }, completi: [], baciati: [], record: {}, combo: {},
-  volumi: { musica: 0.7, voci: 0.9, effetti: 0.8 }, qualita: 'auto', ridotto: matchMedia('(prefers-reduced-motion: reduce)').matches, sottotitoli: true, nick: '', partite: 0,
+  volumi: { musica: 0.7, voci: 0.9, effetti: 0.8 }, qualita: 'auto', ridotto: matchMedia('(prefers-reduced-motion: reduce)').matches, sottotitoli: true, nick: '', partite: 0, battute: {},
 });
 function leggi(): Dati {
   const base = vuoti();
