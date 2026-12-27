@@ -227,7 +227,7 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 #hud.finito .alto { opacity: 0; transition: opacity .3s; }
 @media (orientation: portrait) {
   #hud .alto { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; } #hud .punti b { font-size: calc(var(--u) * .86); } #hud .punti { gap: calc(var(--u) * .5); } #hud .molt { font-size: calc(var(--u) * (.56 + .2 * var(--k, 0))); } #hud .cx { grid-area: 2 / 1 / 3 / 3; justify-self: stretch; justify-items: start; } #hud .barra canvas { width: min(62vw, 270px); } #hud .poteri { position: absolute; left: 0; top: calc(var(--u) * 3.5); max-width: 34vw; }
-  #hud .vermi { margin-top: 5px; } #hud .combo-nome { top: calc(var(--st) + 14px + var(--u) * 5.1); } #hud .pensiero { bottom: calc(20.5vh + var(--sb)); } #hud .lezione { top: 25%; } #hud { --u: clamp(27px, 8vmin, 40px); }
+  #hud .vermi { margin-top: 5px; } #hud .combo-nome { top: calc(var(--st) + 14px + var(--u) * 5.1); } #hud .pensiero { bottom: calc(17.5vh + var(--sb)); } #hud .lezione { top: 25%; } #hud { --u: clamp(27px, 8vmin, 40px); }
   #hud .carte { padding-inline: 8px; align-content: start; padding-top: calc(var(--st) + 24vh); } #hud .carta { width: 30.5vw; padding-inline: 4px; } #hud .carte .fila { gap: 7px; }
 }
 @media (max-height: 430px) { #hud .carta canvas { width: 54px; } #hud .carte { gap: 6px; padding-top: calc(var(--st) + 34px); } #hud .carta { padding: 6px 8px 8px; gap: 2px; } #hud .carte .come { display: none; } #hud .pensiero { bottom: calc(6px + var(--sb)); } }
