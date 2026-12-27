@@ -23,7 +23,9 @@ const PAROLE: Record<Lingua, Record<string, string>> = {
   it: { terra: 'CASA DOLCE|CREPA', mare: 'VISTA|MARE', vulcano: 'TENERE|AL CALDO', ghiaccio: 'CHIUDERE|LA PORTA', cielo: 'ZONA|TRANQUILLA', spazio: 'DIVIETO|DI SOSTA' },
   en: { terra: 'HOME SWEET|CRACK', mare: 'SEA|VIEW', vulcano: 'KEEP|WARM', ghiaccio: 'SHUT|THE DOOR', cielo: 'QUIET|AREA', spazio: 'NO|PARKING' },
 };
-const cartello = (f: Foglio, id: string, x: number, y: number, w = 40): void => { f.l([x, y + 24, x + 1, y + 58], { w: 1.4, c: '#9c6b3f' }).r(x - w / 2, y, w, 26, '#ffffff', { piatto: true }).t(id, x, y + 12, 9, INK, w - 6); };
+/** sul telefono in piedi ai lati non c'è posto: il cartello si infila sotto al nido */
+const STRETTO = (): boolean => innerWidth < innerHeight * 0.9;
+const cartello = (f: Foglio, id: string, x0: number, y0: number, w = 40): void => { const s = STRETTO(), x = x0 + (s ? 17 : 0), y = y0 + (s ? 9 : 0); f.l([x, y + 24, x + 1, y + 58], { w: 1.4, c: '#9c6b3f' }).r(x - w / 2, y, w, 26, '#ffffff', { piatto: true }).t(id, x, y + 12, 9, INK, w - 6); };
 export const POSTI: Record<Ambiente, Posto> = {
   // una poltrona rimasta in bilico su un sasso spaccato in due
   terra: { w: 6.6, h: 4.2, su: 2.35, onda: (t) => [sin(t * 31) * 0.02 * max(0, sin(t * 0.8)), abs(sin(t * 17)) * 0.03 * max(0, sin(t * 0.8)), sin(t * 1.1) * 0.02], disegna: (f) => {
@@ -69,7 +71,7 @@ export const TEMPI = { arrivo: 1.15, pasto: 1.15, abbraccio: 0.9 } as const;
 export const quandoForziere = (piccoli: number): number => TEMPI.arrivo + piccoli * TEMPI.pasto + TEMPI.abbraccio;
 
 /** dove cade il forziere: davanti e di lato, tutto fuori dal suolo, senza coprire chi mangia né il cartello */
-const CASSA_QUI = (su: number): [number, number, number] => [1.35, 1.0 + su, 1.7];
+const CASSA_QUI = (su: number): [number, number, number] => [STRETTO() ? 1.05 : 1.9, 1.0 + su, 1.7];
 
 export class Nido {
   readonly gruppo = new THREE.Group();
