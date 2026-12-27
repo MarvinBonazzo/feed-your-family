@@ -328,5 +328,49 @@
    "larga": 2.7
   },
   "terra": false
+ },
+ "guglia": {
+  "file": "sorgenti_pesanti/alberi/guglia.blend",
+  "tri": 5200,
+  "misura": {
+   "alta": 5.2
+  }
+ },
+ "lastrone": {
+  "file": "sorgenti_pesanti/alberi/lastrone.blend",
+  "tri": 600,
+  "misura": {
+   "larga": 1.9
+  },
+  "terra": false
+ },
+ "satellite": {
+  "file": "sorgenti_pesanti/alberi/satellite.blend",
+  "tri": 4000,
+  "misura": {
+   "larga": 3.4
+  },
+  "terra": false,
+  "metallo": true,
+  "posti": {
+   "oro": [
+    0,
+    0,
+    0.5,
+    0.5
+   ],
+   "pannello": [
+    0.5,
+    0,
+    0.5,
+    1
+   ],
+   "grigio": [
+    0,
+    0.5,
+    0.5,
+    0.5
+   ]
+  }
  }
 }

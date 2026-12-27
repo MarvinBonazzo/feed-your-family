@@ -1,0 +1,61 @@
+"""Mette in fila i fotogrammi simulati su un foglio solo: 2 colonne per 3 righe di riquadri da 1024. Scrive public/fx/sbuffi.webp (e la metà, sbuffi_p.webp) e roccia.webp.
+Gli spruzzi d'acqua si calcolano qui: migliaia di gocce tirate in aria, fuse insieme e illuminate."""
+import glob, sys, os, numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter, zoom
+os.makedirs('public/fx', exist_ok=True); D = 'sorgenti_pesanti/fluidi/'
+def leggi(n):
+    o = []
+    for f in sorted(glob.glob(D + n + '/*.png')):
+        a = np.asarray(Image.open(f).convert('RGBA'), np.float32) / 255; a = a.copy(); a[..., :3] *= a[..., 3:]; o.append(gaussian_filter(a, (.9, .9, 0)))
+    return np.stack(o)
+def scala(a, w, h):  # premoltiplicato
+    H, W = a.shape[:2]; k = max(W / w, H / h)
+    if k > 1: a = gaussian_filter(a, (k * .35, k * .35, 0))
+    y = (np.arange(h) + .5) * H / h - .5; x = (np.arange(w) + .5) * W / w - .5; y = np.clip(y, 0, H - 1.001); x = np.clip(x, 0, W - 1.001); i, j = y.astype(int), x.astype(int); u, v = (y - i)[:, None, None], (x - j)[None, :, None]; i1, j1 = np.minimum(i + 1, H - 1), np.minimum(j + 1, W - 1)
+    return (a[i][:, j] * (1 - v) + a[i][:, j1] * v) * (1 - u) + (a[i1][:, j] * (1 - v) + a[i1][:, j1] * v) * u
+def segui(F, lato, margine=1.12):
+    """la nuvola sale e si allarga: la si tiene al centro del suo riquadro, che cresce con lei"""
+    n = len(F); H, W = F.shape[1:3]; c = []
+    for a in F:
+        m = a[..., 3] > .06; ys, xs = np.where(m); c.append((xs.min(), xs.max(), ys.min(), ys.max()) if len(xs) else (W / 2 - 4, W / 2 + 4, H / 2 - 4, H / 2 + 4))
+    c = np.array(c, float); cx, cy = (c[:, 0] + c[:, 1]) / 2, (c[:, 2] + c[:, 3]) / 2; r = np.maximum(c[:, 1] - c[:, 0], c[:, 3] - c[:, 2]) / 2 * margine
+    g = lambda v: gaussian_filter(np.pad(v, 12, mode='edge'), 4)[12:-12]; cx, cy, r = g(cx), g(cy), g(r); o = []
+    for i, a in enumerate(F):
+        R = int(max(6, r[i])); P = np.pad(a, ((R, R), (R, R), (0, 0))); y, x = int(cy[i]), int(cx[i]); o.append(scala(P[y:y + 2 * R, x:x + 2 * R], lato, lato))
+    return o
+def ciclo(F, n, sfuma):
+    o = [F[i + sfuma] for i in range(n)]
+    for i in range(sfuma): k = (i + 1) / (sfuma + 1); o[n - sfuma + i] = o[n - sfuma + i] * (1 - k) + F[i] * k
+    return o
+def spruzzo(n, w, h, S=3):
+    g = np.random.default_rng(4); N = 5200; W, H = w * S, h * S; an = g.random(N) * 6.28; tipo = g.random(N); r0 = np.where(tipo < .62, .23 + .05 * g.normal(size=N), .1 * np.sqrt(g.random(N))); x = np.cos(an) * r0; z = np.sin(an) * r0; vr = np.where(tipo < .62, 1.05 + .3 * g.normal(size=N), .2 * g.normal(size=N)); vy = np.where(tipo < .62, 2.5 + .55 * g.normal(size=N) + .5 * np.sin(an * 7), 3.6 * g.random(N) ** .6); vx, vz = np.cos(an) * vr * .55, np.sin(an) * vr * .55; t0 = .1 * g.random(N) * (tipo >= .62); rr = (.6 + g.random(N) ** 3 * 2.4) * S; o = []
+    for i in range(n):
+        t = np.maximum(0, i / n * .92 - t0); X = x + vx * t; Y = vy * t - 3.6 * t * t; Zz = z + vz * t; ok = (Y > -.01) & (t > 0); D_ = np.zeros((H, W)); px = (X / 1.3 * .92 + .5) * W; py = H * (1 - .04 - Y / 1.0 * .92); vita = np.clip(1.5 - i / n * 1.5, 0, 1)
+        for s in range(3):
+            q = ok & (rr / S >= [0, 1, 1.9][s]) & (rr / S < [1, 1.9, 9][s]); im = np.zeros((H, W)); a, b = px[q].astype(int), py[q].astype(int); k = (a >= 0) & (a < W) & (b >= 0) & (b < H); np.add.at(im, (b[k], a[k]), 1); sg = [.8, 1.5, 2.5][s] * S * (.75 + .5 * i / n); D_ += gaussian_filter(im, sg) * sg * sg * 6.28 * [.55, .8, 1][s]
+        neb = gaussian_filter(D_, 5 * S); dens = D_ * .8 + neb * .35; al = 1 - np.exp(-dens * 1.35 * vita); hh = np.sqrt(np.clip(D_, 0, 4)) * 5 * S; gy, gx = np.gradient(gaussian_filter(hh, S * .7)); nz = 1 / np.sqrt(gx * gx + gy * gy + 1); L1 = np.clip((gx * .62 + gy * .5 + .62) * nz, 0, 1); L2 = np.clip((-gx * .55 + gy * .6 + .58) * nz, 0, 1); sp = np.clip((gx * .5 + gy * .6 + .55) * nz, 0, 1) ** 14
+        f = np.stack([L1 ** 2 * .75 + sp * .6 + .12, L2 ** 2 * .75 + .16, np.zeros_like(al), np.ones_like(al)], -1) * al[..., None]; o.append(f.reshape(h, S, w, S, 4).mean((1, 3)))
+    return o
+A = np.zeros((3072, 2048, 4), np.float32)
+def posa(q, ff, col, righe):
+    w, h = 1024 // col, 1024 // righe; ox, oy = (q % 2) * 1024, (q // 2) * 1024
+    for i, f in enumerate(ff[:col * righe]):
+        if f.shape[:2] != (h, w): f = scala(f, w, h)
+        # un filo di vuoto attorno, che le miniature non si mescolino
+        b = np.ones((h, w, 1), np.float32); b[0] = b[-1] = 0; b[:, 0] = b[:, -1] = 0; x, y = ox + round((i % col) * 1024 / col), oy + round((i // col) * 1024 / righe); A[y:y + h, x:x + w] = f * b
+def c_e(n, m): return len(glob.glob(D + n + '/*.png')) >= m
+if c_e('fuoco', 60): F = leggi('fuoco'); F[..., 2] *= 1 / max(.05, np.percentile(F[..., 2].max((1, 2)), 60)); F[:, -3:] *= np.array([1, .8, .4])[None, :, None, None]; posa(0, ciclo(F, 60 if len(F) >= 70 else len(F) - 1, min(10, len(F) - 60)) if len(F) > 60 else list(F), 11, 6)
+if c_e('fumo', 60): F = segui(leggi('fumo'), 128); posa(1, F[:64], 8, 8)
+if c_e('scoppio', 50): posa(2, list(leggi('scoppio')), 6, 10)
+if c_e('fiammata', 50): F = leggi('fiammata'); F[..., 2] *= 1 / max(.05, np.percentile(F[..., 2].max((1, 2)), 85)); posa(3, segui(F, 128), 8, 8)
+posa(4, spruzzo(48, 170, 128), 6, 8)
+if c_e('bolle', 70): F = leggi('bolle'); posa(5, segui(np.stack(ciclo(F, 64, min(14, len(F) - 64))), 128, 1.06), 8, 8)
+al = A[..., 3:]; rgb = np.where(al > .004, A[..., :3] / np.maximum(al, .004), 0)
+# dove è vuoto si allarga il colore vicino, così i bordi non fanno aloni
+p = np.concatenate([A[..., :3], al], -1); b = gaussian_filter(p, (5, 5, 0)); pieno = b[..., :3] / np.maximum(b[..., 3:], 1e-4); k = np.clip(al * 12, 0, 1); rgb = rgb * k + pieno * (1 - k)
+rgb[..., 2:3] = np.where(al > .001, rgb[..., 2:3], 0)
+# luce in radice quadrata: più passi dove serve
+im = Image.fromarray((np.concatenate([np.sqrt(np.clip(rgb, 0, 1)), np.clip(al, 0, 1)], -1) * 255 + .5).astype(np.uint8), 'RGBA'); im.save('public/fx/sbuffi.webp', quality=86, method=5, alpha_quality=88); im.resize((1024, 1536), Image.LANCZOS).save('public/fx/sbuffi_p.webp', quality=84, method=5, alpha_quality=86)
+Image.open('sorgenti_pesanti/piastre/cliff_side_diff.jpg').resize((512, 512), Image.LANCZOS).save('public/fx/roccia.webp', quality=82)
+print({f: os.path.getsize('public/fx/' + f) // 1024 for f in os.listdir('public/fx')})

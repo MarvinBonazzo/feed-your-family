@@ -139,7 +139,7 @@ export class Compagnia {
     await Promise.all([...ids].map(async (id) => {
       if (this.schiere.has(id)) return passo?.();
       const pelle = PELLI[id] ?? { asse: 'lato' as const }, c = await cosa(pelle.da ?? id, piena);
-      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, 24, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); this.schiere.set(id, s); this.gruppo.add(s.gruppo); }
+      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, /^(sasso|grandine|lastrone|lapillo)$/.test(id) ? 72 : 24, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); this.schiere.set(id, s); this.gruppo.add(s.gruppo); }
       passo?.();
     }));
   }

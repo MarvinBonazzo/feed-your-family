@@ -20,6 +20,7 @@ import { Vermi } from './vermi';
 import { Avvisi } from './avvisi';
 import { Attori } from './cose/attori';
 import { Compagnia } from './cose/compagnia';
+import { COSE_CAL, Disastri } from './disastri/regia';
 import { Luce } from './cose/materia';
 import type { TipoId } from '../gioco/regole';
 
@@ -36,6 +37,7 @@ export class VistaVolo {
   readonly avvisi = new Avvisi();
   readonly attori: Attori;
   readonly compagnia: Compagnia;
+  readonly disastri: Disastri;
   private temaOra: Ambiente | '' = '';
   private quadro = 0;
   private tq = 0;
@@ -45,14 +47,15 @@ export class VistaVolo {
   constructor(readonly palco: Palco, readonly temi: Partial<Record<Ambiente, Tema>>, lingua: Lingua, aspetto: Partial<Aspetto> = {}) {
     const { q } = palco, fini = q.id !== 'bassa';
     this.compagnia = new Compagnia(q);
-    this.attori = new Attori((t) => this.compagnia.attore(t));
+    this.disastri = new Disastri(q, this.compagnia);
+    this.attori = new Attori((t) => this.disastri.attore(t) ?? this.compagnia.attore(t));
     if (!palco.scena.environment) new Luce(palco.renderer, palco.scena, 0, 9999);
     this.occhio = new Telecamera(palco.camera);
     this.terreno = new Terreno(q.id === 'alta' ? 2048 : 1024, q.anisotropia, fini);
     this.cielo = new Cielo(fini ? 4096 : 2048);
     this.quinte = new Quinte(q.gag, lingua, q.id === 'bassa' ? 1.5 : 1);
     this.eroe = new Uccello(aspetto);
-    this.radice.add(this.cielo.mesh, this.terreno.gruppo, this.quinte.gruppo, this.avvisi.mesh, this.attori.gruppo, this.compagnia.gruppo, this.vermi.stuolo.mesh, this.tratti.mesh);
+    this.radice.add(this.cielo.mesh, this.terreno.gruppo, this.quinte.gruppo, this.avvisi.mesh, this.attori.gruppo, this.compagnia.gruppo, this.disastri.gruppo, this.vermi.stuolo.mesh, this.tratti.mesh);
     palco.scena.add(this.radice);
   }
   private indossa(a: Ambiente): void {
@@ -62,8 +65,13 @@ export class VistaVolo {
     this.terreno.tema(t); this.cielo.tema(t); this.quinte.prepara(t);
   }
   /** carica tutto quello che si incontrerà */
-  async prepara(tipi: Iterable<TipoId>, passo?: (fatti: number, tutti: number) => void): Promise<void> { const ids = Compagnia.cose(tipi); let n = 0; await this.compagnia.prepara(ids, () => passo?.(++n, ids.size)); }
-  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); }
+  async prepara(tipi: Iterable<TipoId>, passo?: (fatti: number, tutti: number) => void): Promise<void> {
+    const tt = new Set(tipi), ids = Compagnia.cose(tt); let n = 0;
+    for (const t of tt) for (const c of COSE_CAL[t] ?? []) ids.add(c);
+    await Promise.all([this.disastri.carica(), this.compagnia.prepara(ids, () => passo?.(++n, ids.size))]);
+    this.disastri.prepara(tt);
+  }
+  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); this.disastri.azzera(); }
 
   aggiorna(p: Partita, dt: number): void {
     const c = p.volo, { palco, eroe } = this, s = p.s;
@@ -89,9 +97,12 @@ export class VistaVolo {
     this.quinte.aggiorna(c.p, s, palco.camera, this.t, this.quadro, dt, palco.q.lontano);
     this.avvisi.inizia(this.quadro % 5);
     this.compagnia.inizia(this.t, this.quadro);
+    this.disastri.inizia(s, this.t, ora, this.quadro, palco.camera);
     this.attori.aggiorna(c, s, this.t, ora, this.quadro, palco.q.lontano * 0.8, (q) => { if (q.esito < 2 && q.manca > -0.6 - lungaDi(q.o) / q.v) this.avvisi.segna(q.o, s, q.v); });
     this.avvisi.fine();
+    this.disastri.fine();
     this.compagnia.fine();
+    if (this.disastri.scossa) this.occhio.scuoti(this.disastri.scossa);
     // chi vola
     const { tratti } = this, becchi: [number, number, number][] = [];
     tratti.quadro = this.quadro % 6; tratti.inizia(palco.camera);
@@ -109,5 +120,5 @@ export class VistaVolo {
     for (let q = -6; q < 200; q += 3) { const a = f.aperte(s + q); if (a[0] !== qui[0] || a[1] !== qui[1]) { poi = a; d = q; break; } }
     this.terreno.aggiorna(this.quadro % 5, qui, poi, d);
   }
-  libera(): void { this.palco.scena.remove(this.radice); this.terreno.libera(); this.cielo.libera(); this.quinte.libera(); this.vermi.libera(); this.tratti.libera(); this.avvisi.libera(); this.attori.libera(); this.compagnia.libera(); }
+  libera(): void { this.palco.scena.remove(this.radice); this.terreno.libera(); this.cielo.libera(); this.quinte.libera(); this.vermi.libera(); this.tratti.libera(); this.avvisi.libera(); this.attori.libera(); this.compagnia.libera(); this.disastri.libera(); }
 }

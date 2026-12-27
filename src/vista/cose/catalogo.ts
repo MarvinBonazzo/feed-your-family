@@ -56,6 +56,8 @@ export const PELLI: Record<string, Pelle> = {
   tavolata: { asse: 'fronte' },
   scala: { asse: 'fronte' },
   // --- rocce e legno
+  guglia: { asse: 'fronte', fronte: 'su', grana: 0.4, granaFine: 18 }, lastrone: { asse: 'fronte', orlo: 'gelo', ghiaccio: 0.9 }, satellite: { asse: 'fronte', fronte: 'centro', orlo: 'stelle', righe: 26 },
+  lapillo: { asse: 'fronte', orlo: 'brace', brace: 2.4, fronte: 'centro', tinta: [0.3, 0.25, 0.23], da: 'sasso' }, meteora: { asse: 'fronte', orlo: 'brace', brace: 2.8, fronte: 'centro', tinta: [0.3, 0.26, 0.28], da: 'sasso' }, grandine: { asse: 'fronte', orlo: 'gelo', ghiaccio: 1, fronte: 'centro', tinta: [2.1, 2.5, 2.8], da: 'sasso' },
   albero: { cartone: true, asse: 'fronte', fronte: 'su', doppia: true, vento: 0.35, passa: 0.5, colori: 4 },
   albero_secco: { cartone: true, asse: 'fronte', fronte: 'su', orlo: 'brace', brace: 0.9, tinta: [0.35, 0.3, 0.28], vento: 0.12 },
   alberello: { cartone: true, asse: 'fronte', fronte: 'su', doppia: true, orlo: 'stelle', passa: 0.4, vento: 0.1, colori: 4 },

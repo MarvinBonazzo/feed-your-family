@@ -153,6 +153,25 @@ def anello():
     for i in range(46):
         a = i / 46 * 6.28 + g.random() * .08; R = 1.05 + (g.random() - .5) * .26; s = .07 + g.random() * .15; v, f = roccia((s, s * .85, s * .8), i, 2, .4, 1.3); (pg if i % 3 == 0 else pp).append(([(x + math.cos(a) * R, y + (g.random() - .5) * .04 + 0, z + math.sin(a) * R) for x, y, z in v], f))
     ogg('rocce', *unisci(pp), pelle_roccia('rocce', (.26, .23, .21), (.52, .47, .43), 13, 0, .9), scala=.36); ogg('ghiaccio', *unisci(pg), mat('ghiaccio', pelle_ghiaccio('anello', (.9, .96, 1), (.45, .7, .85)), None, .15), scala=.36)
+def guglia():
+    V, F = roccia((1.0, .92, 1), 41, 5, .3, 1.5, 9); V = [(x * (1 - .8 * ((z + 1) / 2) ** 1.25) * (1 + .12 * math.sin(z * 9)) + .16 * math.sin(z * 2.2), y * (1 - .8 * ((z + 1) / 2) ** 1.25), (z + .72) * 2.9) for x, y, z in V]; W, G = roccia((.62, .58, 1), 43, 4, .34, 1.6, 7); W = [(x * (1 - .78 * ((z + 1) / 2)) + .62, y * (1 - .78 * ((z + 1) / 2)) - .3, (z + .72) * 1.6) for x, y, z in W]
+    ogg('guglia', *unisci([(V, F), (W, G)]), pelle_roccia('guglia', (.27, .2, .14), (.58, .47, .35), 23, 1.1, .9), scala=.42)
+def lastrone():
+    q = np.random.default_rng(3); n = 9; an = np.sort(q.random(n)) * .5 + np.arange(n) / n * 6.28; r = .75 + q.random(n) * .4; V, F = [], []
+    for k, (z, s) in enumerate([(0, .93), (.05, 1), (.3, .97), (.36, .9)]): V += [(math.cos(a) * b * s, math.sin(a) * b * s * .85, z) for a, b in zip(an, r)]
+    F = [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(3) for i in range(n)] + [tuple(range(n))[::-1], tuple(range(3 * n, 4 * n))]
+    o = ogg('lastrone', V, F, mat('ghiaccio', pelle_ghiaccio('lastrone', (.94, .98, 1), (.4, .68, .8), .9, 15), None, .1), scala=.45); smussa(o, .02)
+def satellite():
+    def scatola(cx, cy, cz, a, b, c): V = [(cx + x * a, cy + y * b, cz + z * c) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]; return V, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    L = 1024; n = rumore(L, 6, 5, 9); f = rumore(L, 5, 8, 22); oro = (np.array((.42, .24, .05)) * (1 - f[..., None]) + np.array((1, .78, .32)) * f[..., None]) * (.7 + .6 * n[..., None]); o = ogg('oro', *scatola(0, 0, 0, .46, .4, .55), mat('oro', salva('oro_pelle', oro), None, .3), scala=.8); o.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .85; smussa(o, .03, 2)
+    yy, xx = np.mgrid[0:L, 0:L] / L; gr = np.minimum(np.abs((xx * 8) % 1 - .5), np.abs((yy * 4) % 1 - .5)); cel = np.array((.02, .05, .16)) * (.7 + .7 * n[..., None]) + np.clip(gr * -30 + 13.9, 0, 1)[..., None] * np.array((.45, .47, .5)); pm = mat('pannello', salva('pannello_pelle', cel), None, .18); V, F, U = [], [], []
+    for s in (-1, 1):
+        for q in range(2):
+            x0 = s * (.72 + q * .86); k = len(V); V += [(x0, -.02, -.42), (x0 + s * .8, -.02 + .06 * q, -.42), (x0 + s * .8, -.02 + .06 * q, .42), (x0, -.02, .42)]; V += [(x, y + .035, z) for x, y, z in V[k:k + 4]]; U += [(0, 0), (1, 0), (1, 1), (0, 1)] * 2; F += [(k, k + 1, k + 2, k + 3), (k + 7, k + 6, k + 5, k + 4), (k, k + 4, k + 5, k + 1), (k + 1, k + 5, k + 6, k + 2), (k + 2, k + 6, k + 7, k + 3), (k + 3, k + 7, k + 4, k)]
+    ogg('pannelli', V, F, pm, U); gm = mat('grigio', None, None, .45, (.55, .56, .58)); pz = [scatola(0, 0, 0, .74, .03, .03), tubo([(0, 0, .55), (0, 0, .85)], [.05, .04], 8), tubo([(.2, -.2, .5), (.3, -.3, 1.25)], [.012, .008], 5)]
+    N = 20; V = [(0, 0, .86)]; F = []
+    for j in range(1, 5): r = j / 4 * .42; V += [(math.cos(a) * r, math.sin(a) * r, .86 + r * r * .9) for a in np.linspace(0, 6.283, N, endpoint=False)]
+    F = [(0, 1 + i, 1 + (i + 1) % N) for i in range(N)] + [(1 + (j - 1) * N + i, 1 + j * N + i, 1 + j * N + (i + 1) % N, 1 + (j - 1) * N + (i + 1) % N) for j in range(1, 4) for i in range(N)]; F += [f[::-1] for f in F]; pz.append((V, F)); ogg('grigio', *unisci(pz), gm)
 def sasso():
     ogg('sasso', *roccia((.55, .5, .46), 77, 4, .42, 1.3, 7), pelle_roccia('sasso', (.24, .21, .19), (.54, .48, .42), 17, .4, 1), scala=.75)
 def zolla():
