@@ -4,7 +4,7 @@
 
 - **Sul PC**: doppio clic su `GIOCA.bat`. Il browser si apre da solo; per spegnere si chiude la finestra nera.
 - **Sul telefono, dalla rete di casa**: doppio clic su `GIOCA-DAL-TELEFONO.bat` e si inquadra il codice.
-- **Online**: prima va pubblicato con `PUBBLICA.bat` (vedi sotto). Il link è in cima al `README.md`.
+- **Online**: https://marvinbonazzo.github.io/feed-your-family/ . Il link è anche in cima al `README.md`.
 
 | | PC | Telefono |
 |---|---|---|
@@ -21,11 +21,11 @@ Non c'è altro. L'uccello vola da solo, raccoglie i vermi passandoci sopra e li 
 - **I soldi già guadagnati non si perdono**: chi aveva un saldo o aveva comprato vestiti se li ritrova come monete da spendere nel negozio nuovo.
 - **La versione di prima è al sicuro** nel punto del repository chiamato `versione-1`.
 
-## Come si pubblica
+## Come si aggiorna il gioco online
 
-Doppio clic su `PUBBLICA.bat`. Controlla gli accessi a GitHub e a Cloudflare (se sono scaduti li fa rifare), cerca password e dati personali nei file, prova il gioco, mostra che cosa diventa pubblico e chiede conferma.
+Il gioco è già online, nel repository `feed-your-family`. Dopo una modifica: doppio clic su `PUBBLICA.bat`. Controlla gli accessi a GitHub e a Cloudflare (se sono scaduti li fa rifare), cerca password e dati personali nei file, prova il gioco, mostra che cosa diventa pubblico e chiede conferma.
 
-- **Il vecchio link smetterà di funzionare.** Il repository online cambia nome e diventa `feed-your-family`: lo script lo dice e aspetta il tuo sì.
+- **Il vecchio link per giocare non funziona più.** Il repository ha cambiato nome; chi apre la vecchia pagina di GitHub viene portato su quella nuova.
 - **Cloudflare si può saltare.** In quel caso i punteggi passano solo dagli archivi pubblici della rete Nostr, come in "Permesso!", e la classifica funziona lo stesso.
 - **Rilanciato, aggiorna il gioco** e non tocca i punteggi.
 
@@ -44,6 +44,6 @@ Per ricontrollare tutto da capo: `npm run verifica` nella cartella del gioco.
 - **Un telefono vero.** Ho usato un telefono emulato: dimensioni, tocchi e browser da telefono, con il processore rallentato quattro volte ma con la scheda grafica del PC. Così va sempre sopra i 100 fotogrammi al secondo; su un telefono di fascia media è una stima. Se rallenta, il gioco abbassa la grafica da solo.
 - **Un iPhone.** Non ho potuto provare né la fluidità né l'audio.
 - **L'ascolto.** Nessuna persona ha sentito la musica e i rumori. Ho misurato volumi, tempo e strati, non se piacciono.
-- **La pubblicazione vera.** `PUBBLICA.bat` è stato provato con un GitHub e un Cloudflare finti, perché gli accessi veri li deve usare solo lui.
+- **Il server su Cloudflare.** Non è acceso: la classifica passa dagli archivi pubblici. `PUBBLICA.bat` sa accenderlo, ma quella parte è stata provata solo con un Cloudflare finto.
 - **La classifica vera.** L'invio è stato provato con un archivio finto, per non sporcare quella mondiale: il primo "Carica" vero sarà il tuo.
 - **Il giudizio di chi gioca.** Difficoltà, prezzi e comicità sono tarati con giocatori simulati e con le immagini, non con persone.

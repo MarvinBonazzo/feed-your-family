@@ -4,17 +4,17 @@ A ogni giro un revisore nuovo, che non ha visto il lavoro né i voti precedenti,
 
 Le immagini sono fotogrammi veri, presi mentre il gioco si gioca da solo: per ogni livello gli ostacoli in più momenti (disegno, strappo, vero), le acrobazie, il colpo e la sconfitta, il percorso, gli effetti, lo sfondo, il telefono, il nido.
 
-| Voce | Giro 1 |
-| --- | --- |
-| Trasformazione da disegno a realtà | 5 |
-| Realismo delle calamità | 6 |
-| Realismo di animali e natura | 5,5 |
-| Animazione dell'uccello | 7 |
-| Dinamicità del percorso | 6,5 |
-| Soddisfazione degli effetti | 6,5 |
-| Leggibilità | 5,5 |
-| Comicità dello sfondo | 8 |
-| Scena del nido | 6 |
+| Voce | Giro 1 | Giro 2 |
+| --- | --- | --- |
+| Trasformazione da disegno a realtà | 5 | 7 |
+| Realismo delle calamità | 6 | 7 |
+| Realismo di animali e natura | 5,5 | 6,5 |
+| Animazione dell'uccello | 7 | 7,5 |
+| Dinamicità del percorso | 6,5 | 7 |
+| Soddisfazione degli effetti | 6,5 | 7 |
+| Leggibilità | 5,5 | 6 |
+| Comicità dello sfondo | 8 | 8,5 |
+| Scena del nido | 6 | 7,5 |
 
 ## Giro 1: cosa non andava e cosa è cambiato
 
@@ -31,3 +31,17 @@ Le immagini sono fotogrammi veri, presi mentre il gioco si gioca da solo: per og
 - **Telefono**: pensieri alzati sopra al pollice, poteri sotto alla barra, nomi delle combo leggibili.
 - **Nido**: piccoli più grandi che tirano il collo, spalancano il becco e inghiottono; cartelli e forziere non coprono più nessuno.
 - **Foglio accartocciato** della sconfitta: ora ha facce, pieghe e righe del quaderno.
+
+## Giro 2: cosa non andava e cosa è cambiato
+
+- **Vulcano confuso**: la lava disegnata aveva lo stesso arancione del fuoco vero. Ora è color mattone, le fiamme hanno lingue irregolari e i riquadri rossi si vedono anche attraverso il fumo.
+- **Gli effetti coprivano i pericoli**: punteggi interi, di fianco e mai tagliati; con un pericolo vicino il mucchio di vermi si rimpicciolisce e gli oggetti addosso diventano quasi trasparenti.
+- **La valanga** si confondeva con la neve e poi sembrava una nuvola di temporale: ora è polvere bianca con le ombre azzurre.
+- **L'onda da vicino** era una lastra sfocata: ora si strappa in schiuma.
+- **Tricheco di plastilina**: sostituito con una scultura vera, con pieghe, baffi e zanne.
+- **Basalto a mazzo di matite**: colonne rotte ad altezze diverse, di sbieco, con pezzi caduti attorno. Le guglie non sono più tutte uguali.
+- **Alberi piantati come pali**: ai piedi c'è terra smossa con i sassi.
+- **Raffiche invisibili**: aria a strisce, foglie, rami, valigie e scale che volano.
+- **Terra e mare poco mossi**: più discese, dossi, spirali e avvitamenti.
+- **Nido**: chi ha mangiato si gonfia, chi è rimasto a digiuno si affloscia; sul telefono è più vicino e il cartello si legge.
+- **Pensieri sul telefono**: più in basso, non toccano più l'uccello.

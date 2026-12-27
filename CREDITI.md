@@ -40,7 +40,7 @@ Alleggeriti, ricotti, animati o rianimati con Blender (`strumenti/blender/cuoci.
 | `tartaruga` | [Turtle](https://sketchfab.com/3d-models/161e0529cd064993984fe5eee42105dc) | 1674143 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `tigre` | [Running Tiger](https://sketchfab.com/3d-models/fc2c7fd74dd04e39935803b884c77258) | Amil (francescolima74) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `tonno` | [Tuna Fish](https://sketchfab.com/3d-models/c5fad940863f47f784d792ca95e16b42) | GoldenZtuff | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
-| `tricheco` | [Walrus](https://sketchfab.com/3d-models/e9e3875224864854b69c14c6efb0a4a4) | Gatotron | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `tricheco` | [Psychedelic Walrus](https://sketchfab.com/3d-models/1861aed8deaf4aa28133f445d2637e83) | Hypercake | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Natura e oggetti, Poly Haven, [CC0](https://polyhaven.com/license)
 
