@@ -1,0 +1,26 @@
+/** Dove sta l'obiettivo, in numeri: serve a chi disegna e alle prove che controllano che un pericolo si veda in tempo. */
+import { relativa, type Terna, type Tracciato } from './tracciato';
+
+export interface Occhio { x: number; y: number; z: number; /** punto guardato */ gx: number; gy: number; gz: number; rollio: number; campo: number }
+/** metri: quanto si sta dietro e sopra a chi vola, e quanto avanti si guarda */
+export const DIETRO = 6.4, SOPRA = 3.1, AVANTI = 30;
+/** quota a cui si vola, sopra al terreno */
+export const QUOTA = 1.7;
+const T = new Float32Array(12), R = new Float32Array(12), B = new Float32Array(12);
+/**
+ * L'obiettivo sta nel riferimento di chi vola (origine nel percorso, x a destra, y in alto, z indietro). Anticipa la curva guardando più avanti e si alza prima dei dossi.
+ */
+export function occhio(tr: Tracciato, s: number, x: number, aspetto: number, corsa: number, out: Occhio, calmo = false): Occhio {
+  tr.terna(s, B);
+  const alto = aspetto < 0.8;
+  // tre punti più avanti, pesati: il centro del quadro segue la curva
+  let gx = 0, gy = 0, gz = 0, su = 0;
+  for (const [d, w] of [[14, 0.25], [28, 0.4], [44, 0.35]] as const) { tr.terna(s + d, T); relativa(B, T, R); gx += (R[0] / d) * w; gy += (R[1] / d) * w; gz += (R[2] / d) * w; if (d === 44) su = Math.max(0, -R[1]); }
+  out.x = x * (alto ? 0.72 : 0.6) - gx * 3.2;
+  out.y = QUOTA + SOPRA + (alto ? 0.9 : 0) + Math.min(4.2, su * 0.42);
+  out.z = DIETRO + (alto ? 1.6 : 0) + Math.min(1.5, su * 0.12);
+  out.gx = out.x * 0.55 + gx * AVANTI; out.gy = QUOTA - (alto ? 0.2 : 0.5) + gy * AVANTI * 0.92; out.gz = gz * AVANTI;
+  out.rollio = 0;
+  out.campo = (alto ? 74 : 58) + corsa * (calmo ? 3 : 10);
+  return out;
+}

@@ -1,149 +1,196 @@
 /** Le misure e i tempi del gioco. Metri e secondi. Se cambia qualcosa qui, va congelato un arbitro nuovo per la classifica. */
 export const DT = 1 / 120;
-export type Azione = 'sx' | 'dx' | 'su' | 'giu';
-export const AZIONI: readonly Azione[] = ['sx', 'dx', 'su', 'giu'];
+/** in volo contano solo le prime due; le altre servono a confermare un potere prima del tempo */
+export type Azione = 'sx' | 'dx' | 'ok' | 'uno' | 'due' | 'tre';
+export const AZIONI: readonly Azione[] = ['sx', 'dx', 'ok', 'uno', 'due', 'tre'];
 
-/** Cinque corsie fisse, da 0 a 4; a ogni punto della corsa ne è aperto un tratto continuo. */
-export const CORSIE = 5, LARGA = 1.9;
+/** Cinque corsie, da 0 a 4; a ogni punto del percorso ne è aperto un tratto continuo. */
+export const CORSIE = 5, LARGA = 2.4, TUTTE = 0b11111;
 export const xDi = (corsia: number): number => (corsia - 2) * LARGA;
+export const bit = (c: number): number => 1 << c;
+export const quante = (m: number): number => { let n = 0; for (let c = 0; c < CORSIE; c++) if (m & (1 << c)) n++; return n; };
 
-export const FISICA = {
+export const VOLO = {
   /** quanto ci mette a cambiare corsia */
   cambio: 0.17,
-  g: 26, salto: 8.4, rimbalzo: 11.6, picchiata: 20, trampolino: 10.2,
-  scivola: 0.62,
-  /** entro quanto prima del contatto il salto diventa parkour */
-  parkour: 0.55,
-  /** entro quanto prima del contatto salto e giù diventano calcio volante e atterramento */
-  attacco: 0.42,
-  /** entro quanto prima del contatto uno spostamento diventa una spinta */
-  spinta: 0.38,
   /** un comando dato un po' presto si ricorda per questo tempo */
   memoria: 0.15,
   invulnerabile: 1.0,
-  /** mezza profondità e mezza larghezza di chi corre, più piccole di come si vede: nel dubbio ha ragione chi gioca */
-  mezzo: 0.22, fianco: 0.62,
+  /** metà della lunghezza e della larghezza dell'uccello: meno di quanto si vede, nel dubbio ha ragione chi gioca */
+  mezzo: 0.3, fianco: 0.35,
+  vita: 100,
+  /** entro quanto prima dell'impatto una schivata è perfetta, e da quanto prima conta come schivata */
+  perfetta: 0.36, schivata: 1.0,
+  /** da quanto lontano, di lato, si raccoglie un verme */
+  becco: 1.05,
+  /** quanti vermi cadono a ogni colpo */
+  perde: 0.12,
+  /** secondi per scegliere un potere, e secondi senza pericoli dopo averlo scelto */
+  scelta: 4, quiete: 1,
 } as const;
-
-/** Si perdono in quest'ordine. */
-export const CAPI = ['giacca', 'scarpe', 'maglia', 'pantaloni', 'mutande'] as const;
-export type Capo = (typeof CAPI)[number];
 
 // ------------------------------------------------------------------ ostacoli
 
-export type Classe = 'sopra' | 'sotto' | 'muro' | 'persona' | 'lancio';
+export type Famiglia = 'calamita' | 'animale' | 'natura' | 'persona' | 'oggetto';
+/** come si presenta: sta lì, taglia la strada, viene incontro, colpisce a tempo, lascia un solo varco, si sposta fra le corsie */
+export type Modo = 'fisso' | 'attraversa' | 'carica' | 'tempo' | 'gruppo' | 'sposta';
+/** cosa succede all'uccello se lo prende */
+export type Botta = 'botta' | 'fuoco' | 'acqua' | 'gelo' | 'scossa';
 export interface Tipo {
-  classe: Classe;
-  /** quanto è alto; per chi passa sotto, a che altezza comincia */
-  alto: number;
+  fam: Famiglia; modo: Modo;
+  /** metri di percorso in cui può colpire */
   lunga: number;
-  /** quante corsie occupa */
+  /** mezza larghezza, quando occupa una corsia sola */
+  mezzo?: number;
+  danno: number; botta?: Botta;
+  /** quante corsie di fila può occupare quando sta fermo di traverso */
   corsie?: number;
-  /** come lo si supera in parkour */
-  modo?: 'scavalca' | 'rimbalza' | 'corri';
-  /** si può spostare con una spinta di lato */
-  spinge?: boolean;
-  /** persone: passo rispetto a chi corre (0 = sta fermo) */
+  /** viene incontro: metri che fa per ogni metro di chi vola */
   passo?: number;
 }
 const T = <K extends string>(t: Record<K, Tipo>): Record<K, Tipo> => t;
+const an = (modo: Modo, lunga: number, danno: number, o: Partial<Tipo> = {}): Tipo => ({ fam: 'animale', modo, lunga, danno, ...o });
+const na = (modo: Modo, lunga: number, danno: number, o: Partial<Tipo> = {}): Tipo => ({ fam: 'natura', modo, lunga, danno, ...o });
+const ca = (modo: Modo, lunga: number, danno: number, botta: Botta, o: Partial<Tipo> = {}): Tipo => ({ fam: 'calamita', modo, lunga, danno, botta, ...o });
+const og = (modo: Modo, lunga: number, danno: number, o: Partial<Tipo> = {}): Tipo => ({ fam: 'oggetto', modo, lunga, danno, ...o });
+const pe = (modo: Modo, lunga: number, danno: number, o: Partial<Tipo> = {}): Tipo => ({ fam: 'persona', modo, lunga, danno, ...o });
 export const TIPI = T({
-  // da sopra
-  tavolo: { classe: 'sopra', alto: 0.78, lunga: 1.0, modo: 'scavalca' },
-  bancone: { classe: 'sopra', alto: 1.05, lunga: 0.8, modo: 'scavalca' },
-  transenna: { classe: 'sopra', alto: 1.0, lunga: 0.45, modo: 'scavalca' },
-  barriera: { classe: 'sopra', alto: 0.85, lunga: 0.6, modo: 'scavalca' },
-  cassa: { classe: 'sopra', alto: 0.9, lunga: 1.0, modo: 'scavalca' },
-  divano: { classe: 'sopra', alto: 0.55, lunga: 1.0, modo: 'rimbalza' },
-  materasso: { classe: 'sopra', alto: 0.45, lunga: 1.9, modo: 'rimbalza' },
-  auto: { classe: 'sopra', alto: 1.4, lunga: 4.3, modo: 'corri' },
-  tavolata: { classe: 'sopra', alto: 0.78, lunga: 5.2, modo: 'corri' },
-  // da sotto
-  scala: { classe: 'sotto', alto: 1.15, lunga: 0.4, corsie: 2, passo: 0.1 },
-  tubo: { classe: 'sotto', alto: 1.1, lunga: 0.3, corsie: 3, passo: 0.1 },
-  striscione: { classe: 'sotto', alto: 1.1, lunga: 0.15, corsie: 2 },
-  tappeto: { classe: 'sotto', alto: 1.05, lunga: 0.4, corsie: 2, passo: 0.1 },
-  // da evitare
-  pianoforte: { classe: 'muro', alto: 1.5, lunga: 1.6 },
-  armadio: { classe: 'muro', alto: 2.1, lunga: 0.7 },
-  betoniera: { classe: 'muro', alto: 1.6, lunga: 1.5 },
-  pendola: { classe: 'muro', alto: 2.2, lunga: 0.5 },
-  frigorifero: { classe: 'muro', alto: 1.9, lunga: 0.7 },
-  // persone
-  cameriere: { classe: 'persona', alto: 1.75, lunga: 0.3, passo: 0.14, spinge: true },
-  invitata: { classe: 'persona', alto: 1.7, lunga: 0.3, passo: 0.1, spinge: true },
-  corridore: { classe: 'persona', alto: 1.75, lunga: 0.3, passo: 0.28, spinge: true },
-  traslocatore: { classe: 'persona', alto: 1.8, lunga: 0.5, passo: 0.09, spinge: true },
-  distratto: { classe: 'persona', alto: 1.75, lunga: 0.3, passo: 0.08, spinge: true },
-  // cose lanciate
-  lancio_alto: { classe: 'lancio', alto: 1.05, lunga: 0.3 },
-  lancio_basso: { classe: 'lancio', alto: 0.55, lunga: 0.5 },
+  // terra
+  crepa: ca('fisso', 9, 20, 'botta', { corsie: 2 }), frana: ca('sposta', 2.4, 20, 'botta'), colonna: ca('tempo', 1.8, 22, 'botta'), voragine: ca('fisso', 13, 24, 'botta'),
+  bisonte: an('gruppo', 2.6, 20), cervo: an('attraversa', 1.4, 16), orso: an('fisso', 2, 22), cinghiale: an('carica', 1.8, 18, { passo: 0.45 }), muflone: an('attraversa', 1.4, 16), rinoceronte: an('carica', 3, 22, { passo: 0.5 }),
+  albero: na('fisso', 1.2, 18, { corsie: 3 }), tronco: na('carica', 1.2, 18, { corsie: 2, passo: 0.3 }), radici: na('fisso', 1.8, 16, { corsie: 2 }), masso: na('fisso', 2, 18), ceppo: na('fisso', 1.4, 16),
+  // mare
+  onda: ca('sposta', 5, 22, 'acqua'), tromba: ca('sposta', 3.2, 20, 'acqua'), geyser: ca('tempo', 1.8, 20, 'acqua'), gorgo: ca('fisso', 9, 20, 'acqua', { corsie: 2 }),
+  megattera: an('attraversa', 3, 22, { corsie: 2 }), squalo: an('carica', 2.4, 20, { passo: 0.4 }), tonni: an('gruppo', 1.6, 14), polpo: an('fisso', 2.2, 18, { corsie: 2 }), tartaruga: an('fisso', 1.6, 14), delfino: an('attraversa', 1.6, 14),
+  scoglio: na('fisso', 2.4, 18, { corsie: 2 }), alga: na('fisso', 1, 12), corallo: na('fisso', 1.6, 16, { corsie: 2 }), deriva: na('fisso', 1.4, 16, { corsie: 3 }),
+  // vulcano
+  fontana: ca('tempo', 2, 22, 'fuoco'), lapilli: ca('tempo', 1.6, 18, 'fuoco'), nube: ca('sposta', 5, 20, 'fuoco'), fiamme: ca('fisso', 8, 20, 'fuoco', { corsie: 2 }),
+  pipistrelli: an('gruppo', 1.4, 14), lucertola: an('attraversa', 2, 18), corvi: an('carica', 1.4, 14, { passo: 0.35 }), iguana: an('fisso', 2, 18),
+  albero_fuoco: na('fisso', 1.2, 20, { corsie: 3, botta: 'fuoco' }), basalto: na('fisso', 2, 18, { corsie: 2 }), masso_fuoco: na('carica', 1.8, 20, { botta: 'fuoco', passo: 0.35 }),
+  // ghiaccio
+  valanga: ca('sposta', 5, 22, 'gelo'), grandine: ca('tempo', 1.6, 18, 'gelo'), lastra: ca('fisso', 9, 20, 'gelo', { corsie: 2 }), bufera: ca('sposta', 3.2, 18, 'gelo'),
+  orso_polare: an('fisso', 2.2, 22), tricheco: an('fisso', 2.2, 20), pinguini: an('gruppo', 1.5, 14), lupo: an('carica', 1.7, 18, { passo: 0.5 }),
+  pino: na('fisso', 1.4, 18, { corsie: 3 }), stalattite: na('tempo', 1.3, 20, { botta: 'gelo' }), iceberg: na('fisso', 2.6, 20, { corsie: 2 }),
+  // cielo in tempesta
+  tornado: ca('sposta', 4, 22, 'botta'), fulmine: ca('tempo', 1.4, 20, 'scossa'), vento: ca('fisso', 9, 18, 'botta', { corsie: 2 }), grandinata: ca('tempo', 1.6, 16, 'gelo'),
+  mucca: an('attraversa', 2.2, 18), aquila: an('carica', 1.5, 16, { passo: 0.4 }), oche: an('gruppo', 1.5, 14), civetta: an('attraversa', 1.2, 14),
+  sradicato: na('fisso', 1.6, 18, { corsie: 3 }), ramo: na('attraversa', 1, 14), covone: na('carica', 1.7, 16, { passo: 0.25 }), foglie: na('gruppo', 1.4, 12),
+  // spazio
+  meteora: ca('tempo', 1.9, 22, 'fuoco'), solare: ca('sposta', 5, 22, 'fuoco'), buco: ca('fisso', 11, 24, 'botta', { corsie: 2 }), detriti: ca('sposta', 2.4, 18, 'botta'),
+  mucca_orbita: an('fisso', 2, 18), gatto: an('attraversa', 1.3, 14), balena: an('attraversa', 3, 22, { corsie: 2 }), manta: an('gruppo', 1.6, 14),
+  asteroide_albero: na('fisso', 2, 18), cristallo: na('fisso', 1.8, 18, { corsie: 2 }), anello: na('gruppo', 1.8, 16), luna: na('carica', 2, 18, { passo: 0.3 }),
+  // trascinati un po' dappertutto
+  auto: og('attraversa', 2.4, 20), tavolo: og('fisso', 1.4, 14), divano: og('attraversa', 1.8, 16), pianoforte: og('fisso', 1.8, 20), frigorifero: og('carica', 1.2, 18, { passo: 0.2 }), armadio: og('fisso', 1.3, 18), pendola: og('attraversa', 1, 14), materasso: og('attraversa', 1.6, 12), cassa: og('carica', 1.2, 14, { passo: 0.2 }), valigia: og('attraversa', 1, 12), bancone: og('fisso', 1.4, 16), betoniera: og('fisso', 1.7, 18), tavolata: og('attraversa', 2, 18, { corsie: 2 }), scala: og('attraversa', 1, 14),
+  impiegato: pe('attraversa', 1, 14), cameriere: pe('attraversa', 1, 14), invitata: pe('fisso', 1, 14), nonna: pe('attraversa', 1, 14), corridore: pe('carica', 1, 14, { passo: 0.15 }), traslocatore: pe('fisso', 1.2, 14), distratto: pe('attraversa', 1, 14), fattore: pe('fisso', 1, 14), zia: pe('attraversa', 1, 14),
 });
 export type TipoId = keyof typeof TIPI;
 
-/** Una cosa sulla strada. Tutto quello che si muove è funzione di dove si trova chi corre: così l'incontro avviene sempre nel punto deciso. */
+/** Una cosa sul percorso. Tutto quello che si muove è funzione di dove si trova chi vola, mai del tempo: così l'incontro avviene sempre nel punto deciso. */
 export interface Ostacolo {
   tipo: TipoId;
-  /** prima corsia occupata, all'incontro */
-  corsia: number;
-  /** dove si trova il suo davanti nel momento in cui lo si incontra */
+  /** le corsie che occupa quando lo si incontra, un bit per corsia */
+  corsie: number;
+  /** dove comincia, nel momento in cui lo si incontra */
   m: number;
-  /** corsia da cui parte, per chi attraversa */
-  da?: number;
-  /** quanti metri prima dell'incontro ha finito di attraversare */
-  fine?: number;
-  /** a caso, per chi disegna: aspetto, oggetto lanciato, gesti */
+  /** se manca, quella del tipo */
+  lunga?: number;
+  /** chi attraversa: verso dove va, e quanti metri di volo dura il passaggio da una corsia all'altra */
+  verso?: -1 | 1; ritmo?: number;
+  /** chi accompagna il volo e cambia corsia: di quante corsie è spostato, una tappa ogni `ritmo` metri */
+  via?: readonly number[];
+  /** a caso, per chi disegna */
   seme: number;
-  /** cose lanciate: da che lato arriva (-1 sinistra, 1 destra) */
-  lato?: -1 | 1;
+  /** a quale calamità appartiene, se ne fa parte */
+  cal?: number;
 }
-export const corsieDi = (o: Ostacolo): number => TIPI[o.tipo].corsie ?? 1;
-/** centro, in metri di lato, quando chi corre è in s */
-export function latoDi(o: Ostacolo, s: number): number {
-  const qui = xDi(o.corsia + (corsieDi(o) - 1) / 2);
-  if (o.da === undefined) return qui;
-  const f = o.fine ?? 8, u = (o.m - s - f) / (f * 1.6), k = u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
-  return qui + (xDi(o.da) - xDi(o.corsia)) * k;
+export const lungaDi = (o: Ostacolo): number => o.lunga ?? TIPI[o.tipo].lunga;
+const liscio = (u: number): number => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+/** quanta parte di una tappa si sta fermi, prima di spostarsi: è il tempo per capire dove andrà */
+export const FERMO = 0.45;
+/** di quanto è spostato di lato, rispetto a dove sarà all'incontro, quando chi vola è in s */
+export function spostoDi(o: Ostacolo, s: number): number {
+  if (o.via) {
+    const u = (s - o.m) / (o.ritmo ?? 14), n = o.via.length - 1;
+    if (u <= 0) return o.via[0] * LARGA;
+    if (u >= n) return o.via[n] * LARGA;
+    const i = Math.floor(u);
+    return (o.via[i] + (o.via[i + 1] - o.via[i]) * liscio((u - i - FERMO) / (1 - FERMO))) * LARGA;
+  }
+  return o.verso ? (o.verso * LARGA * (s - o.m - lungaDi(o) / 2)) / (o.ritmo ?? 14) : 0;
 }
-/** dov'è il suo davanti lungo la strada, quando chi corre è in s */
-export const avantiDi = (o: Ostacolo, s: number): number => o.m + (o.m - s) * (TIPI[o.tipo].passo ?? 0);
+/** dov'è il suo davanti lungo il percorso, quando chi vola è in s */
+export const avantiDi = (o: Ostacolo, s: number): number => (o.via ? Math.min(Math.max(o.m, s + 0.5), o.m + lungaDi(o)) : o.m + (o.m - s) * (TIPI[o.tipo].passo ?? 0));
+export const centroDi = (mask: number): number => { let a = 0, n = 0; for (let c = 0; c < CORSIE; c++) if (mask & (1 << c)) { a += xDi(c); n++; } return n ? a / n : 0; };
+/** quanto una corsia occupata tocca davvero: chi vola al centro di quella accanto passa sempre */
+export const mezzoDi = (o: Ostacolo): number => TIPI[o.tipo].mezzo ?? 0.92;
+/** da dove a dove può toccare: chi viene incontro passa più in fretta */
+export const primaDi = (o: Ostacolo): number => o.m - VOLO.mezzo / (1 + (TIPI[o.tipo].passo ?? 0));
+export const dopoDi = (o: Ostacolo): number => o.m + (lungaDi(o) + VOLO.mezzo) / (1 + (TIPI[o.tipo].passo ?? 0));
+/** è sulla strada di chi vola in x, quando è in s? */
+export function inRotta(o: Ostacolo, s: number, x: number, r = mezzoDi(o) + VOLO.fianco): boolean {
+  const d = spostoDi(o, s);
+  for (let c = 0; c < CORSIE; c++) if (o.corsie & (1 << c) && Math.abs(xDi(c) + d - x) < r) return true;
+  return false;
+}
+export const tocca = (o: Ostacolo, s: number, x: number): boolean => s >= primaDi(o) && s <= dopoDi(o) && inRotta(o, s, x);
+/** secondi prima dell'impatto in cui comincia a diventare vero, e in cui è vero del tutto */
+export const VITA = { da: 2.9, a: 1.05 } as const;
+/** quanto è vera una cosa: 0 = scarabocchio, 1 = reale. `v` = velocità di chi vola */
+export function vitaDi(o: Ostacolo, s: number, v: number): number { const t = (o.m - s) / v, u = (VITA.da - t) / (VITA.da - VITA.a); return u <= 0 ? 0 : u >= 1 ? 1 : u; }
 
-// ------------------------------------------------------------------ mosse, punti, combo
+// ------------------------------------------------------------------ vermi
 
-export const MOSSE = {
-  schivata: 80, parkour: 100, tetto: 120, rimbalzo: 130, scivolata: 90, spinta: 120, laterale: 160, volante: 180, atterramento: 160, picchiata: 110, trampolino: 260, involo: 70,
+export type VermeTipo = 'verme' | 'dorato' | 'curativo' | 'gigante';
+export interface Verme { m: number; x: number; tipo: VermeTipo }
+export const VERMI: Record<VermeTipo, { vale: number; punti: number; vita: number; barra: number }> = {
+  verme: { vale: 1, punti: 20, vita: 0, barra: 1 }, dorato: { vale: 3, punti: 500, vita: 0, barra: 4 }, curativo: { vale: 1, punti: 60, vita: 30, barra: 2 }, gigante: { vale: 10, punti: 250, vita: 0, barra: 6 },
+};
+/** quanti piccoli mangiano: con almeno questa parte dei vermi del livello */
+export const PASTI = [0, 0.42, 0.72] as const;
+
+// ------------------------------------------------------------------ punti
+
+/** le cose che danno punti e fanno crescere il moltiplicatore */
+export const GESTI = {
+  fila: 200, schivata: 90, perfetta: 220, filo: 170, bestia: 130, pulito: 300, raro: 120, zigzag: 110, calamita: 600, dono: 80,
 } as const;
-export type Mossa = keyof typeof MOSSE;
-export const COMBO_REGOLE = { attesa: 2.8, sale: 0.5, scende: 1, massimo: 10, metro: 2, bacio: 2000, capo: 500, raccolto: 150 };
+export type Gesto = keyof typeof GESTI;
+export const RISCHIO: Record<Gesto, number> = { fila: 0.2, schivata: 0.3, perfetta: 0.7, filo: 0.6, bestia: 0.4, pulito: 0.5, raro: 0.3, zigzag: 0.3, calamita: 1, dono: 0.2 };
+export const COMBO_REGOLE = { attesa: 4, massimo: 12, metro: 2, nido: 1500, piccolo: 1000, verme: 30, vita: 12, fila: 10, pulito: 12 };
 
-/** Le combo con un nome: la fila esatta di mosse che le fa scattare, e quanto valgono. */
-export const COMBO: readonly { id: string; mosse: readonly Mossa[]; punti: number }[] = [
-  { id: 'primoAppuntamento', mosse: ['parkour', 'scivolata'], punti: 150 },
-  { id: 'cuoreInGola', mosse: ['schivata', 'parkour'], punti: 150 },
-  { id: 'scusiPermesso', mosse: ['schivata', 'spinta'], punti: 180 },
-  { id: 'senzaRancore', mosse: ['spinta', 'laterale'], punti: 260 },
-  { id: 'colpoDiFulmine', mosse: ['parkour', 'volante'], punti: 300 },
-  { id: 'gambeMolli', mosse: ['parkour', 'atterramento'], punti: 280 },
-  { id: 'divanoLetto', mosse: ['rimbalzo', 'picchiata'], punti: 260 },
-  { id: 'farfalleNelloStomaco', mosse: ['rimbalzo', 'involo'], punti: 220 },
-  { id: 'amoreAPrimaVista', mosse: ['trampolino', 'schivata'], punti: 350 },
-  { id: 'tettoCheScotta', mosse: ['tetto', 'picchiata'], punti: 260 },
-  { id: 'serenata', mosse: ['tetto', 'involo'], punti: 240 },
-  { id: 'sottoLeCoperte', mosse: ['picchiata', 'scivolata'], punti: 240 },
-  { id: 'bacioRubato', mosse: ['volante', 'schivata'], punti: 280 },
-  { id: 'gelosia', mosse: ['laterale', 'volante'], punti: 400 },
-  { id: 'lettereMaiSpedite', mosse: ['schivata', 'scivolata', 'schivata'], punti: 380 },
-  { id: 'traslocoInsieme', mosse: ['parkour', 'rimbalzo', 'schivata'], punti: 480 },
-  { id: 'cenaDaiSuoi', mosse: ['parkour', 'spinta', 'parkour'], punti: 480 },
-  { id: 'testimoneDiNozze', mosse: ['atterramento', 'parkour', 'scivolata'], punti: 520 },
-  { id: 'lunaDiMiele', mosse: ['rimbalzo', 'involo', 'picchiata'], punti: 560 },
-  { id: 'crisiDelSettimoAnno', mosse: ['schivata', 'spinta', 'volante'], punti: 600 },
-  { id: 'cadereInPiedi', mosse: ['rimbalzo', 'picchiata', 'trampolino'], punti: 800 },
-  { id: 'lancioDelBouquet', mosse: ['parkour', 'volante', 'scivolata'], punti: 640 },
-  { id: 'finoAllaFine', mosse: ['parkour', 'scivolata', 'parkour', 'scivolata'], punti: 700 },
-  { id: 'tuttaColpaMia', mosse: ['atterramento', 'schivata', 'volante'], punti: 660 },
-  { id: 'nonTiMeriti', mosse: ['laterale', 'parkour', 'schivata'], punti: 620 },
-  { id: 'sposamiDomani', mosse: ['tetto', 'picchiata', 'scivolata'], punti: 700 },
-  { id: 'perSempre', mosse: ['parkour', 'rimbalzo', 'picchiata', 'scivolata'], punti: 1100 },
-  { id: 'unSoloBacio', mosse: ['schivata', 'parkour', 'scivolata', 'volante', 'schivata'], punti: 2000 },
+/** Le combo con un nome: la fila esatta di gesti che le fa scattare, e quanto valgono. */
+export const COMBO: readonly { id: string; gesti: readonly Gesto[]; punti: number }[] = [
+  { id: 'colazione', gesti: ['fila', 'fila'], punti: 250 },
+  { id: 'boccaPiena', gesti: ['fila', 'schivata'], punti: 220 },
+  { id: 'giroLargo', gesti: ['schivata', 'schivata'], punti: 200 },
+  { id: 'crunaDellAgo', gesti: ['filo', 'filo'], punti: 420 },
+  { id: 'perUnaPiuma', gesti: ['perfetta', 'perfetta'], punti: 520 },
+  { id: 'padreDiFamiglia', gesti: ['fila', 'perfetta'], punti: 380 },
+  { id: 'spesaVeloce', gesti: ['zigzag', 'fila'], punti: 300 },
+  { id: 'buonVicinato', gesti: ['bestia', 'bestia'], punti: 340 },
+  { id: 'zooDistratto', gesti: ['bestia', 'schivata', 'bestia'], punti: 560 },
+  { id: 'faccendeDiCasa', gesti: ['schivata', 'fila', 'schivata'], punti: 420 },
+  { id: 'traffico', gesti: ['zigzag', 'filo'], punti: 460 },
+  { id: 'sangueFreddo', gesti: ['filo', 'perfetta'], punti: 620 },
+  { id: 'regaloDiCompleanno', gesti: ['raro', 'fila'], punti: 360 },
+  { id: 'dolceEAmaro', gesti: ['raro', 'schivata'], punti: 300 },
+  { id: 'nervoso', gesti: ['zigzag', 'zigzag'], punti: 320 },
+  { id: 'nienteDaDichiarare', gesti: ['pulito', 'schivata'], punti: 480 },
+  { id: 'casaLontana', gesti: ['pulito', 'fila'], punti: 520 },
+  { id: 'vistaMare', gesti: ['calamita', 'fila'], punti: 700 },
+  { id: 'ordinariaAmministrazione', gesti: ['calamita', 'schivata'], punti: 760 },
+  { id: 'cenaInRitardo', gesti: ['perfetta', 'fila', 'perfetta'], punti: 900 },
+  { id: 'tuttiATavola', gesti: ['fila', 'raro', 'fila'], punti: 880 },
+  { id: 'equilibrista', gesti: ['filo', 'zigzag', 'filo'], punti: 980 },
+  { id: 'leggeDellaGiungla', gesti: ['bestia', 'perfetta', 'bestia'], punti: 1050 },
+  { id: 'giornataNo', gesti: ['schivata', 'perfetta', 'filo', 'bestia'], punti: 1500 },
+  { id: 'mutuoTrentennale', gesti: ['pulito', 'perfetta', 'pulito'], punti: 1800 },
+  { id: 'amoreDiMamma', gesti: ['fila', 'filo', 'perfetta', 'fila'], punti: 2200 },
 ];
+
+/** quanto è alta la parte che si riconosce da lontano, in metri: per le cose piatte è quello che ne sale (fumo, schegge, schizzi) */
+const ALTE: Partial<Record<TipoId, number>> = {
+  crepa: 2.6, voragine: 3, gorgo: 2.4, lastra: 2.2, fiamme: 3.2, buco: 4, vento: 4, frana: 2.6, colonna: 4.5, onda: 4.5, tromba: 8, geyser: 7, fontana: 7, lapilli: 5, nube: 7, valanga: 6, grandine: 5, bufera: 6, tornado: 10, fulmine: 10, grandinata: 5, meteora: 6, solare: 8, detriti: 3,
+  bisonte: 2, cervo: 2.1, orso: 2.4, rinoceronte: 1.9, megattera: 4, squalo: 1.8, polpo: 2.6, albero: 6, alga: 5, deriva: 1.6, scoglio: 2.8, corallo: 2, pino: 6, stalattite: 5, iceberg: 3.6, albero_fuoco: 6, basalto: 4, sradicato: 4, foglie: 3, covone: 1.7, mucca: 2, orso_polare: 2.4, tricheco: 1.8, balena: 4, asteroide_albero: 4, cristallo: 3.4, anello: 2.6, luna: 2,
+};
+export const alteDi = (o: Ostacolo): number => ALTE[o.tipo] ?? 1.5;
