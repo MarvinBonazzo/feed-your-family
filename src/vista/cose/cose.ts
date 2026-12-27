@@ -23,8 +23,8 @@ const PROIETTILI: Record<CorsaId, readonly string[]> = {
   matrimonio: ['l_torta', 'l_stivale'], ufficio: ['l_faldone', 'l_pianta', 'l_sveglia'], supermercato: ['l_melagrana', 'l_vaso', 'l_torta'], condominio: ['l_vaso', 'l_sturalavandini', 'l_stivale', 'l_pianta'], fattoria: ['l_stivale', 'l_melagrana'], aeroporto: ['l_valigia', 'l_faldone', 'l_sveglia'],
   infinita: ['l_torta', 'l_stivale', 'l_vaso', 'l_valigia', 'l_sturalavandini'],
 };
-/** altezza del bordo da segnare: più basso della sagoma, per divani e materassi */
-const SEGNO: Partial<Record<TipoId, number>> = { tavolo: 0.78, bancone: 1.05, transenna: 1.04, barriera: 0.85, cassa: 0.9, divano: 0.84, materasso: 0.47, auto: 0.72, tavolata: 0.79 };
+/** altezza del bordo da segnare: più basso della sagoma, per divani e materassi. Sotto zero = la pancia di ciò che si passa sotto, fino a (valore + 1) metri dal centro */
+const SEGNO: Partial<Record<TipoId, number>> = { tavolo: 0.78, bancone: 1.05, transenna: 1.04, barriera: 0.85, cassa: 0.9, divano: 0.84, materasso: 0.47, auto: 0.72, tavolata: 0.79, scala: -0.96, tubo: -1, tappeto: -1.03 };
 /** divani di altezze diverse: il segno segue lo schienale */
 const SCHIENALE: Record<string, number> = { divano_a: 0.84, divano_b: 0.79, divano_c: 0.9, divano_d: 0.8 };
 const RILASCIO = 2.2, VOLO = 0.85;
@@ -163,6 +163,8 @@ export class Cose {
         q.gruppo.position.set(x, 0, z);
         if (!primo && dt > 0) { q.passo(Math.hypot(vx, vz)); const a = Math.atan2(vx, Math.max(0.2, vz)); q.gruppo.rotation.y += (a - q.gruppo.rotation.y) * Math.min(1, dt * 10); }
         w.x = x; w.z = z;
+        // si voltano a guardare chi arriva; chi ha il telefono in mano se ne accorge tardi
+        q.guarda(p.x, 1.45 + p.y, -(s - this.origine), quando > 0.02 && quando < (w.attrezzo === 'telefono' ? 0.62 : 2.1));
         if (quando < 0.75 && quando > 0) q.viso({ spavento: Math.min(1, (0.75 - quando) * 2.2) });
         this.segni.ombra(x, z, 0.35, 0.3, 0.6, true);
       }
@@ -185,6 +187,7 @@ export class Cose {
         this.segni.ombra(x + lato * l, z - 0.52, 0.35, 0.3, 0.6, true);
       });
       this.segni.ombra(x, z - 0.1, corre * LARGA - 0.8, 0.2, 0.3);
+      for (let i = 0; i < corre; i++) this.segni.frecciaGiu(x + (i - (corre - 1) / 2) * LARGA, z + 1.5, 0.95);
       return;
     }
     g.position.set(x, 0, z);

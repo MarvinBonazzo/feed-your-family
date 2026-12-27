@@ -45,6 +45,11 @@ export class Persona {
   private batte = 1 + Math.random() * 3;
   private lod = -1;
   private vel: Record<string, number> = {};
+  /** testa e collo: verso dove guarda il viso, e quanto ci si è già girati */
+  private occhi: { o: THREE.Object3D; q: THREE.Quaternion; k: number }[] = [];
+  private meta3 = new THREE.Vector3();
+  private attento = 0;
+  private vuole = false;
   private riposo = new Map<THREE.Object3D, { p: THREE.Vector3; q: THREE.Quaternion }>();
   constructor(readonly id: PersonaId, m: Modello) {
     this.corpo = clone(m.scena);
@@ -55,6 +60,8 @@ export class Persona {
       const me = o as THREE.Mesh;
       if (me.isMesh) { const n = /_([12])(?:_\d+)?$/.exec(/pieno|taglio/.test(me.name) ? me.name : (me.parent?.name ?? '')); this.livelli[n ? +n[1] : 0].push(me); if (me.morphTargetInfluences?.length) this.visi.push(me); }
     });
+    this.gruppo.updateMatrixWorld(true);
+    for (const [n, k] of [['neck_01', 0.4], ['head', 0.85]] as const) { const o = this.ossa.get(n); if (o) this.occhi.push({ o, q: o.getWorldQuaternion(new THREE.Quaternion()).invert(), k }); }
     this.mixer = new THREE.AnimationMixer(this.corpo);
     for (const [n, a] of Object.entries(m.clip)) { this.azioni[n] = this.mixer.clipAction(a.c); this.vel[n] = a.vel; }
     this.fai('passo', 0);
@@ -80,16 +87,35 @@ export class Persona {
     this.fai('passo', 0);
     this.azioni.passo.time = Math.random();
     this.viso({});
+    this.attento = 0; this.vuole = false;
     this.lod = -1;
   }
   trasla(d: number): void { this.gruppo.position.z += d; this.crollo?.trasla(d); }
   /** il passo va alla velocità con cui ci si sposta davvero: i piedi non slittano */
   passo(v: number): void { this.azioni.passo?.setEffectiveTimeScale(Math.max(0.25, Math.min(2.4, v / this.vel.passo))); }
   tempo(n: string, t: number): void { const a = this.azioni[n]; if (a) a.time = t; }
+  /** un punto del mondo da guardare, finché `si` */
+  guarda(x: number, y: number, z: number, si: boolean): void { this.meta3.set(x, y, z); this.vuole = si; }
+  private volta(dt: number): void {
+    this.attento += ((this.vuole ? 1 : 0) - this.attento) * Math.min(1, dt * 7);
+    if (this.attento < 0.02) return;
+    this.gruppo.updateMatrixWorld(true);
+    const inv = qa.copy(this.gruppo.quaternion).invert();
+    for (const { o, q, k } of this.occhi) {
+      // dove guarda adesso, nelle coordinate della persona: a riposo il viso è rivolto in avanti
+      o.getWorldQuaternion(qb).premultiply(inv); const ora = va.set(0, 0, 1).applyQuaternion(qc.copy(qb).multiply(q));
+      const d = vb.copy(this.meta3).sub(o.getWorldPosition(vc)).applyQuaternion(inv), piano = Math.hypot(d.x, d.z) || 1, a = Math.max(-1.15, Math.min(1.15, Math.atan2(d.x, d.z))), b = Math.max(-0.4, Math.min(0.3, Math.atan2(d.y, piano)));
+      d.set(Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b));
+      qc.setFromUnitVectors(ora, d); qd.identity().slerp(qc, k * this.attento).multiply(qb);
+      // si torna nelle coordinate dell'osso di sopra
+      o.parent!.getWorldQuaternion(qb).premultiply(inv).invert(); o.quaternion.copy(qb.multiply(qd)); o.updateMatrixWorld(true);
+    }
+  }
   viso(f: Partial<Record<Faccia, number>>): void { Object.assign(this.meta, { spavento: 0, rabbia: 0, sorriso: 0 }, f); }
   colpisci(mossa: THREE.Vector3, urto: THREE.Vector3, alto: number): void { this.crollo = new Crollo(this.corpo, this.ossa, mossa, urto, alto); this.viso({ spavento: 1 }); }
   aggiorna(dt: number, dist: number): void {
     if (this.crollo) this.crollo.passo(dt); else if (dist < 75 || Math.random() < 0.5) this.mixer.update(dt);
+    if (!this.crollo && dist < 40) this.volta(dt);
     const l = dist < 15 ? 0 : dist < 34 ? 1 : 2, q = this.livelli[l].length ? l : l === 0 ? 1 : 2;
     if (q !== this.lod) { this.lod = q; this.livelli.forEach((v, i) => v.forEach((o) => { o.visible = i === q; })); }
     if (q || !this.visi.length) return;
@@ -98,3 +124,4 @@ export class Persona {
     for (const m of this.visi) for (const [k, i] of Object.entries(m.morphTargetDictionary ?? {})) if (k in this.faccia) m.morphTargetInfluences![i] = this.faccia[k as Faccia] * (k === 'battito' ? 1 - this.faccia.spavento : 1);
   }
 }
+const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qd = new THREE.Quaternion();

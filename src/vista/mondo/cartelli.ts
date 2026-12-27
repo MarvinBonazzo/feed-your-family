@@ -118,8 +118,9 @@ export class Cartelli {
       uv.setXY(0, c.u, c.v); uv.setXY(1, c.u + c.du, c.v); uv.setXY(2, c.u, c.v + c.dv); uv.setXY(3, c.u + c.du, c.v + c.dv);
       const mt = new THREE.MeshBasicNodeMaterial({ ...FONDALE });
       mt.colorNode = Fn(() => { const u = attribute('uv', 'vec2') as any, x = texture(this.foglio, vec2(u.x.add(fract(Q.mul(0.5)).mul(2).mul(this.largoFoglio)), u.y)); return vec4(x.rgb, x.a.mul(0.92)); })();
-      const q = new THREE.Mesh(geo, mt), n = cc.length, lato = n === 1 ? 0.35 : (j / (n - 1)) * 2 - 1;
-      q.position.set(lato * 34 + (j % 2 ? 5 : -4), 23 + ((j * 7) % 13), -96 + j);
+      const q = new THREE.Mesh(geo, mt), lato = j % 2 ? 1 : -1;
+      // ai lati e più in basso della barra: in mezzo al cielo ci stanno i punti e le scritte
+      q.position.set(lato * (26 + Math.floor(j / 2) * 15 + g.w * 0.3), 19.5 + ((j * 3) % 5), -96 + j);
       q.userData = { x: q.position.x, y: q.position.y, moto: g.moto ?? 'fermo', f: j * 1.7 };
       q.renderOrder = -14;
       this.quadri.push(q);
@@ -129,7 +130,19 @@ export class Cartelli {
 
   /** di quanti metri il disegno esce dal suo riquadro: sinistra, sopra, destra, sotto. Le misure le fa `strumenti/immagini/sbordi.mjs` */
   private bordo(g: Gag): readonly number[] { const b = (SBORDI as Record<string, Record<string, number[]>>)[this.tema.id]?.[g.id], m = Math.max(g.w, g.h); return b ? b.map((x) => x * m) : [0, 0, 0, 0]; }
-  private pesca(dove: string): number { const m = this.mazzi[dove]; if (!m?.length) return -1; const k = this.caso.int(0, Math.max(0, Math.ceil(m.length / 2) - 1)), g = m.splice(k, 1)[0]; m.push(g); return g; }
+  /** a che metro è comparso l'ultima volta ogni disegno */
+  private visto = new Map<number, number>();
+  /** quello che non si vede da più tempo, con una preferenza per il suo posto naturale: la stessa battuta due volte nello stesso colpo d'occhio non fa ridere */
+  private pesca(dove: string, qui: number): number {
+    let g = -1, voto = -1e9;
+    for (const [d, m] of Object.entries(this.mazzi)) if (d !== 'cielo') for (const k of m) {
+      if (d !== dove && dove === 'vicino' && this.tema.gag[k].w > 5) continue;
+      const v = Math.min(90, qui - (this.visto.get(k) ?? -90 - this.caso.n() * 30)) + (d === dove ? 14 : 0) + this.caso.n() * 9;
+      if (v > voto) { voto = v; g = k; }
+    }
+    if (g >= 0) this.visto.set(g, qui);
+    return g;
+  }
   private metti(g: number, x: number, m: number, scala = 1): void {
     if (g < 0) return;
     this.posti.push({ g, x, y: this.tema.gag[g].su ?? 0, m, scala, verso: 1, fase: this.caso.n() });
@@ -139,15 +152,15 @@ export class Cartelli {
     while (this.finoA < fino) {
       const m = this.finoA, [a, b] = this.larghezza(m), sx = (a - 2.5) * 1.9, dx = (b + 1 - 2.5) * 1.9;
       for (const l of [-1, 1] as const) {
-        const bordo = l < 0 ? sx : dx, v = this.pesca('vicino'), g = this.tema.gag[v], f = this.pesca('lontano'), h = this.tema.gag[f];
+        const bordo = l < 0 ? sx : dx, v = this.pesca('vicino', m), g = this.tema.gag[v], f = this.pesca('lontano', m), h = this.tema.gag[f];
         if (g) this.metti(v, bordo + l * (g.w / 2 + this.caso.fra(0.5, 1.5)), m + this.caso.fra(0, 4) + (l > 0 ? 4 : 0));
         if (h) this.metti(f, bordo + l * (h.w / 2 + this.caso.fra(4.2, 8)), m + this.caso.fra(4, 9));
-        if (this.caso.si(0.55)) { const k = this.pesca('lontano'), q = this.tema.gag[k]; if (q) this.metti(k, bordo + l * (q.w / 2 + this.caso.fra(13, 22)), m + this.caso.fra(0, 10), 1.25); }
+        if (this.caso.si(0.3)) { const k = this.pesca('lontano', m), q = this.tema.gag[k]; if (q) this.metti(k, bordo + l * (q.w / 2 + this.caso.fra(13, 22)), m + this.caso.fra(0, 10), 1.25); }
       }
-      this.finoA += 10.5;
+      this.finoA += 11.5;
     }
   }
-  azzera(): void { this.posti.length = 0; this.finoA = 0; }
+  azzera(): void { this.posti.length = 0; this.visto.clear(); this.finoA = 0; }
   /** `s` di chi corre, `origine` = metri tolti alle coordinate */
   aggiorna(s: number, origine: number, x: number, quadro: number, dt: number): void {
     this.tempo.value += dt;

@@ -355,7 +355,7 @@ export class App implements Palcoscenico {
     if (c.modo === 'sopra' && o) suono.fai(o.tipo === 'auto' ? 'lamiera' : 'passo_legno', 0.6); else suono.fai(`passo_${v.tema.passo}` as Effetto, 0.5, { lato: this.conta % 2 ? 0.12 : -0.12 });
     const d = this.fogliAmbo!.io.aspetti[5];
     // un pizzico di polvere a ogni passo: più si va forte, più resta indietro
-    if (!d.passi && c.modo === 'terra') v.schizzi.fai('sbuffo', 1, p.x + (this.conta % 2 ? 0.12 : -0.12), 0.07, v.origine - p.s + 0.3, { v: new THREE.Vector3(0, 0.5, c.v * 0.12), sparso: 0.35, lato: 0.09 + c.v * 0.004, vita: 0.34, cresce: 1.2 });
+    if (!d.passi && c.modo === 'terra') v.schizzi.fai('sbuffo', 1, p.x + (this.conta % 2 ? 0.12 : -0.12), 0.07, v.origine - p.s + 0.3, { v: new THREE.Vector3(0, 0.5, c.v * 0.12), sparso: 0.35, lato: 0.07 + c.v * 0.003, vita: 0.24, cresce: 1.6 });
     if (d.passi) v.schizzi.fai(d.passi, 1, p.x, p.y + 0.08, v.origine - p.s + 0.25, { sparso: 0.5, lato: 0.24, vita: 0.6 });
     if (d.scia) v.schizzi.fai(d.scia, 1, p.x, p.y + 0.95, v.origine - p.s + 0.4, { v: new THREE.Vector3(0, 0.35, 0.8), sparso: 0.4, lato: 0.26, vita: 0.7 });
   }

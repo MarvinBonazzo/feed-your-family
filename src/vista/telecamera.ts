@@ -27,11 +27,12 @@ export class Telecamera {
   /** campo visivo verticale: in piedi si allarga, perché le corsie devono starci tutte */
   private base(): { fov: number; alta: number; dietro: number; giu: number; avanti: number } {
     const a = this.camera.aspect, u = sat((1.35 - a) / 0.9); // 0 = schermo largo, 1 = telefono dritto
-    return { fov: 56 + 14 * u, alta: 3.05 + 0.85 * u, dietro: 5.1 + 0.95 * u, giu: 1.05 + 0.3 * u, avanti: 8.5 + 1.5 * u };
+    // alta abbastanza da vedere, sopra la testa di chi corre, che cosa arriva nella sua corsia
+    return { fov: 57 + 13 * u, alta: 3.6 + 0.75 * u, dietro: 5.15 + 0.95 * u, giu: 0.95 + 0.25 * u, avanti: 8.2 + 1.5 * u };
   }
   segui(x: number, y: number, z: number, v: number, fase: number, terra: boolean, dt: number): void {
     this.tempo += dt;
-    const b = this.base(), vx = dt > 0 ? (x - this.xPrima) / dt : 0, largo = 0.8, c = this.camera;
+    const b = this.base(), vx = dt > 0 ? (x - this.xPrima) / dt : 0, largo = 0.66, c = this.camera;
     this.xPrima = x;
     this.x = verso(this.x, x * largo, 9, dt);
     this.y = verso(this.y, y * 0.5, y > this.y ? 7 : 11, dt);

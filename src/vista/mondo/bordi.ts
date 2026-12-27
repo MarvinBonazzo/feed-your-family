@@ -6,7 +6,7 @@ import type { CorsaId } from '../../gioco/livelli';
 import { CORSIE, LARGA } from '../../gioco/regole';
 const { Fn, attribute, texture, uniform, varying, vec2, vec3, vec4, fract, floor, mod, sin, smoothstep, abs, mix, length, positionWorld, cameraPosition } = TSL as any;
 
-const PASSO = 5.25, QUANTI = 11, ALTO = 0.72, LATO = 128;
+const PASSO = 3.5, QUANTI = 16, ALTO = 0.78, LATO = 128;
 /** disegnate su un foglietto da 128 punti, coi piedi in basso */
 const COSE: Record<CorsaId, (p: Penna, t: CanvasRenderingContext2D) => void> = {
   // un'alzatina con la candela accesa
@@ -53,7 +53,7 @@ export class Bordi {
     const g = new THREE.BufferGeometry(), p2 = new Float32Array(tratti * 12), a = new Float32Array(tratti * 16), ix: number[] = [];
     for (let i = 0; i < tratti; i++) {
       const r = (k: number): number => { const v = Math.sin((i + 1) * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
-      const l = i % 2 ? 1 : -1, x = l * (4.6 + r(1) * 5.5), y = 0.5 + r(2) * 4.6, largo = 0.018 + r(3) * 0.022, q = Math.hypot(x, y - 2.4), nx = -(y - 2.4) / q, ny = x / q, lungo = 2.2 + r(4) * 3.4;
+      const l = i % 2 ? 1 : -1, x = l * (4.6 + r(1) * 5.5), y = 0.5 + r(2) * 4.6, largo = 0.026 + r(3) * 0.04, q = Math.hypot(x, y - 2.4), nx = -(y - 2.4) / q, ny = x / q, lungo = 3 + r(4) * 5;
       for (let k = 0; k < 4; k++) { const s = k & 1 ? 1 : -1, z = k < 2 ? 0 : 1; p2.set([x + nx * largo * s, y + ny * largo * s, z * lungo], (i * 4 + k) * 3); a.set([r(5), i / tratti, z, s], (i * 4 + k) * 4); }
       ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);
     }
@@ -61,7 +61,7 @@ export class Bordi {
     const ma = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }), S = this.strada, F = this.forza, d = attribute('dato', 'vec4');
     ma.positionNode = Fn(() => { const p = attribute('position', 'vec3'), z = fract(d.x.add(S.div(46))).mul(46).sub(42); return vec3(p.x, p.y.add(sin(p.z.mul(1.7).add(d.x.mul(40))).mul(0.02)), z.add(p.z)); })();
     const vd = varying(d), vz = varying(fract(d.x.add(S.div(46))));
-    ma.fragmentNode = Fn(() => { const punta = smoothstep(0, 0.3, vd.z).mul(smoothstep(1, 0.75, vd.z)), acceso = smoothstep(vd.y.mul(0.8), vd.y.mul(0.8).add(0.2), F), bordo = smoothstep(1, 0.5, abs(vd.w)); return vec4(mix(vec3(0.09, 0.08, 0.1), vec3(0.36, 0.34, 0.42), vd.y), punta.mul(acceso).mul(bordo).mul(smoothstep(0, 0.35, vz)).mul(0.62)); })();
+    ma.fragmentNode = Fn(() => { const punta = smoothstep(0, 0.3, vd.z).mul(smoothstep(1, 0.75, vd.z)), acceso = smoothstep(vd.y.mul(0.8), vd.y.mul(0.8).add(0.2), F), bordo = smoothstep(1, 0.5, abs(vd.w)); return vec4(mix(vec3(0.09, 0.08, 0.1), vec3(0.36, 0.34, 0.42), vd.y), punta.mul(acceso).mul(bordo).mul(smoothstep(0, 0.35, vz)).mul(0.8)); })();
     this.aria = new THREE.Mesh(g, ma); this.aria.frustumCulled = false; this.aria.renderOrder = 5;
     this.gruppo.add(this.paletti, this.aria);
   }

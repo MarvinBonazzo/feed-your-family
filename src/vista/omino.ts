@@ -208,6 +208,8 @@ export class Omino {
       // visto di punta un piede piatto sparisce: si disegna il tallone, mai più corto di così
       const lp = Math.hypot(piede[2][0] - piede[0][0], piede[2][1] - piede[0][1]), corto = Math.min(1, Math.max(0, 1 - lp / 0.17) * 1.8), incontro = pun[2] > cav[2];
       if (corto > 0) for (let i = 0; i < 3; i++) { piede[i][0] += (cav[0] - piede[i][0]) * corto; piede[i][1] += (cav[1] + (incontro ? 0.03 - i * 0.05 : i * 0.065 - 0.075) - piede[i][1]) * corto; if (incontro) piede[i][0] += (pun[0] - cav[0]) * corto * i * 0.4; }
+      // la scarpa sta sempre davanti all'orlo dei pantaloni, anche quando la punta guarda dall'altra parte
+      for (const p of piede) if (p[2] < cav[2] - 0.01) { const k = (cav[2] - 0.01) / p[2]; p[0] *= k; p[1] *= k; p[2] *= k; }
       if (f.scarpa) {
         const s = f.scarpa;
         if (s.alta > 0.02) this.stoffa([mix(cav, gin, s.alta / MISURE.stinco), mix(cav, gin, 0.02)], () => s.largo * 1.02, ZONE.scarpaSu, seme + 3, { orloGiu: false, bias: 0.03 });
@@ -232,7 +234,10 @@ export class Omino {
     this.linea([...schiena, mix(collo, testa, 0.35)], LINEA, NERO, 31);
     const giu = ((): V => { const k = [J('ginocchioS'), J('ginocchioD')], m = mix(k[0], k[1], 0.5), d: V = [m[0] - bac[0], m[1] - bac[1], m[2] - bac[2]], q = Math.hypot(...d) || 1; const s: V = [bac[0] - vita[0], bac[1] - vita[1], bac[2] - vita[2]], sl = Math.hypot(...s) || 1; const e: V = [0, 1, 2].map((i) => (d[i] / q) * 0.6 + (s[i] / sl) * 0.4) as V, el = Math.hypot(...e) || 1; return e.map((x) => x / el) as V; })();
     const sotto = (k: number): V => [bac[0] + giu[0] * k, bac[1] + giu[1] * k, bac[2] + giu[2] * k];
-    if (f.bacino) this.stoffa([mix(bac, vita, f.bacino.su), bac, sotto(f.bacino.giu)], (u) => largo(f.bacino!.largo * (1 - 0.1 * u), f.bacino!.largo * 0.72), davanti ? ZONE.bacinoA : ZONE.bacinoD, 41, { bias: 0.03 });
+    // i mutandoni hanno le gambe, e le gambe seguono le cosce
+    const corti = !!f.bacino && !f.gamba && f.bacino.giu > 0.12, Zb = davanti ? ZONE.bacinoA : ZONE.bacinoD;
+    if (corti) for (const [l, k] of [['S', davanti ? 1 : 0], ['D', davanti ? 0 : 1]] as const) { const h = mix(bac, J(`anca${l}`), 0.8), q = J(`ginocchio${l}`), um = (Zb.u0 + Zb.u1) / 2; this.stoffa([mix(h, q, -0.02), mix(h, q, 0.2), mix(h, q, 0.4)], (u) => 0.165 + 0.03 * u, { u0: k ? um : Zb.u0, u1: k ? Zb.u1 : um, v0: Zb.v0 + (Zb.v1 - Zb.v0) * 0.45, v1: Zb.v1 }, 45 + k, { bias: 0.028, orloSu: false }); }
+    if (f.bacino) this.stoffa([mix(bac, vita, f.bacino.su), bac, sotto(corti ? 0.05 : f.bacino.giu)], (u) => largo(f.bacino!.largo * (1 - 0.1 * u), f.bacino!.largo * 0.72), davanti ? ZONE.bacinoA : ZONE.bacinoD, 41, { bias: 0.03 });
     if (f.gonna) {
       const s = f.gonna, k1 = J('ginocchioS'), k2 = J('ginocchioD'), apre = Math.min(0.5, Math.hypot(k1[0] - k2[0], k1[1] - k2[1]) * 0.75);
       this.stoffa([mix(bac, vita, 0.55), bac, sotto(s.lunga * 0.5), sotto(s.lunga)], (u) => largo(0.27, 0.22) + (s.svasa + apre * (s.lunga > 0.3 ? 0.9 : 0.4)) * u ** 1.3, davanti ? ZONE.gonnaA : ZONE.gonnaD, 43, { bias: 0.075 + sporge(Math.min(1, s.lunga / MISURE.coscia)), colonne: 3 });
@@ -253,6 +258,8 @@ export class Omino {
       this.disco(Omino.verso(braccio[braccio.length - 1], -0.004), 0.043, NERO, undefined, 10);
       if (f.manica) { const m = f.manica, tot = braccio.length - 1, n = Math.max(3, Math.round((tot - 3) * m.lunga) + 1); this.stoffa(braccio.slice(2, 2 + n), (u) => m.su + (m.giu - m.su) * u, l === 'S' ? ZONE.manicaS : ZONE.manicaD, seme + 1, { bias: 0.018, orloSu: false }); }
     }
+    if (this.corda) { const q = mix(J('cavigliaS'), J('cavigliaD'), 0.5), su = pv(...this.corda), m = mix(q, su, 0.5); m[0] += Math.sin(this.tempo * 1.3) * 0.03; this.linea(this.morbida([q, m, su], 5).map((p) => Omino.verso(p, 0.03)), 0.028, tinta('#8d8896'), 131, true); this.disco(Omino.verso(q, -0.05), 0.05, tinta('#8d8896'), 0.035, 10); }
+    if (this.ombrello > 0.01) this.apri(J('manoS'), this.ombrello);
     this.capo(testa, collo, dv(guarda), pv, dt, g);
     if (this.censura > 0) this.scarabocchio(bac, sotto(0.12));
 
@@ -273,6 +280,8 @@ export class Omino {
     const cd = this.dietro(c); this.disco(cd, (R + 0.028 + ALONE) * (cd[2] / c[2]), BIANCO, undefined, 24);
     this.disco(vicino(c, -0.05), R + 0.026, NERO, undefined, 26, 91, 0.018);
     this.disco(vicino(c, -0.03), R - 0.02, BIANCO, undefined, 24, 92, 0.016);
+    // da dietro si vede solo la nuca: niente spicchio bianco, che sembrava una bocca
+    if (av[2] < -0.25 && a.capelli) { this.disco(vicino(c, -0.024), R - 0.006, tinta('#2a2024'), undefined, 24, 93, 0.016); }
     // dallo schermo al mondo: per ciò che pende e deve sentire la gravità
     const W = this.mesh.matrix.elements, mondo = (x: number, y: number, z: number): V => { const p = T(x, y, z); return [W[0] * p[0] + W[4] * p[1] + W[8] * p[2] + W[12], W[1] * p[0] + W[5] * p[1] + W[9] * p[2] + W[13], W[2] * p[0] + W[6] * p[1] + W[10] * p[2] + W[14]]; };
     // ---- faccia, solo se la si vede
@@ -297,11 +306,10 @@ export class Omino {
     if (fc.occhi === 'chiusi') for (const l of [-1, 1]) if (vede(l * 0.5)) this.disco(vicino(F(l * 0.52, -0.2), 0.001), 0.034, tinta('#ffb1bf'), 0.024, 12);
     if (fc.labbra) {
       const m = pv(...(fc.labbra as V)), dx = m[0] - c[0], dy = m[1] - c[1], q = Math.hypot(dx, dy) || 1, ux = dx / q, uy = dy / q, L = (r: number, n: number, z: number): V => vicino([c[0] + ux * r - uy * n, c[1] + uy * r + ux * n, c[2]], z);
-      // le labbra sporgono dal tondo della testa: due morbidi, uno sopra e uno sotto, che arrivano giusti a metà strada
-      const col = tinta(donna ? '#e2334a' : '#d8707a');
-      this.disco(L(R - 0.014, 0, 0.034), 0.038, BIANCO, undefined, 14);
-      for (const n of [-0.019, 0.019]) this.disco(L(R + 0.01, n, 0.036), 0.03, NERO, undefined, 14);
-      for (const n of [-0.019, 0.019]) this.disco(L(R + 0.01, n, 0.04), 0.021, col, undefined, 12);
+      // un bacio da disegno: due labbra morbide che si toccano giuste a metà strada, senza bordo nero
+      const col = tinta(donna ? '#e2334a' : '#e8616f');
+      this.disco(L(R - 0.012, 0, 0.034), 0.034, BIANCO, undefined, 14);
+      for (const n of [-0.013, 0.013]) this.disco(L(R - 0.004, n, 0.038), 0.0185, col, undefined, 12);
     } else if (vede(0)) {
       if (fc.bocca > 0.05) this.disco(F(0, -0.4), 0.026 + fc.bocca * 0.012, NERO, 0.012 + fc.bocca * 0.035, 12);
       else segno([F(-0.17, -0.38), F(0, -0.41), F(0.17, -0.38)], 0.017);
@@ -356,6 +364,22 @@ export class Omino {
       this.stoffa(pp, (u) => largo(0.3, 0.14) + 0.26 * u, ZONE.mantello, 121, { bias: davanti ? -0.16 : 0.12, colonne: 3 });
       this.linea([m(sS, collo, 0.35), m(collo, testa, 0.1), m(sD, collo, 0.35)].map((p) => Omino.verso(p, -0.1)), 0.045, tinta('#b81f36'), 122, true);
     }
+  }
+  /** se c'è, l'omino pende da lì: un punto del mondo */
+  corda: V | null = null;
+  /** 0 chiuso, 1 aperto: contro i lapilli */
+  ombrello = 0;
+  private apri(m: V, k: number): void {
+    const N0 = 24, h = 0.5, r = 0.2 + 0.78 * k, cx = m[0] + 0.1, cy = m[1] + h, z = m[2], su: V[] = [], giu: V[] = [];
+    this.linea([[m[0], m[1] - 0.12, z], [cx, cy, z]].map((p) => Omino.verso(p as V, 0.05)), 0.036, NERO, 133, true);
+    for (let i = 0; i <= N0; i++) { const x = (i / N0) * 2 - 1; su.push(Omino.verso([cx + x * r, cy + 0.36 * k * Math.sqrt(Math.max(0, 1 - x * x)), z], 0.04)); giu.push(Omino.verso([cx + x * r, cy - 0.055 * Math.abs(Math.sin((i / N0) * Math.PI * 4)) + 0.02, z], 0.04)); }
+    const giro = [...su, ...[...giu].reverse(), su[0]];
+    this.linea(giro.map((p) => Omino.verso(p, 0.02)), 0.05 + ALONE * 2, BIANCO, 134, false);
+    this.striscia(su, giu, tinta('#f0415f'), null);
+    // uno spicchio sì e uno no
+    for (const q of [1, 3]) { const a0 = (q * N0) / 4, b0 = a0 + N0 / 4; if (b0 <= N0) this.striscia(su.slice(a0, b0 + 1).map((p) => Omino.verso(p, -0.004)), giu.slice(a0, b0 + 1).map((p) => Omino.verso(p, -0.004)), tinta('#ffd23f'), null); }
+    this.linea(giro.map((p) => Omino.verso(p, -0.008)), 0.028, NERO, 135, false);
+    this.disco(Omino.verso([cx, cy + 0.36 * k + 0.03, z], -0.01), 0.03, NERO, undefined, 10);
   }
   private scarabocchio(a: V, b: V): void {
     const n = Math.max(2, Math.round(26 * this.censura)), pp: V[] = [];

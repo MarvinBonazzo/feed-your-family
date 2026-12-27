@@ -38,6 +38,10 @@ const TUFFO = posa({
   vita: [0, -0.1, 1], torace: [0, -0.2, 1], collo: [0, 0.25, 0.97], omeroS: [-0.3, -0.45, 0.9], omeroD: [0.3, -0.45, 0.9], avamS: [0.12, -0.55, 0.85], avamD: [-0.12, -0.55, 0.85], manoS: [0, -0.4, 0.9], manoD: [0, -0.4, 0.9],
   cosciaS: [-0.14, 0.3, -0.95], cosciaD: [0.14, 0.12, -1], stincoS: [0, 0.62, -0.8], stincoD: [0, 0.35, -0.95], piedeS: [0, 0.6, -0.8], piedeD: [0, 0.3, -1], petto: [0, -0.9, 0.3], h: 0.62,
 });
+const ACCOSCIATO = posa({ // ci si rialza spingendo con una mano, il ginocchio già avanti
+  vita: [0, 0.6, 0.8], torace: [0, 0.5, 0.86], collo: [0, 0.8, 0.6], omeroS: [-0.45, -0.85, 0.2], avamS: [-0.1, -0.95, 0.25], omeroD: [0.5, -0.3, -0.8], avamD: [0.25, 0.5, -0.8],
+  cosciaS: [-0.2, -0.75, -0.62], stincoS: [0, -0.45, -0.9], piedeS: [0, -0.8, 0.5], cosciaD: [0.24, 0.1, 0.97], stincoD: [0.05, -0.98, -0.2], piedeD: [0, 0, 1], h: 0.5,
+});
 const VOLANTE = posa({
   vita: [-0.12, 0.8, -0.55], torace: [-0.18, 0.86, -0.42], collo: [0, 1, 0.05], spallaS: [-0.8, 0, 0.6], spallaD: [0.8, 0, -0.6], omeroS: [-0.75, 0.25, 0.6], avamS: [-0.2, 0.85, 0.5], omeroD: [0.9, 0.12, -0.45], avamD: [0.75, 0.6, -0.3], manoS: [0, 1, 0.2], manoD: [0.4, 1, 0],
   cosciaD: [0.1, 0.28, 0.96], stincoD: [0.02, 0.16, 1], piedeD: [0.1, 0.9, 0.4], cosciaS: [-0.52, -0.12, 0.85], stincoS: [0.42, -0.55, -0.72], piedeS: [0.3, -0.9, 0.1], h: 0.86,
@@ -116,13 +120,17 @@ export class Animatore {
       m.copia(SCIVOLA);
       if (this.lato < 0) m.specchia();
       const u = c.tModo;
-      m.metti('avamD', 0.25 * this.lato, 0.75 + Math.sin(u * 20) * 0.12, -0.6).metti('collo', Math.sin(u * 16) * 0.05, 1, 0);
+      // il terreno fa tremare tutto, il braccio libero cerca l'equilibrio, la gamba davanti rimbalza
+      const br = this.lato > 0 ? 'D' : 'S', scossa = Math.sin(u * 61) * 0.05, onda = Math.sin(u * 15);
+      m.metti(`omero${br}`, 0.6 * this.lato, 0.45 + onda * 0.45, -0.55).metti(`avam${br}`, (0.25 + onda * 0.5) * this.lato, 0.75, -0.6).metti('collo', onda * 0.12 * this.lato, 1, 0.05 + scossa);
+      m.d[OSSO.vita * 3 + 1] += 0.55 * liscio(u / 0.5); m.d[OSSO.torace * 3 + 1] += 0.3 * liscio(u / 0.5);
+      m.d[(this.lato > 0 ? OSSO.cosciaD : OSSO.cosciaS) * 3 + 1] += 0.16 * Math.abs(Math.sin(u * 24)) + scossa;
       if (c.attacca) m.metti(this.lato > 0 ? 'cosciaD' : 'cosciaS', 0.1 * this.lato, 0.34, -1);
-      m.h = SCIVOLA.h + 0.02;
+      m.h = SCIVOLA.h + 0.02 + 0.022 * Math.abs(Math.sin(u * 30));
       // di sbieco, come sulla terra battuta: da dietro si vedono le gambe che aprono la strada
-      m.gira(0, 0, this.lato * 0.75);
+      m.gira(0, 0, this.lato * (1.05 - 0.75 * liscio(u / 0.5)));
       // rialzarsi comincia un attimo prima della fine
-      if (u > 0.5) { this.corsa(this.tmp, v); m.verso(this.tmp, liscio((u - 0.5) / 0.16)); terra = u > 0.56; }
+      if (u > 0.4) { m.verso(ACCOSCIATO, liscio((u - 0.4) / 0.13)); if (u > 0.52) { this.corsa(this.tmp, v); m.verso(this.tmp, liscio((u - 0.52) / 0.16)); } terra = u > 0.56; }
     } else if (c.modo === 'sale') {
       const u = sat(c.tModo / Math.max(0.05, c.sale));
       ripresa('salto').a(0.04 + 0.3 * u, m);
@@ -169,7 +177,7 @@ export class Animatore {
     this.posa.norma();
 
     // ---- il corpo intero: si inclina di lato e in avanti con il suo peso
-    const r = this.rollio.passo(Math.max(-0.42, Math.min(0.42, vx * 0.034)), dt), b = this.becco.passo(terra ? 0.05 + v * 0.0085 : 0, dt), sc = this.schiaccia.passo(0, dt);
+    const r = this.rollio.passo(Math.max(-0.42, Math.min(0.42, vx * 0.034)), dt), b = this.becco.passo(terra ? 0.1 + v * 0.0125 : 0, dt), sc = this.schiaccia.passo(0, dt);
     this.tmp.copia(this.posa).gira(b, r, r * 0.7);
     // cambiando corsia parte prima il busto, le gambe spingono dall'altra parte e la testa resta dritta
     if (terra) {
@@ -205,7 +213,7 @@ export class Animatore {
     const va = (o: OssoId, x: number, y: number, q: number, w: number): void => { const n = i(o), l = Math.hypot(x, y, q); d[n] += (x / l - d[n]) * w; d[n + 1] += (y / l - d[n + 1]) * w; d[n + 2] += (q / l - d[n + 2]) * w; };
     for (const [l, g] of [['S', -1], ['D', 1]] as const) {
       const co = i(`coscia${l}`), st = i(`stinco${l}`), piega = Math.max(0, d[st + 2]), f = liscio((a * -g + 1) / 2), q = (x: number, y: number): number => x + (y - x) * f;
-      d[co] = g * (0.13 + 0.12 * piega); d[st] = g * (0.02 + 0.34 * piega); d[i(`piede${l}`)] = g * (0.16 + 0.3 * piega);
+      d[co] = g * (0.11 + 0.09 * piega); d[st] = g * (0.02 + 0.2 * piega); d[st + 1] += 0.5 * piega; d[i(`piede${l}`)] = g * (0.16 + 0.3 * piega);
       va(`omero${l}`, g * q(0.8, 0.62), q(-0.42, -0.72), q(0.62, -0.42), 0.8);
       va(`avam${l}`, g * q(0.34, 0.16), q(-0.92, 0.9), q(-0.12, -0.5), 0.85);
       va(`mano${l}`, g * q(0.2, 0.05), q(-0.9, 0.95), q(-0.2, -0.3), 0.85);
@@ -214,8 +222,9 @@ export class Animatore {
     va('spallaS', -Math.cos(gs), -0.1 + 0.16 * b, -Math.sin(gs), 1); va('spallaD', Math.cos(gs), -0.1 - 0.16 * b, Math.sin(gs), 1);
     va('ancaS', -Math.cos(ga), -0.1 - 0.12 * b, -Math.sin(ga), 1); va('ancaD', Math.cos(ga), -0.1 + 0.12 * b, Math.sin(ga), 1);
     va('petto', Math.sin(gs), 0, -Math.cos(gs), 1);
-    d[i('vita')] += 0.13 * b; d[i('torace')] -= 0.03 * b; d[i('collo')] -= 0.1 * b;
-    m.h += 0.015 * k;
+    d[i('vita')] += 0.2 * b; d[i('torace')] -= 0.1 * b; d[i('collo')] -= 0.14 * b;
+    // a ogni falcata si vola per un attimo
+    m.h += 0.015 * k + 0.035 * k * Math.abs(Math.sin((this.fase + 0.15) * Math.PI * 2));
     m.norma();
   }
   /** la mossa scelta per questo oggetto, al punto `u` del passaggio */

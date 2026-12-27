@@ -1,11 +1,13 @@
 /** Gli oggetti veri: si caricano una volta sola, poi se ne usano quante copie servono. */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-const { float, mix, normalMap, positionLocal, sin, smoothstep, step, texture, uniform, uv, vec3, vec4, normalLocal } = TSL as any;
+const { abs, float, pow, mix, normalMap, positionLocal, sin, smoothstep, step, texture, uniform, uv, vec3, vec4, normalLocal } = TSL as any;
 import { gltf, immagine } from './gente';
 import { vero } from './materia';
 
 /** Il colore che dice "qui si salta": arancione pennarello, sempre e solo questo. */
+/** blu: qui ci si passa sotto */
+export const ACCENTO_GIU = '#1f5fe0';
 export const ACCENTO = '#ff5a1f';
 const accento = uniform(new THREE.Color(ACCENTO)), base = import.meta.env.BASE_URL + 'modelli/cose/';
 export interface Oggetto { geo: [THREE.BufferGeometry, THREE.BufferGeometry]; mat: THREE.Material; tt: THREE.Texture[] }
@@ -33,13 +35,19 @@ async function carica(nome: string, piena: boolean, salto: number): Promise<Ogge
   m.normalNode = normalMap(texture(n, uv()) as any) as any;
   const col = texture(c, uv()).rgb as any;
   let ruv = t.g as any, met = t.b as any, segno: { colore: any; k: any } | undefined;
-  if (salto) {
+  if (salto < 0) {
+    // la pancia di quello che si passa sotto: blu, come le frecce per terra
+    const p = positionLocal as any, tratto = sin(p.x.mul(37).add(p.y.mul(110)).add(sin(p.x.mul(6)).mul(2.4))).mul(0.5).add(0.5), bordo = sin(p.x.mul(8)).mul(0.012).add(sin(p.x.mul(21).add(1)).mul(0.007));
+    const k = smoothstep(float(salto + 1.012), float(salto + 1), p.y.add(bordo)).mul(float(1).sub(smoothstep(0.88, 1, tratto).mul(0.5))).mul(0.94), b = new THREE.Color(ACCENTO_GIU);
+    segno = { colore: vec3(b.r, b.g, b.b).mul(float(0.85).add(tratto.mul(0.25))), k }; ruv = mix(ruv, float(0.55), k); met = met.mul(float(1).sub(k));
+  }
+  if (salto > 0) {
     // una passata di pennarello sul bordo dove si mettono le mani, tremolante come tutto il resto
-    const p = positionLocal as any, onda = sin(p.x.mul(9)).mul(0.012).add(sin(p.x.mul(23).add(1.3)).mul(0.006)), su = smoothstep(float(salto - 0.1), float(salto - 0.085), p.y.add(onda)), davanti = step(FONDO[nome] ?? -0.34, p.z), alto = step(0.35, (normalLocal as any).y.add((normalLocal as any).z.max(0)));
+    const p = positionLocal as any, onda = sin(p.x.mul(9)).mul(0.012).add(sin(p.x.mul(23).add(1.3)).mul(0.006)), cola = pow(abs(sin(p.x.mul(13.7).add(p.z.mul(5)))), 26).mul(0.1).add(pow(abs(sin(p.x.mul(8.3).add(0.7))), 40).mul(0.16)), su = smoothstep(float(salto - 0.1), float(salto - 0.085), p.y.add(onda).add(cola)), davanti = step(FONDO[nome] ?? -0.34, p.z), alto = step(0.35, (normalLocal as any).y.add((normalLocal as any).z.max(0)));
     const k = su.mul(davanti).mul(alto).mul(nome === 'auto' ? step(p.y, float(salto + 0.07)) : float(1)).mul(0.92);
     // passate storte, una sull'altra: si vede che è pennarello e non una striscia di colore
     const tratto = sin(p.x.mul(41).add(p.z.mul(67)).add(p.y.mul(90)).add(sin(p.x.mul(7)).mul(2.2))).mul(0.5).add(0.5), secco = smoothstep(0.86, 1, tratto);
-    segno = { colore: vec3(accento).mul(float(0.84).add(tratto.mul(0.2))), k: k.mul(float(1).sub(secco.mul(0.55))) }; ruv = mix(ruv, float(0.7), k); met = met.mul(float(1).sub(k));
+    segno = { colore: vec3(accento).mul(float(0.84).add(tratto.mul(0.2))), k: k.mul(float(1).sub(secco.mul(0.55))) }; ruv = mix(ruv, float(0.34), k); met = met.mul(float(1).sub(k));
   }
   vero(m, segno);
   m.colorNode = vec4(col, 1);
@@ -70,10 +78,13 @@ export function striscione(scritta: string, tinta: string, larga: number, basso:
   t.width = 1024; t.height = 256;
   const c = t.getContext('2d')!;
   c.fillStyle = '#efeade'; c.fillRect(0, 0, 1024, 256);
-  c.fillStyle = tinta; c.fillRect(0, 0, 1024, 26); c.fillRect(0, 230, 1024, 26);
+  c.fillStyle = tinta; c.fillRect(0, 0, 1024, 26);
+  // l'orlo di sotto è blu, come le frecce per terra: è lì che si passa
+  c.fillStyle = ACCENTO_GIU; c.beginPath(); c.moveTo(0, 256); for (let i = 0; i <= 32; i++) c.lineTo(i * 32, 206 + Math.sin(i * 1.9) * 6 + (i % 5 === 2 ? 5 : 0)); c.lineTo(1024, 256); c.fill();
+  c.fillStyle = tinta;
   c.font = '900 128px "Arial Black", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const k = Math.min(1, 930 / c.measureText(scritta).width);
-  c.save(); c.translate(512, 132); c.scale(k, 1); c.fillText(scritta, 0, 0); c.restore();
+  c.save(); c.translate(512, 116); c.scale(k, 1); c.fillText(scritta, 0, 0); c.restore();
   // sporco e pieghe del tessuto
   for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(70,55,40,${Math.random() * 0.045})`; const r = 4 + Math.random() * 46; c.beginPath(); c.arc(Math.random() * 1024, Math.random() * 256, r, 0, 7); c.fill(); }
   for (let i = 0; i < 128; i++) { c.fillStyle = `rgba(0,0,0,${0.02 + 0.02 * (i % 2)})`; c.fillRect(i * 8, 0, 1, 256); }
