@@ -4,8 +4,9 @@ import * as TSL from 'three/tsl';
 import { Penna, CARTA } from '../penna';
 import { luci } from '../luci';
 import { via } from '../via';
+import { tramaA } from '../disastri/trama';
 import type { Tema } from './tipi';
-const { Fn, atan, attribute, clamp, float, floor, length, max, mix, normalize, positionLocal, sin, smoothstep, texture, uniform, vec2, vec3, vec4 } = TSL as any;
+const { Fn, atan, attribute, clamp, float, floor, length, max, mix, normalize, positionLocal, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4 } = TSL as any;
 
 export class Cielo {
   readonly mesh: THREE.Mesh;
@@ -14,22 +15,31 @@ export class Cielo {
   readonly velo = uniform(0);
   readonly veloC = uniform(new THREE.Color('#3a3036'));
   private carta = uniform(new THREE.Color(CARTA));
-  private tela = document.createElement('canvas');
-  private tex: THREE.CanvasTexture;
+  /** due giri d'orizzonte: quello di adesso e quello che verrà, ripassato sopra a colpi di pennarello */
+  private fogli: { tela: HTMLCanvasElement; tex: THREE.CanvasTexture }[];
+  private ora = 0;
+  /** quanto si vede del secondo foglio, 0..1 */
+  private secondo = uniform(0);
   private q = new THREE.Quaternion();
   private pronto = false;
   constructor(largo: number) {
-    this.tela.width = largo; this.tela.height = largo / 4;
-    this.tela.getContext('2d');
-    const t = (this.tex = new THREE.CanvasTexture(this.tela));
-    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
+    this.fogli = [0, 1].map(() => {
+      const tela = document.createElement('canvas');
+      tela.width = largo; tela.height = largo / 4; tela.getContext('2d');
+      const tex = new THREE.CanvasTexture(tela);
+      tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
+      return { tela, tex };
+    });
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false });
     m.colorNode = Fn(() => {
       const d = normalize(positionLocal).toVar(), Q = floor(this.quadro);
       // fascia di cinquanta gradi attorno all'orizzonte; sopra e sotto è carta
       // il disegno fa il giro due volte: così le montagne restano montagne lontane
       const u = atan(d.x, d.z.negate()).div(Math.PI).add(0.5), el = d.y.div(max(length(d.xz), float(0.001))), v = el.mul(0.8).add(0.35);
-      const c = texture(this.tex, vec2(u.add(sin(Q.mul(2.1).add(v.mul(30))).mul(0.0004)), clamp(v, 0.004, 0.996))).level(0).rgb, k = smoothstep(0.995, 0.93, v).mul(smoothstep(0.0, 0.05, v));
+      const dove = vec2(u.add(sin(Q.mul(2.1).add(v.mul(30))).mul(0.0004)), clamp(v, 0.004, 0.996)), [A, B] = this.fogli, S = this.secondo as any;
+      const mano = tramaA(vec2(u.mul(5).add(v.mul(1.3)), v.mul(1.1).sub(u.mul(2))), 0).r.mul(0.55).add(tramaA(vec2(u.mul(26).add(v.mul(9)), v.mul(1.4).sub(u.mul(1.5))), 1).r.mul(0.45));
+      const g = smoothstep(0, 0.07, S.mul(1.14).sub(clamp(mano.sub(0.2).div(0.6), 0, 1))).mul(step(0.001, S)).max(step(0.999, S));
+      const c = mix(texture(A.tex, dove).level(0).rgb, texture(B.tex, dove).level(0).rgb, g), k = smoothstep(0.995, 0.93, v).mul(smoothstep(0.0, 0.05, v));
       const base = mix(this.carta as any, c, k).toVar(), l = (luci.giorno as any).add(luci.lampo);
       base.mulAssign(l);
       return vec4(clamp(mix(base, this.veloC as any, (this.velo as any).mul(smoothstep(-0.5, 0.35, d.y).mul(0.5).add(0.5))), 0, 1), 1);
@@ -37,15 +47,21 @@ export class Cielo {
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 32), m);
     this.mesh.frustumCulled = false; this.mesh.renderOrder = -40;
   }
-  tema(t: Tema): void {
-    const c = this.tela.getContext('2d')!, k = this.tela.width / 4096;
+  private disegna(i: number, t: Tema): void {
+    const F = this.fogli[i], c = F.tela.getContext('2d')!, k = F.tela.width / 4096;
     c.save(); c.setTransform(k, 0, 0, k, 0, 0);
     c.fillStyle = CARTA; c.fillRect(0, 0, 4096, 1024);
     t.cielo(new Penna(c, 23, 7, '#5a5563', 2), 4096, 1024);
     c.restore();
-    this.tex.needsUpdate = true;
-    this.carta.value.set(CARTA);
+    F.tex.needsUpdate = true;
   }
+  /** cambia di colpo */
+  tema(t: Tema): void { this.disegna(this.ora, t); this.secondo.value = this.ora; }
+  /** prepara il cielo che verrà, senza mostrarlo */
+  poi(t: Tema): void { this.disegna(1 - this.ora, t); }
+  /** quanto si è passati nel cielo che verrà, 0..1 */
+  passa(u: number): void { this.secondo.value = this.ora ? 1 - u : u; }
+  passato(): void { this.ora = 1 - this.ora; this.secondo.value = this.ora; }
   azzera(): void { this.pronto = false; }
   aggiorna(camera: THREE.Camera, quadro: number, dt: number): void {
     // resta un poco indietro: la curva si sente prima nella pancia che negli occhi
@@ -54,6 +70,6 @@ export class Cielo {
     this.mesh.position.copy(camera.position);
     this.quadro.value = quadro;
   }
-  libera(): void { this.tex.dispose(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+  libera(): void { for (const f of this.fogli) f.tex.dispose(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
 export { attribute, vec3, mix };

@@ -43,6 +43,7 @@ export class Palco {
   /** scala in più, cambiata al volo se non si sta nei tempi */
   scala = 1;
   private catena: THREE.RenderPipeline | null = null;
+  private passata: { renderTarget: THREE.RenderTarget } | null = null;
   private lenti = 0;
   private bravi = 0;
   private media = 16;
@@ -72,6 +73,7 @@ export class Palco {
   private monta(): void {
     const p = pass(this.scena, this.camera, { samples: this.q.campioni }), t = p.getTextureNode();
     const { corsa, botta } = this;
+    this.passata = p as unknown as { renderTarget: THREE.RenderTarget };
     this.catena = new THREE.RenderPipeline(this.renderer);
     this.catena.outputNode = Fn(() => {
       const uv = screenUV, centro = vec2(0.5, 0.4), d = uv.sub(centro), r = d.mul(vec2(1.15, 1)).length();
@@ -93,6 +95,16 @@ export class Palco {
   }
   /** aspetta che la scheda video abbia finito quello che le si è chiesto */
   async finito(): Promise<void> { const d = (this.renderer.backend as { device?: GPUDevice }).device; if (d) await d.queue.onSubmittedWorkDone(); }
+  /** Fa preparare alla scheda video i programmi di una cosa nuova, un poco per fotogramma, mentre si continua a volare: quando comparirà sarà pronta. */
+  async compila(o: THREE.Object3D): Promise<void> {
+    const r = this.renderer as unknown as { _callDepth: number; getRenderTarget(): THREE.RenderTarget | null; setRenderTarget(t: THREE.RenderTarget | null): void; compileAsync(o: THREE.Object3D, c: THREE.Camera, s: THREE.Scene): Promise<void> }, giu = r.getRenderTarget(), vede = o.visible;
+    // le stesse condizioni del disegno vero, altrimenti il programma pronto sarebbe un altro
+    if (this.passata) { r.setRenderTarget(this.passata.renderTarget); r._callDepth++; }
+    o.visible = true;
+    let p: Promise<void>;
+    try { p = r.compileAsync(o, this.camera, this.scena); } finally { o.visible = vede; if (this.passata) { r.setRenderTarget(giu); r._callDepth--; } }
+    await p;
+  }
   disegna(): void { if (this.catena) this.catena.render(); else this.renderer.render(this.scena, this.camera); }
 
   /** Tiene d'occhio i tempi: se il telefono arranca toglie punti, se avanza tempo li rimette. */

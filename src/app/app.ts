@@ -122,11 +122,12 @@ export class App implements Palcoscenico {
   private async copri(): Promise<void> { this.velo.classList.remove('via'); suono.fai('foglio', 0.8); await dorme(300); }
 
   // ---------------------------------------------------------------- caricamenti
-  private carica(id: CorsaId, fatto?: (u: number) => void): Promise<void> {
+  private carica(id: CorsaId, fatto?: (u: number) => void, inVolo = false): Promise<void> {
     const a = id === 'infinita' ? AMBIENTI[0] : id;
-    let p = this.caricati.get(a);
+    // in volo si ripassa comunque: ciò che è già arrivato dalla rete magari non è ancora stato preparato per la scheda video
+    let p = inVolo ? undefined : this.caricati.get(a);
     if (!p) {
-      const prova = async (): Promise<void> => { for (let i = 0; ; i++) try { await this.vista.prepara(tipiDi(a), (n, tutti) => fatto?.(n / tutti)); return; } catch (e) { if (i > 3) throw e; await dorme(700 * (i + 1)); } };
+      const prova = async (): Promise<void> => { for (let i = 0; ; i++) try { await this.vista.prepara(tipiDi(a), (n, tutti) => fatto?.(n / tutti), inVolo); return; } catch (e) { if (i > 3) throw e; await dorme(700 * (i + 1)); } };
       this.caricati.set(a, (p = prova()));
       p.catch(() => this.caricati.delete(a));
     }
@@ -134,11 +135,12 @@ export class App implements Palcoscenico {
   }
   /** nel volo infinito il prossimo ambiente si prepara mentre si vola in quello di adesso */
   private avanti(c: Volo): void {
-    const n = Math.floor((c.s + TAPPA * 0.75) / TAPPA);
+    const n = Math.floor((c.s + TAPPA * 0.65) / TAPPA);
     if (n <= this.visti) return;
     this.visti = n;
     const a = ambienteDi('infinita', n * TAPPA + 1);
-    void this.carica(a).catch(() => undefined);
+    void this.carica(a, undefined, true).catch(() => undefined);
+    this.scaldati.add(a);
     suono.precarica(a);
   }
 

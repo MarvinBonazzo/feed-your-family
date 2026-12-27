@@ -61,9 +61,9 @@ export class Quinte {
   /** i cartelli si riscrivono nell'altra lingua */
   parla(l: Lingua): void { this.lingua = l; for (const a of this.album.values()) { this.gruppo.remove(a.stuolo.mesh); a.stuolo.libera(); } this.album.clear(); this.temi.length = 0; }
   /** prepara i disegni di un ambiente; falso quando sono pronti */
-  prepara(t: Tema, ms = 1e9): boolean {
+  prepara(t: Tema, ms = 1e9, compila?: (o: THREE.Object3D) => void): boolean {
     let a = this.album.get(t.id);
-    if (!a) { this.album.set(t.id, (a = new Album(t, this.lato, this.lingua))); this.gruppo.add(a.stuolo.mesh); this.temi.push(t); }
+    if (!a) { this.album.set(t.id, (a = new Album(t, this.lato, this.lingua))); this.gruppo.add(a.stuolo.mesh); if (!this.temi.includes(t)) this.temi.push(t); compila?.(a.stuolo.mesh); }
     return a.prepara(ms);
   }
   scarta(id: string): void { const a = this.album.get(id); if (!a) return; this.gruppo.remove(a.stuolo.mesh); a.libera(); this.album.delete(id); this.posti = this.posti.filter((q) => this.temi[q.tema].id !== id); }
@@ -104,7 +104,7 @@ export class Quinte {
       if (q.dove !== 'gigante') q.scappa += vicino * dt * 5;
       const scatti = (z: number, n: number): number => Math.floor(z * n) / n;
       const rot = (G.moto === 'dondola' ? Math.sin(scatti(w, 3)) * 0.09 : G.moto === 'gira' ? scatti(t * 1.7 + f, 4) : 0) + Math.sin(quadro * 2.1 + f) * 0.05 * (this.trema + vicino), salto = (G.moto === 'salta' ? Math.abs(Math.sin(scatti(w, 4))) * 0.32 : 0) + Math.abs(Math.sin(t * 13 + f)) * 0.5 * Math.min(1, vicino * 1.5) + Math.abs(Math.sin(quadro * 1.7 + f)) * 0.25 * this.trema, k = G.moto === 'pulsa' ? 1 + Math.sin(scatti(w, 4)) * 0.05 : 1;
-      const x = q.x + (G.moto === 'passeggia' ? Math.sin(t * 0.55 + f) * 1.3 : 0) + Math.sign(q.x) * q.scappa, y = q.y > -900 ? q.y : quotaSuolo(x, via.stretto(q.m), tm.sponde, 0) - 0.2, h = G.h * k * 1.1, l = G.w * k * 1.1;
+      const x = q.x + (G.moto === 'passeggia' ? Math.sin(t * 0.55 + f) * 1.3 : 0) + Math.sign(q.x) * q.scappa, y = q.y > -900 ? q.y : quotaSuolo(x, q.m, via.stretto(q.m)) - 0.2, h = G.h * k * 1.1, l = G.w * k * 1.1;
       via.punto(q.m, x, y + salto + h * 0.46, this.p);
       via.punto(q.m, x, y + salto + h * 0.46 + 1, this.su).sub(this.p);
       const inc = Math.atan2(-this.su.dot(this.r), this.su.dot(this.u));

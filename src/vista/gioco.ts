@@ -11,6 +11,7 @@ import { luci } from './luci';
 import { via } from './via';
 import { Telecamera } from './telecamera';
 import { suoloU, Terreno } from './mondo/terreno';
+import type { Percorso } from '../gioco/volo';
 import { Cielo } from './mondo/cielo';
 import { Quinte } from './mondo/quinte';
 import type { Lingua, Tema } from './mondo/tipi';
@@ -97,26 +98,52 @@ export class VistaVolo {
   vetrina: 'niente' | 'nido' = 'niente';
   parla(l: Lingua): void { this.quinte.parla(l); this.nido.parla(l); const a = this.temaOra; this.temaOra = ''; if (a) { this.indossa(a); this.nido.prepara(a); } }
   indossaVestiti(t: Tenuta): void { this.cucito = vesti(t); this.eroe.aspetto = { ...ASPETTO, ...this.cucito.aspetto }; }
+  /** il cambio d'ambiente del volo infinito: a pezzetti, un lavoro per fotogramma, mentre si vola ancora in quello di prima */
+  private viene: { a: Ambiente; m: number; passo: number } | null = null;
+  private cambia(p: Percorso, s: number): void {
+    const v = this.viene;
+    if (!v) {
+      const a = p.ambiente(s + 330);
+      if (a === this.temaOra) return;
+      if (p.ambiente(s) === a) { this.indossa(a); return; }
+      let m = s; while (p.ambiente(m) !== a) m += 1;
+      this.viene = { a, m: Math.round(m), passo: 0 };
+      return;
+    }
+    const t = this.temi[v.a] ?? Object.values(this.temi)[0]!;
+    if (v.passo === 0) { if (!this.quinte.prepara(t, 2, (o) => void this.palco.compila(o).catch(() => undefined))) v.passo = 1; }
+    else if (v.passo === 1) { this.cielo.poi(t); v.passo = 2; }
+    else if (v.passo === 2) { this.nido.prepara(v.a); v.passo = 3; }
+    else if (v.passo === 3) { this.terreno.poi(t, v.m); v.passo = 4; }
+    else if (v.passo === 4) {
+      this.cielo.passa(Math.min(1, Math.max(0, (s - v.m + 150) / 170)));
+      if (s > v.m + 70) { this.terreno.passato(); this.cielo.passato(); const via2 = this.temaOra; this.temaOra = v.a; this.viene = null; if (via2) this.quinte.scarta(via2); }
+    }
+  }
   private indossa(a: Ambiente): void {
     if (a === this.temaOra) return;
     const t = this.temi[a] ?? Object.values(this.temi)[0]!;
-    this.temaOra = a;
+    this.temaOra = a; this.viene = null;
     this.terreno.tema(t); this.cielo.tema(t); this.quinte.prepara(t);
   }
+  private caldi = new WeakSet<THREE.Object3D>();
   /** carica tutto quello che si incontrerà */
-  async prepara(tipi: Iterable<TipoId>, passo?: (fatti: number, tutti: number) => void): Promise<void> {
+  async prepara(tipi: Iterable<TipoId>, passo?: (fatti: number, tutti: number) => void, inVolo = false): Promise<void> {
     const tt = new Set(tipi), ids = Compagnia.cose(tt); let n = 0;
     for (const t of tt) for (const c of COSE_CAL[t] ?? []) ids.add(c);
-    await Promise.all([this.disastri.carica(), this.compagnia.prepara(ids, () => passo?.(++n, ids.size))]);
-    this.disastri.prepara(tt);
+    const compila = (o: THREE.Object3D): Promise<void> => this.palco.compila(o);
+    const disastri = async (): Promise<void> => { await this.disastri.carica(); this.disastri.prepara(tt); for (const o of [...this.disastri.gruppo.children]) if (!this.caldi.has(o)) { this.caldi.add(o); await compila(o).catch(() => undefined); } };
+    const cose = (): Promise<void> => this.compagnia.prepara(ids, () => passo?.(++n, ids.size), compila, inVolo);
+    // in volo una cosa alla volta, perché non se ne accorga nessuno; all'inizio tutte insieme, perché si aspetti meno
+    if (inVolo) { await cose(); await disastri(); } else await Promise.all([cose(), disastri()]);
   }
-  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); this.disastri.azzera(); this.gigante.azzera(); this.festa.azzera(); this.scia.azzera(); this.mucchio = this.calore = this.pericolo = 0; this.molt = 1; this.cielo.velo.value = 0; this.tNido = this.tPerso = 0; this.nido.azzera(); this.nido.prepara(p.volo.p.ambiente(p.volo.p.lungo)); }
+  nuova(p: Partita): void { if (this.viene) this.temaOra = ''; this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); this.disastri.azzera(); this.gigante.azzera(); this.festa.azzera(); this.scia.azzera(); this.mucchio = this.calore = this.pericolo = 0; this.molt = 1; this.cielo.velo.value = 0; this.tNido = this.tPerso = 0; this.nido.azzera(); this.nido.prepara(p.volo.p.ambiente(p.volo.p.lungo)); }
 
   aggiorna(p: Partita, dt: number): void {
     const c = p.volo, { palco, eroe } = this, s = p.s;
     this.t += dt; this.tq += dt;
     if (this.tq > 1 / 7) { this.tq %= 1 / 7; this.quadro++; palco.tremito = this.quadro; }
-    this.indossa(c.p.ambiente(s));
+    this.cambia(c.p, s);
     via.aggiorna(p.tracciato, s);
     luci.inizia();
     for (const e of p.eventi) {

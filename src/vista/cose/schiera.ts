@@ -58,6 +58,8 @@ export class Schiera {
   private geo: THREE.InstancedBufferGeometry[] = [];
   private mat: THREE.Material[] = [];
   n = 0;
+  /** la scheda video ha già i suoi programmi */
+  calda = false;
   constructor(readonly c: Cosa, readonly pelle: Pelle, readonly max: number, o: { gusci: number; ombre: boolean; fini: boolean }) {
     this.dati = new Float32Array(max * PASSO);
     this.buf = new THREE.InstancedInterleavedBuffer(this.dati, PASSO, 1); this.buf.setUsage(THREE.DynamicDrawUsage);

@@ -134,16 +134,24 @@ export class Compagnia {
   constructor(readonly q: Qualita) { this.gruppo.add(this.ombre.mesh); }
   static cose(tipi: Iterable<TipoId>): Set<string> { const s = new Set<string>(); for (const t of tipi) for (const c of COSE_DI[t]?.cose ?? []) s.add(c); return s; }
   /** carica quello che serve e costruisce le schiere; chiama `passo` a ogni cosa pronta */
-  async prepara(ids: ReadonlySet<string>, passo?: () => void): Promise<void> {
-    const piena = this.q.id !== 'bassa';
-    await Promise.all([...ids].map(async (id) => {
-      if (this.schiere.has(id)) return passo?.();
+  async prepara(ids: ReadonlySet<string>, passo: (() => void) | undefined, compila: (o: THREE.Object3D) => Promise<void>, inVolo: boolean): Promise<void> {
+    const piena = this.q.id !== 'bassa', una = async (id: string): Promise<void> => {
+      const gia = this.schiere.get(id);
+      if (gia) { if (!gia.calda) { gia.calda = true; await compila(gia.gruppo).catch(() => undefined); if (inVolo) this.nuove.push(gia); } return passo?.(); }
       const pelle = PELLI[id] ?? { asse: 'lato' as const }, c = await cosa(pelle.da ?? id, piena);
-      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, /^(sasso|grandine|lastrone|lapillo)$/.test(id) ? 72 : 24, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); this.schiere.set(id, s); this.gruppo.add(s.gruppo); }
+      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, /^(sasso|grandine|lastrone|lapillo)$/.test(id) ? 72 : 24, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); s.calda = true; await compila(s.gruppo).catch(() => undefined); this.schiere.set(id, s); this.gruppo.add(s.gruppo); if (inVolo) this.nuove.push(s); }
       passo?.();
-    }));
+    };
+    // all'inizio tutte insieme; in volo una alla volta
+    if (inVolo) for (const id of ids) await una(id); else await Promise.all([...ids].map(una));
   }
-  inizia(t: number, quadro: number): void { quadroU.value = quadro; tempoU.value = t; for (const s of this.schiere.values()) s.inizia(); this.ombre.inizia(); }
+  /** appena arrivate in volo: una alla volta si disegnano grandi zero, così anche la loro ombra ha il programma pronto */
+  private nuove: Schiera[] = [];
+  private conta = 0;
+  inizia(t: number, quadro: number): void {
+    quadroU.value = quadro; tempoU.value = t; for (const s of this.schiere.values()) s.inizia(); this.ombre.inizia();
+    if (this.nuove.length && ++this.conta % 8 === 0) this.nuove.shift()!.metti(this.M.makeScale(0, 0, 0), 1, 0, 0.5, 0);
+  }
   fine(): void { for (const s of this.schiere.values()) s.fine(); this.ombre.fine(); }
   fuoco(q: Istante, m: number, x: number, y: number, alta: number, forza: number): void { const f = forza * liscio(0.35, 0.8, q.vita) * (q.esito === ESITO.sciolto || q.esito === ESITO.spazzato ? Math.max(0, 1 - q.dopo * 3) : 1); if (f > 0.02) this.fiamma(m, x, y, alta, f, q.o.seme * 100 + x * 3 + y * 7); }
 
