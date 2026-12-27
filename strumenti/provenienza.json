@@ -52,7 +52,7 @@
   "eyelashes01",
   "middleage_caucasian_male",
   "shoes03",
-  "short02",
+  "short04",
   "teeth_base",
   "toigo_suit_with_dinner_jacket"
  ],
@@ -61,7 +61,7 @@
   "eyelashes01",
   "middleage_caucasian_male",
   "shoes03",
-  "short02",
+  "short04",
   "teeth_base",
   "toigo_suit_with_dinner_jacket"
  ],
@@ -131,23 +131,23 @@
   "young_african_female"
  ],
  "distratta": [
-  "bob01",
   "eyebrow011",
   "eyelashes01",
   "female_elegantsuit01",
   "middleage_african_female",
   "spamrakuen_sagerfrogs_glasses_01",
   "teeth_base",
+  "toigo_blunt_bob",
   "toigo_flats"
  ],
  "distratta_t": [
-  "bob01",
   "eyebrow011",
   "eyelashes01",
   "female_elegantsuit01",
   "middleage_african_female",
   "spamrakuen_sagerfrogs_glasses_01",
   "teeth_base",
+  "toigo_blunt_bob",
   "toigo_flats"
  ],
  "distratto": [
@@ -187,9 +187,9 @@
   "eyebrow008",
   "eyelashes01",
   "fedora01",
+  "grinsegold_beard_sigmund_wip",
   "male_casualsuit01",
   "old_caucasian_male",
-  "rehmanpolanski_beard_viking",
   "short04",
   "teeth_base"
  ],
@@ -198,9 +198,9 @@
   "eyebrow008",
   "eyelashes01",
   "fedora01",
+  "grinsegold_beard_sigmund_wip",
   "male_casualsuit01",
   "old_caucasian_male",
-  "rehmanpolanski_beard_viking",
   "short04",
   "teeth_base"
  ],
@@ -244,7 +244,7 @@
   "polyhaven.com/a/alarm_clock_01"
  ],
  "l_torta": [
-  "polyhaven.com/a/carrot_cake"
+  "polyhaven.com/a/strawberry_chocolate_cake"
  ],
  "l_valigia": [
   "polyhaven.com/a/vintage_suitcase"
@@ -259,22 +259,26 @@
   "modelli originali"
  ],
  "nonna": [
-  "bob02",
   "eyebrow012",
   "eyelashes01",
-  "mindfront_kimono",
   "old_asian_female",
+  "rehmanpolanski_hair_bun_brown",
+  "spamrakuen_tbm_glasses_frames_01",
   "teeth_base",
-  "toigo_ballet_flats_with_flowers"
+  "toigo_fisherman_sweater",
+  "toigo_flats",
+  "toigo_long_full_skirt"
  ],
  "nonna_t": [
-  "bob02",
   "eyebrow012",
   "eyelashes01",
-  "mindfront_kimono",
   "old_asian_female",
+  "rehmanpolanski_hair_bun_brown",
+  "spamrakuen_tbm_glasses_frames_01",
   "teeth_base",
-  "toigo_ballet_flats_with_flowers"
+  "toigo_fisherman_sweater",
+  "toigo_flats",
+  "toigo_long_full_skirt"
  ],
  "pendola": [
   "polyhaven.com/a/cardboard_box_01",
@@ -379,8 +383,8 @@
  "zio": [
   "eyebrow008",
   "eyelashes01",
-  "grinsegold_beard_sigmund_wip",
   "old_caucasian_male",
+  "rehmanpolanski_moustache_viking",
   "shoes01",
   "short04",
   "teeth_base",
@@ -389,8 +393,8 @@
  "zio_t": [
   "eyebrow008",
   "eyelashes01",
-  "grinsegold_beard_sigmund_wip",
   "old_caucasian_male",
+  "rehmanpolanski_moustache_viking",
   "shoes01",
   "short04",
   "teeth_base",

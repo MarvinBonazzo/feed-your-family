@@ -18,7 +18,7 @@ Alleggeriti, ricotti e in parte combinati fra loro con Blender.
 | [binder_notebook](https://polyhaven.com/a/binder_notebook) <!-- polyhaven.com/a/binder_notebook --> | DaDrood | l_faldone |
 | [brass_candleholders](https://polyhaven.com/a/brass_candleholders) <!-- polyhaven.com/a/brass_candleholders --> | Tina | tavolata |
 | [cardboard_box_01](https://polyhaven.com/a/cardboard_box_01) <!-- polyhaven.com/a/cardboard_box_01 --> | Rahul Chaudhary | pendola, scatola |
-| [carrot_cake](https://polyhaven.com/a/carrot_cake) <!-- polyhaven.com/a/carrot_cake --> | Greg Zaal, James Ray Cock | tavolata, l_torta |
+| [carrot_cake](https://polyhaven.com/a/carrot_cake) <!-- polyhaven.com/a/carrot_cake --> | Greg Zaal, James Ray Cock | tavolata |
 | [ceramic_vase_01](https://polyhaven.com/a/ceramic_vase_01) <!-- polyhaven.com/a/ceramic_vase_01 --> | James Ray Cock | l_vaso |
 | [chinese_cabinet](https://polyhaven.com/a/chinese_cabinet) <!-- polyhaven.com/a/chinese_cabinet --> | Kirill Sannikov | armadio_c |
 | [concrete_road_barrier](https://polyhaven.com/a/concrete_road_barrier) <!-- polyhaven.com/a/concrete_road_barrier --> | Amal Kumar | barriera_a |
@@ -38,7 +38,7 @@ Alleggeriti, ricotti e in parte combinati fra loro con Blender.
 | [rubber_boots](https://polyhaven.com/a/rubber_boots) <!-- polyhaven.com/a/rubber_boots --> | L | l_stivale |
 | [sofa_02](https://polyhaven.com/a/sofa_02) <!-- polyhaven.com/a/sofa_02 --> | Kirill Sannikov | divano_b |
 | [sofa_03](https://polyhaven.com/a/sofa_03) <!-- polyhaven.com/a/sofa_03 --> | Fran Calvente | divano_d |
-| [strawberry_chocolate_cake](https://polyhaven.com/a/strawberry_chocolate_cake) <!-- polyhaven.com/a/strawberry_chocolate_cake --> | Kuutti Siitonen | tavolata |
+| [strawberry_chocolate_cake](https://polyhaven.com/a/strawberry_chocolate_cake) <!-- polyhaven.com/a/strawberry_chocolate_cake --> | Kuutti Siitonen | tavolata, l_torta |
 | [vintage_grandfather_clock_01](https://polyhaven.com/a/vintage_grandfather_clock_01) <!-- polyhaven.com/a/vintage_grandfather_clock_01 --> | Yann Kervran, James Ray Cock | pendola |
 | [vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) <!-- polyhaven.com/a/vintage_suitcase --> | Maximilian Schuster | pendola, l_valigia |
 | [wine_bottles_01](https://polyhaven.com/a/wine_bottles_01) <!-- polyhaven.com/a/wine_bottles_01 --> | Rico Cilliers, Jurita Burger | tavolata |
@@ -53,8 +53,6 @@ In due file (`elvs_unkempt_french_braid`, `grinsegold_beard_sigmund_wip`) è rim
 | Pezzo | Autore | Pacchetto | Pagina |
 |---|---|---|---|
 | `afro01` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
-| `bob01` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
-| `bob02` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `culturalibre_male_boots` | culturalibre | [shoes01](https://static.makehumancommunity.org/assets/assetpacks/shoes01.html) | http://www.makehumancommunity.org/node/2548 |
 | `elvs_crude_t-shirt_male` | Elvaerwyn | [shirts01](https://static.makehumancommunity.org/assets/assetpacks/shirts01.html) | http://www.makehumancommunity.org/node/1416 |
 | `elvs_unkempt_french_braid` | Elvaerwyn | [hair01](https://static.makehumancommunity.org/assets/assetpacks/hair01.html) | http://www.makehumancommunity.org/node/1334 |
@@ -84,13 +82,11 @@ In due file (`elvs_unkempt_french_braid`, `grinsegold_beard_sigmund_wip`) è rim
 | `middleage_asian_female` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `middleage_asian_male` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `middleage_caucasian_male` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
-| `mindfront_kimono` | Mindfront | [dress01](https://static.makehumancommunity.org/assets/assetpacks/dress01.html) | http://www.makehumancommunity.org/node/3171 |
 | `old_asian_female` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `old_caucasian_female` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `old_caucasian_male` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `onlytheghosts_old_eurasian_male` | OnlyTheGhosts | [skins02](https://static.makehumancommunity.org/assets/assetpacks/skins02.html) | http://www.makehumancommunity.org/node/1581 |
 | `ponytail01` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
-| `rehmanpolanski_beard_viking` | RehmanPolanski | [bodyparts05](https://static.makehumancommunity.org/assets/assetpacks/bodyparts05.html) | http://www.makehumancommunity.org/node/2614 |
 | `rehmanpolanski_hair_bun_brown` | RehmanPolanski | [hair01](https://static.makehumancommunity.org/assets/assetpacks/hair01.html) | http://www.makehumancommunity.org/node/2477 |
 | `rehmanpolanski_moustache_viking` | RehmanPolanski | [bodyparts05](https://static.makehumancommunity.org/assets/assetpacks/bodyparts05.html) | http://www.makehumancommunity.org/node/2615 |
 | `shoes01` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
@@ -100,7 +96,6 @@ In due file (`elvs_unkempt_french_braid`, `grinsegold_beard_sigmund_wip`) è rim
 | `shoes05` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `shoes06` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `short01` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
-| `short02` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `short03` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `short04` | makehuman_system | [makehuman_system_assets](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) | http://www.makehumancommunity.org |
 | `spamrakuen_sagerfrogs_glasses_01` | spamrakuen | [glasses01](https://static.makehumancommunity.org/assets/assetpacks/glasses01.html) | http://www.makehumancommunity.org/node/3331 |
@@ -111,15 +106,17 @@ In due file (`elvs_unkempt_french_braid`, `grinsegold_beard_sigmund_wip`) è rim
 | `toigo_ankle_boots_male` | MargaretToigo | [shoes01](https://static.makehumancommunity.org/assets/assetpacks/shoes01.html) | http://www.makehumancommunity.org/node/1743 |
 | `toigo_ballet_flats` | MargaretToigo | [shoes01](https://static.makehumancommunity.org/assets/assetpacks/shoes01.html) | http://www.makehumancommunity.org/node/1734 |
 | `toigo_ballet_flats_with_bows` | MargaretToigo | [shoes01](https://static.makehumancommunity.org/assets/assetpacks/shoes01.html) | http://www.makehumancommunity.org/node/1735 |
-| `toigo_ballet_flats_with_flowers` | MargaretToigo | [shoes01](https://static.makehumancommunity.org/assets/assetpacks/shoes01.html) | http://www.makehumancommunity.org/node/1736 |
+| `toigo_blunt_bob` | MargaretToigo | [hair01](https://static.makehumancommunity.org/assets/assetpacks/hair01.html) | http://www.makehumancommunity.org/node/1669 |
 | `toigo_camisole_dress_with_full_skirt` | MargaretToigo | [dress01](https://static.makehumancommunity.org/assets/assetpacks/dress01.html) | http://www.makehumancommunity.org/node/1730 |
 | `toigo_curled_under_bob` | MargaretToigo | [hair01](https://static.makehumancommunity.org/assets/assetpacks/hair01.html) | http://www.makehumancommunity.org/node/1677 |
 | `toigo_female_double-breasted_suit` | MargaretToigo | [suits01](https://static.makehumancommunity.org/assets/assetpacks/suits01.html) | http://www.makehumancommunity.org/node/1742 |
+| `toigo_fisherman_sweater` | MargaretToigo | [shirts01](https://static.makehumancommunity.org/assets/assetpacks/shirts01.html) | http://www.makehumancommunity.org/node/1187 |
 | `toigo_flats` | MargaretToigo | [shoes01](https://static.makehumancommunity.org/assets/assetpacks/shoes01.html) | http://www.makehumancommunity.org/node/1117 |
 | `toigo_halter_dress_knee_length` | MargaretToigo | [dress01](https://static.makehumancommunity.org/assets/assetpacks/dress01.html) | http://www.makehumancommunity.org/node/1853 |
 | `toigo_inverted_bob` | MargaretToigo | [hair01](https://static.makehumancommunity.org/assets/assetpacks/hair01.html) | http://www.makehumancommunity.org/node/1673 |
 | `toigo_light_skin_female_ginger` | MargaretToigo | [skins01](https://static.makehumancommunity.org/assets/assetpacks/skins01.html) | http://www.makehumancommunity.org/node/1130 |
 | `toigo_light_skin_with_natural_makeup` | MargaretToigo | [skins01](https://static.makehumancommunity.org/assets/assetpacks/skins01.html) | http://www.makehumancommunity.org/node/1125 |
+| `toigo_long_full_skirt` | MargaretToigo | [skirts01](https://static.makehumancommunity.org/assets/assetpacks/skirts01.html) | http://www.makehumancommunity.org/node/1727 |
 | `toigo_male_double-breasted_suit` | MargaretToigo | [suits01](https://static.makehumancommunity.org/assets/assetpacks/suits01.html) | http://www.makehumancommunity.org/node/1740 |
 | `toigo_male_suit_tie_and_jacket` | MargaretToigo | [suits01](https://static.makehumancommunity.org/assets/assetpacks/suits01.html) | http://www.makehumancommunity.org/node/1265 |
 | `toigo_suit_with_dinner_jacket` | MargaretToigo | [suits01](https://static.makehumancommunity.org/assets/assetpacks/suits01.html) | http://www.makehumancommunity.org/node/1746 |
