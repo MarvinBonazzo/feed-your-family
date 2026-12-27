@@ -11,21 +11,12 @@ import { Schizzi } from './schizzi';
 import { Omino } from './omino';
 import { Attore } from './moto/attore';
 import { Posa, RITTO, posa, ripresa } from './moto/pose';
-import { SALUTA } from './regia';
+import { esulta, SALUTA } from './regia';
 import { livello } from '../gioco/livelli';
 const { mix, smoothstep, positionWorld, cameraPosition, length, vec3 } = TSL as any;
 
 const TELEFONO = posa({ omeroD: [0.2, -0.75, 0.55], avamD: [-0.2, 0.92, 0.35], omeroS: [-0.25, -0.95, 0.12], avamS: [0.05, -0.98, 0.15], collo: [0.1, 0.99, 0.08], vita: [0.05, 1, 0] });
 const MANI_FIANCHI = posa({ omeroS: [-0.72, -0.66, -0.12], avamS: [0.7, -0.62, 0.3], omeroD: [0.72, -0.66, -0.12], avamD: [-0.7, -0.62, 0.3], cosciaS: [-0.16, -0.98, 0], cosciaD: [0.16, -0.98, 0] });
-const ROBOT = [posa({ omeroS: [-1, 0.05, 0], avamS: [0, 1, 0.1], omeroD: [1, 0.05, 0], avamD: [0, -1, 0.1] }), posa({ omeroS: [-1, 0.05, 0], avamS: [0, -1, 0.1], omeroD: [1, 0.05, 0], avamD: [0, 1, 0.1], vita: [0.12, 1, 0] }), posa({ omeroS: [-0.3, -0.6, 0.75], avamS: [0, 0, 1], omeroD: [0.3, -0.6, 0.75], avamD: [0, 0.2, 1], collo: [0.25, 0.95, 0] }), posa({ omeroS: [-0.3, -0.6, 0.75], avamS: [0, 0.9, 0.4], omeroD: [0.9, 0.4, 0], avamD: [0.9, 0.3, 0], collo: [-0.25, 0.95, 0] })];
-const RACCOLTO = posa({ vita: [0, 0.8, 0.6], torace: [0, 0.55, 0.84], collo: [0, 0.4, 0.9], omeroS: [-0.2, -0.5, 0.85], avamS: [0.1, -0.7, 0.7], omeroD: [0.2, -0.5, 0.85], avamD: [-0.1, -0.7, 0.7], cosciaS: [-0.1, 0.1, 1], stincoS: [0, -0.7, -0.7], cosciaD: [0.1, 0.1, 1], stincoD: [0, -0.7, -0.7], h: 0.55 });
-/** la mossa di chi ha comprato un'esultanza, dal primo secondo in poi */
-export function esulta(a: Attore, f: Festa, t: number, dt: number): void {
-  if (f === 'robot') { a.terra = 1; a.passo(ROBOT[Math.floor(t * 2.6) % 4], dt, 22); return; }
-  const u = (t % 1.7) / 0.85, y0 = a.y;
-  if (u < 1) { a.y = Math.sin(u * Math.PI) * 1.15; a.terra = 0; a.becco = -u * Math.PI * 2; a.passo(u > 0.12 && u < 0.82 ? RACCOLTO : SALUTA, dt, 20); } else { a.y = 0; a.becco = 0; a.terra = 1; a.passo(SALUTA, dt, 12); }
-  a.y = Math.max(0, a.y); void y0;
-}
 export type Quadro = 'menu' | 'scelta' | 'io' | 'amata';
 const v = new THREE.Vector3(), tmp = new Posa();
 export class Vetrina {

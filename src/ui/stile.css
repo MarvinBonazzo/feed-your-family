@@ -138,7 +138,7 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 .fine .nuove { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .fine .bott { display: flex; flex-wrap: wrap; gap: 8px; }
 .fine .bott .b { flex: 1 1 auto; }
-@media (max-height: 430px) { .fine { gap: 5px; padding: 9px 16px; } .fine .punti { font-size: 38px; } .fine .b { min-height: 40px; padding-block: 5px; } input[type=text] { height: 42px; } }
+@media (max-height: 430px) { .fine { grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 9px 16px; } .fine > * { grid-column: 1 / -1; } .fine > h2 { grid-column: 1; } .fine > .punti { grid-area: 1 / 2; text-align: right; font-size: 38px; } .fine .nuove { display: none; } .fine dl { font-size: 16px; gap: 0 14px; } .fine .bott { flex-wrap: nowrap; gap: 6px; } .fine .b { min-height: 40px; padding: 5px 10px; font-size: 16px; } input[type=text] { height: 42px; } }
 
 /* ---- in corsa */
 #hud { pointer-events: none; font-family: Pennarello, cursive; text-shadow: 0 0 3px var(--carta), 0 0 3px var(--carta), 0 0 6px var(--carta); }

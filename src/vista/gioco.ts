@@ -85,7 +85,7 @@ export class VistaCorsa {
       else if (e.t === 'atterra') this.occhio.colpo(c.cade ? 0.5 : 0.18);
     }
     palco.botta.value *= Math.exp(-dt * 3);
-    palco.corsa.value += (Math.min(1, Math.max(0, (v - 8.5) / 9)) - palco.corsa.value) * Math.min(1, dt * 3);
+    palco.corsa.value += ((this.regia ? 0 : Math.min(1, Math.max(0, (v - 8.5) / 9))) - palco.corsa.value) * Math.min(1, dt * 3);
     // corsie aperte qui e alla prossima apertura
     let k = 0;
     while (k + 1 < L.corsie.length && p.s > L.corsie[k + 1][0] + 30) k++;

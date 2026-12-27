@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { Palco, qualitaIniziale, type Livello } from '../vista/scena';
 import { VistaCorsa } from '../vista/gioco';
-import { Vetrina, esulta } from '../vista/vetrina';
+import { Vetrina } from '../vista/vetrina';
 import { Cose } from '../vista/cose/cose';
 import { Luce } from '../vista/cose/materia';
 import { scordaOggetti } from '../vista/cose/oggetti';
@@ -326,10 +326,10 @@ export class App implements Palcoscenico {
       if (c.stato !== 'corre') this.arrivo(p);
     } else {
       v.aggiorna(p, dt);
-      const r = v.regia, f = this.fogliAmbo?.io.aspetti[5].festa;
+      const r = v.regia;
+      if (r) r.festa = this.fogliAmbo?.io.aspetti[5].festa;
       if (this.stato === 'scena' && r?.pronta && (this.tFine += dt) > 0.15) this.mostraFine();
       if (this.stato === 'fine' && r) this.spostaCamera(dt);
-      void f; void esulta;
     }
   }
   /** solo per le prove: il tempo può correre più in fretta */

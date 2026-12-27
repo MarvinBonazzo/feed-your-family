@@ -6,6 +6,7 @@ import { Posa, RITTO, posa, ripresa } from './moto/pose';
 import { VERGOGNA } from './moto/anima';
 import type { Telecamera } from './telecamera';
 import type { Schizzi } from './schizzi';
+import type { Festa } from './vestiti/atlante';
 import * as THREE from 'three/webgpu';
 
 const sat = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x), liscio = (x: number): number => { const u = sat(x); return u * u * (3 - 2 * u); }, tra = (t: number, a: number, b: number): number => liscio((t - a) / (b - a)), M90 = Math.PI / 2;
@@ -26,6 +27,16 @@ const FLUTTUA = posa({ vita: [0, 0.96, 0.28], torace: [0, 0.94, 0.34], omeroS: [
 const BALZO = posa({ vita: [0, 0.9, 0.42], torace: [0, 0.85, 0.52], omeroS: [-0.7, 0.45, 0.55], avamS: [-0.4, 0.6, 0.7], omeroD: [0.7, 0.45, 0.55], avamD: [0.4, 0.6, 0.7], cosciaS: [-0.1, -0.2, 0.98], stincoS: [0, -0.85, 0.4], cosciaD: [0.1, -0.6, -0.8], stincoD: [0, -0.4, -0.9], piedeD: [0, -0.5, -0.85] });
 export const SALUTA = posa({ omeroD: [0.62, 0.75, 0.1], avamD: [0.2, 1, 0.1], manoD: [0, 1, 0], omeroS: [-0.25, -0.95, 0.1], vita: [0.04, 1, 0.02] });
 const CUORE_MANO = posa({ omeroS: [-0.35, -0.8, 0.45], avamS: [0.78, 0.42, 0.45], omeroD: [0.35, -0.8, 0.45], avamD: [-0.78, 0.42, 0.45], collo: [0.06, 0.96, 0.26] });
+
+const ROBOT = [posa({ omeroS: [-1, 0.05, 0], avamS: [0, 1, 0.1], omeroD: [1, 0.05, 0], avamD: [0, -1, 0.1] }), posa({ omeroS: [-1, 0.05, 0], avamS: [0, -1, 0.1], omeroD: [1, 0.05, 0], avamD: [0, 1, 0.1], vita: [0.12, 1, 0] }), posa({ omeroS: [-0.3, -0.6, 0.75], avamS: [0, 0, 1], omeroD: [0.3, -0.6, 0.75], avamD: [0, 0.2, 1], collo: [0.25, 0.95, 0] }), posa({ omeroS: [-0.3, -0.6, 0.75], avamS: [0, 0.9, 0.4], omeroD: [0.9, 0.4, 0], avamD: [0.9, 0.3, 0], collo: [-0.25, 0.95, 0] })];
+const RACCOLTO = posa({ vita: [0, 0.8, 0.6], torace: [0, 0.55, 0.84], collo: [0, 0.4, 0.9], omeroS: [-0.2, -0.5, 0.85], avamS: [0.1, -0.7, 0.7], omeroD: [0.2, -0.5, 0.85], avamD: [-0.1, -0.7, 0.7], cosciaS: [-0.1, 0.1, 1], stincoS: [0, -0.7, -0.7], cosciaD: [0.1, 0.1, 1], stincoD: [0, -0.7, -0.7], h: 0.55 });
+/** la mossa di chi ha comprato un'esultanza, dal primo secondo in poi */
+export function esulta(a: Attore, f: Festa, t: number, dt: number): void {
+  if (f === 'robot') { a.terra = 1; a.passo(ROBOT[Math.floor(t * 2.6) % 4], dt, 22); return; }
+  const u = (t % 1.7) / 0.85;
+  if (u < 1) { a.y = Math.sin(u * Math.PI) * 1.15; a.terra = 0; a.becco = -u * Math.PI * 2; a.passo(u > 0.12 && u < 0.82 ? RACCOLTO : SALUTA, dt, 20); } else { a.y = 0; a.becco = 0; a.terra = 1; a.passo(SALUTA, dt, 12); }
+  a.y = Math.max(0, a.y);
+}
 
 export type Esito = 'bacio' | 'nudo';
 export class Regia {
@@ -88,10 +99,24 @@ export class Regia {
     const prima = this.t;
     this.t += dt;
     const ora = (x: number): boolean => prima < x && this.t >= x;
-    if (this.tipo === 'nudo') this.nudo(dt, ora); else this.bacio(dt, ora);
+    if (this.tipo === 'nudo') this.nudo(dt, ora); else if (this.festa && this.t > this.dura + 0.9) this.esultanza(dt); else this.bacio(dt, ora);
     for (const [o, a] of [[this.eroe, this.E], [this.amata, this.A]] as const) if (o !== this.amata || this.tipo === 'bacio') o.disegna(a.g, a.guarda, a.petto, this.occhio.camera, dt);
   }
 
+  /** l'esultanza comprata: dopo il bacio, davanti a tutti */
+  festa: Festa | undefined;
+  private esultanza(dt: number): void {
+    const { E, A, cx, cz } = this, s = this.t - this.dura - 0.9, k = 1 - Math.exp(-dt * 6), giu = Math.exp(-dt * 7);
+    E.terra = A.terra = 1; E.rollio *= giu; A.rollio *= giu; E.mani[0] = E.mani[1] = A.mani[0] = A.mani[1] = null;
+    E.affanno = A.affanno = 0.2;
+    E.x += (cx - 0.72 - E.x) * k; A.x += (cx + 0.62 - A.x) * k; E.z += (cz - E.z) * k; A.z += (cz - A.z) * k; A.y *= giu;
+    E.imba += (Math.PI - E.imba) * k * 1.6; A.imba += (-M90 - A.imba) * k;
+    this.eroe.faccia = { occhi: 'aperti', bocca: 0.7, ciglia: 0.6 }; this.amata.faccia = { occhi: 'aperti', bocca: 0.6, ciglia: 0.5 };
+    if (s < 0.5) { E.y *= giu; E.becco *= giu; E.passo(RITTO, dt, 9); } else esulta(E, this.festa!, s - 0.5, dt);
+    A.becco = 0; A.passo(CUORE_MANO, dt, 7);
+    this.cuoricini(dt, 0.5, cx + 0.6);
+    this.inquadra(cx - 0.1, 1.45, cz + 5.2, cx - 0.05, 1.12, cz, 40, 2.6, dt);
+  }
   // ---------------------------------------------------------------- baci
   private bacio(dt: number, ora: (x: number) => boolean): void {
     const { E, A, t, cx, cz, eroe, amata } = this, T = 1.05;
