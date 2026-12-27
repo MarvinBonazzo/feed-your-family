@@ -8,7 +8,7 @@
 - [x] 3. Livello campione Vulcano.
 - [x] 4. Terra, Mare, Ghiaccio, Cielo, Spazio.
 - [x] 5. Poteri, volo infinito, negozio, classifica, tutorial, menu.
-- [ ] 6. Rifinitura, prestazioni, telefono, revisione con i voti, consegna. Fatto: verifica completa passata, gioco online. Manca: terzo giro di voti (foto con `prove/v2/schiera.mjs`, `serie.mjs`, `gag.mjs`), poi `FINITO.md`.
+- [ ] 6. Rifinitura, prestazioni, telefono, revisione con i voti, consegna. Fatto: verifica completa passata, gioco online, blocco alla partenza tolto, ostacoli raddoppiati (regole 2, classifica 2). Manca: terzo giro di voti (foto con `prove/v2/schiera.mjs`, `serie.mjs`, `gag.mjs`), poi `FINITO.md`.
 
 ## Come si riprende
 ```bash
@@ -24,7 +24,7 @@ npm run verifica               # tutti i controlli, sul gioco compilato (una ven
 | fuoco, fumo, polvere, spruzzi | Blender con `strumenti/blender/fluidi.py`, poi `python strumenti/fluidi_atlante.py` |
 | musica e rumori | `python strumenti/audio/componi.py`, `python strumenti/audio/effetti.py` |
 | crediti | `python strumenti/crediti.py` |
-| l'arbitro, se cambiano le regole dei punti | `node strumenti/arbitro.mjs --forza` |
+| l'arbitro, se cambiano regole, livelli o generatore | alzare `MOTORE` in `src/arbitro/motore.ts`, poi `node strumenti/arbitro.mjs` |
 | icona e anteprima | `node strumenti/copertina.mjs` |
 | le immagini del README | `node strumenti/immagini.mjs` |
 

@@ -31,15 +31,16 @@ if (await fai('compilazione', 'npx tsc --noEmit -p . && npx vite build')) {
     fai('niente password, chiavi o dati personali, nemmeno nella cronologia', 'node strumenti/segreti.mjs'),
     fai('il server della classifica si prepara per Cloudflare', 'npx wrangler deploy --dry-run --config server/wrangler.jsonc', { WRANGLER_SEND_METRICS: 'false' }),
   ]);
-  // tre pagine insieme: la scheda grafica le regge senza che una rallenti l'altra
+  // i dieci minuti di volo vanno per conto loro; accanto, prima le schermate e poi i livelli. Mai più di quattro pagine insieme: la scheda grafica le regge
   await Promise.all([
     pw('dieci minuti di volo infinito', '-g @lunga', 4331, 1),
-    pw('comandi, poteri, tutorial, negozio, classifica', 'comandi negozio classifica', 4332, 1),
-    pw('sito pubblicato, schermate, pensieri, musica, lampi', 'insieme --grep-invert @lunga', 4333, 1),
+    Promise.all([
+      pw('comandi, poteri, tutorial, negozio, classifica', 'comandi negozio classifica', 4332, 1),
+      pw('sito pubblicato, schermate, pensieri, musica, lampi', 'insieme --grep-invert @lunga', 4333, 1),
+    ]).then(() => pw('sei livelli fino al nido, su PC e su telefono', 'livelli', 4334, 3)),
   ]);
   // da sola, perché misura i tempi
   await pw('partenza veloce e senza scatti, in ogni livello', 'avvio', 4335, 1);
-  await pw('sei livelli fino al nido, su PC e su telefono', 'livelli', 4334, 3);
 }
 const no = esiti.filter((e) => !e.bene);
 console.log(no.length ? `\nNON VA BENE: ${no.map((e) => e.nome).join('; ')}\n` : `\nTutto bene, in ${minuti().trim()} minuti.\n`);

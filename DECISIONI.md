@@ -22,7 +22,9 @@ Vale `PROMPT.md`. Qui c'è quello che ho scelto io quando mancava un dettaglio, 
 - **Chi vola resta sempre in un punto comodo dello schermo**: nelle picchiate e nelle salite l'obiettivo si china, così sotto resta il posto per i pensieri e, sul telefono, per il dito.
 - **Cinque o sei colpi** per perdere, tutti di forza simile: con danni molto diversi la barra della vita non si capiva.
 - **Ogni livello contiene tutte le famiglie di pericoli**: calamità, animali, natura, oggetti, persone. Da metà strada chi non si è ancora visto passa davanti.
-- **Le combo moltiplicano al massimo per 8**, e nessun volo onesto supera 700 punti al metro: oltre quel limite la classifica non accetta.
+- **Le combo moltiplicano al massimo per 8**, e nessun volo onesto supera 900 punti al metro: oltre quel limite la classifica non accetta.
+- **Tanti ostacoli da subito**: il primo dopo poco più di due secondi, e sulla Terra circa uno al secondo, il doppio di prima. Aumentano anche negli altri mondi, un po' meno negli ultimi, che erano già fitti. Resta sempre una corsia libera, ogni pericolo si vede almeno due secondi prima e dopo ogni calamità ci sono tre secondi di respiro. I livelli sono più lunghi in metri perché si vola più veloci: durano sempre fra 75 e 100 secondi.
+- **Classifica nuova per le regole nuove**: un volo di quando gli ostacoli erano la metà non può stare accanto a uno di adesso. Al momento del cambio negli archivi non c'era ancora nessun punteggio.
 - **Attraversare un pericolo mentre si è invulnerabili non è una schivata.**
 - **Le carte aiutano ad arrivare alle fusioni**: un potere già iniziato esce più spesso, e ancora di più se il suo compagno è al massimo.
 - **Durante la scelta il tempo quasi si ferma** e dopo quattro secondi si conferma da sola: nessuno resta bloccato.
@@ -35,6 +37,8 @@ Vale `PROMPT.md`. Qui c'è quello che ho scelto io quando mancava un dettaglio, 
 - **Animali CC BY o CC0** presi da Sketchfab, licenza ricontrollata una per una sulla pagina originale. Scartati quelli presi da altri giochi e quelli con licenze che vietano l'uso o la modifica.
 - **Mai più di tre lampi forti al secondo**, uno solo con "meno lampi". Li conta un unico punto del codice, che dice di no al quarto.
 - **Due fogli per cambiare ambiente** nel volo infinito: quello nuovo entra mentre il vecchio si allontana, senza caricamenti.
+- **Pochi programmi grafici, preparati prima del menu.** Ogni ostacolo aveva il suo, e all'inizio il browser doveva prepararne una settantina mentre si giocava: era quello il blocco alla partenza. Adesso tutti gli ostacoli usano gli stessi, cambiano solo i numeri e le immagini. Il rumore che macchia pelli e rocce è già calcolato in un cubetto. Una prova controlla che non tornino a crescere.
+- **Modelli e immagini si aprono in sottofondo** e salgono sulla scheda video uno per fotogramma, così cambiare ambiente non ferma il volo.
 - **La grafica scende da sola** se il gioco rallenta. Fra realismo e fluidità vince la fluidità.
 
 ## Suoni

@@ -21,6 +21,12 @@ Non c'è altro. L'uccello vola da solo, raccoglie i vermi passandoci sopra e li 
 - **I soldi già guadagnati non si perdono**: chi aveva un saldo o aveva comprato vestiti se li ritrova come monete da spendere nel negozio nuovo.
 - **La versione di prima è al sicuro** nel punto del repository chiamato `versione-1`.
 
+## Ultimo aggiornamento: partenza veloce e più difficile
+
+- **Il blocco all'inizio non c'è più.** Dal tocco sul livello al volo passava mezzo minuto in Firefox (38 secondi) e quasi dieci in Edge (8,5). Adesso in tutti e due meno di un secondo, e il menu resta fluido.
+- **Il doppio degli ostacoli dall'inizio.** Sulla Terra, nei primi 15 secondi, sono 15 invece di 7. Anche gli altri mondi e il volo infinito sono più fitti e più veloci.
+- **La classifica riparte** con le regole nuove. Non c'era ancora nessun punteggio, quindi nessuno ha perso niente.
+
 ## Come si aggiorna il gioco online
 
 Il gioco è già online, nel repository `feed-your-family`. Dopo una modifica: doppio clic su `PUBBLICA.bat`. Controlla gli accessi a GitHub e a Cloudflare (se sono scaduti li fa rifare), cerca password e dati personali nei file, prova il gioco, mostra che cosa diventa pubblico e chiede conferma.
