@@ -20,6 +20,7 @@ class Catena {
   private q: Float32Array;
   private viva = false;
   constructor(readonly n: number, readonly lunga: number, private peso = 9, private aria = 2.2) { this.p = new Float32Array(n * 3); this.q = new Float32Array(n * 3); }
+  trasla(d: number): void { for (let i = 0; i < this.n; i++) { this.p[i * 3 + 2] += d; this.q[i * 3 + 2] += d; } }
   passo(x: number, y: number, z: number, dt: number, tx = 0, ty = -0.2, tz = 1): void {
     const { p, q, n } = this, l = this.lunga / (n - 1);
     if (!this.viva || Math.hypot(p[0] - x, p[1] - y, p[2] - z) > 3) { for (let i = 0; i < n; i++) { p[i * 3] = q[i * 3] = x + tx * l * i; p[i * 3 + 1] = q[i * 3 + 1] = y + ty * l * i; p[i * 3 + 2] = q[i * 3 + 2] = z + tz * l * i; } this.viva = true; }
@@ -69,6 +70,8 @@ export class Omino {
     this.mesh.matrixAutoUpdate = false;
   }
   cambia(a: Aspetto): void { this.aspetto = a; (this.mesh.material as THREE.MeshBasicNodeMaterial).map = a.texture; (this.mesh.material as THREE.MeshBasicNodeMaterial).needsUpdate = true; }
+  /** le coordinate del mondo sono state spostate di `d` metri */
+  trasla(d: number): void { this.codino.trasla(d); this.sciarpa.trasla(d); this.mantello.trasla(d); }
   libera(): void { this.geo.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 
   // ---------------------------------------------------------------- mattoni, in coordinate della camera (z negativa davanti)

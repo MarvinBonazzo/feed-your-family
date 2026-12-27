@@ -1,0 +1,101 @@
+/** Il palco: renderer (WebGPU, altrimenti WebGL2), qualità, sfocatura ai bordi quando si corre forte. */
+import * as THREE from 'three/webgpu';
+import { Fn, float, interleavedGradientNoise, mix, pass, screenCoordinate, screenUV, smoothstep, uniform, vec2, vec4 } from 'three/tsl';
+
+export type Livello = 'bassa' | 'media' | 'alta';
+export interface Qualita {
+  id: Livello;
+  /** punti veri per punto CSS, al massimo */
+  dpr: number;
+  ombre: number;
+  sfoca: boolean;
+  /** fin dove si vedono le cose, in metri */
+  lontano: number;
+  campioni: number;
+  /** lato delle figure sul foglio dello sfondo */
+  gag: number;
+  anisotropia: number;
+}
+export const QUALITA: Record<Livello, Qualita> = {
+  bassa: { id: 'bassa', dpr: 1.35, ombre: 0, sfoca: false, lontano: 74, campioni: 0, gag: 288, anisotropia: 2 },
+  media: { id: 'media', dpr: 1.9, ombre: 1024, sfoca: false, lontano: 88, campioni: 4, gag: 384, anisotropia: 4 },
+  alta: { id: 'alta', dpr: 2, ombre: 2048, sfoca: true, lontano: 104, campioni: 4, gag: 512, anisotropia: 8 },
+};
+export const telefono = (): boolean => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+/** Senza provare non si sa: si parte prudenti e poi si misura. */
+export function qualitaIniziale(): Livello {
+  const m = (navigator as { deviceMemory?: number }).deviceMemory ?? 8, n = navigator.hardwareConcurrency || 4;
+  if (telefono()) return m <= 3 || n <= 4 ? 'bassa' : 'media';
+  return m <= 4 || n <= 4 ? 'media' : 'alta';
+}
+
+export class Palco {
+  readonly scena = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.12, 260);
+  /** quanto sfocano i bordi, 0..1 */
+  readonly corsa = uniform(0);
+  /** velo rosso-inchiostro dopo un colpo */
+  readonly botta = uniform(0);
+  largo = 1;
+  alto = 1;
+  /** scala in più, cambiata al volo se non si sta nei tempi */
+  scala = 1;
+  private catena: THREE.RenderPipeline | null = null;
+  private lenti = 0;
+  private bravi = 0;
+  private media = 16;
+  private constructor(readonly renderer: THREE.WebGPURenderer, readonly tela: HTMLCanvasElement, public q: Qualita) {}
+
+  static async crea(tela: HTMLCanvasElement, livello: Livello): Promise<Palco> {
+    const q = QUALITA[livello], gl = new URLSearchParams(location.search).has('gl');
+    const fai = async (forza: boolean): Promise<THREE.WebGPURenderer> => {
+      const r = new THREE.WebGPURenderer({ canvas: tela, antialias: q.campioni > 0, forceWebGL: forza, powerPreference: 'high-performance', alpha: false });
+      await r.init();
+      return r;
+    };
+    let r: THREE.WebGPURenderer;
+    try { r = await fai(gl); } catch { r = await fai(true); }
+    r.toneMapping = THREE.NoToneMapping;
+    r.setClearColor(0xffffff, 1);
+    r.shadowMap.enabled = q.ombre > 0;
+    r.shadowMap.type = THREE.PCFShadowMap;
+    const p = new Palco(r, tela, q);
+    if (q.sfoca) p.monta();
+    p.misura();
+    return p;
+  }
+  get webgpu(): boolean { return !!(this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend; }
+
+  /** sfocatura che parte dal punto di fuga: al centro niente, ai bordi tanta */
+  private monta(): void {
+    const p = pass(this.scena, this.camera, { samples: this.q.campioni }), t = p.getTextureNode();
+    const { corsa, botta } = this;
+    this.catena = new THREE.RenderPipeline(this.renderer);
+    this.catena.outputNode = Fn(() => {
+      const uv = screenUV, centro = vec2(0.5, 0.4), d = uv.sub(centro), r = d.mul(vec2(1.15, 1)).length();
+      const forza = smoothstep(0.34, 0.82, r).mul(corsa), n = interleavedGradientNoise(screenCoordinate);
+      const c = vec4(0).toVar();
+      for (let i = 0; i < 8; i++) c.addAssign(t.sample(uv.sub(d.mul(forza).mul(0.085).mul(float(i).add(n).div(8)))));
+      const v = c.div(8).toVar();
+      return vec4(mix(v.rgb, v.rgb.mul(vec2(1, 0.72).xyy), botta.mul(smoothstep(0.3, 0.75, r))), 1);
+    })();
+  }
+  misura(): void {
+    const w = Math.max(1, this.tela.clientWidth || innerWidth), h = Math.max(1, this.tela.clientHeight || innerHeight);
+    this.largo = w;
+    this.alto = h;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.dpr) * this.scala);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+  disegna(): void { if (this.catena) this.catena.render(); else this.renderer.render(this.scena, this.camera); }
+
+  /** Tiene d'occhio i tempi: se il telefono arranca toglie punti, se avanza tempo li rimette. */
+  ritmo(ms: number): void {
+    if (ms > 120) return;
+    this.media += (ms - this.media) * 0.05;
+    if (this.media > 21.5) { this.bravi = 0; if (++this.lenti > 50 && this.scala > 0.56) { this.scala = Math.max(0.55, this.scala - 0.12); this.lenti = 0; this.misura(); } }
+    else if (this.media < 17.4) { this.lenti = 0; if (++this.bravi > 900 && this.scala < 1) { this.scala = Math.min(1, this.scala + 0.08); this.bravi = 0; this.misura(); } }
+  }
+}
