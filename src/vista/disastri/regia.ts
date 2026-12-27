@@ -64,7 +64,7 @@ export class Disastri {
   private meta = new THREE.Color(1, 1, 1);
   private peso = 0;
   private col = new THREE.Color();
-  private P = new THREE.Vector3();
+  readonly P = new THREE.Vector3();
   /** chiamata quando qualcosa si vede e si sente: per i suoni */
   rumore: (cosa: 'botto' | 'frana' | 'fuoco' | 'acqua' | 'tuono' | 'vento' | 'gelo', forza: number, x: number) => void = () => {};
   constructor(readonly q: Qualita, readonly compagnia: Compagnia) {
@@ -214,7 +214,7 @@ const vortice = (alta: number, r: number, giro: number, svaso: number, c: Tinta,
 function bordo(q: Istante): { x: number; verso: 1 | -1 } { const cc: number[] = []; ogniCorsia(q.o, (_, c) => cc.push(c)); const sx = cc[0] === 0 || cc[0] < CORSIE - 1 - cc[cc.length - 1], dx = q.x - (xDi(cc[0]) + xDi(cc[cc.length - 1])) / 2; return sx ? { x: xDi(cc[cc.length - 1]) + LARGA / 2 + dx, verso: -1 } : { x: xDi(cc[0]) - LARGA / 2 + dx, verso: 1 }; }
 /** un muro di nuvole che ribollono: cenere o neve */
 const nuvolaglia = (c1: Tinta, c2: Tinta, alta: number, fine: Fine, dentro: (d: Disastri, q: Istante, x: number, verso: number, m: number) => void): Scena => (q, d) => {
-  const { x, verso } = bordo(q), v = liscio(0.18, 0.72, q.vita), da = q.o.m, a = da + lungaDi(q.o), qui = Math.max(da, q.s - 3), fin = Math.min(a, q.s + 62), P = 4.4, neve = c1[0] > 0.9;
+  const { x, verso } = bordo(q), v = liscio(0.18, 0.72, q.vita), da = q.o.m, a = da + lungaDi(q.o), qui = Math.max(da, q.s - 3), fin = Math.min(a, q.s + 62), P = 4.4, neve = c1[2] > 0.85;
   if (q.vita < 0.9) for (let i = 0; i < 2; i++) d.bozze.metti(q.o.tipo, x + verso * (3.4 + i * 5), -0.2, da + 1 + i * 2.4 - d.s, 8.5, alta * (0.8 + i * 0.25), q.vita, caso(q.o.seme, i), fine, { specchio: i > 0 });
   if (v <= 0.02) return;
   d.ripara(x, verso, da, a, v);
@@ -224,7 +224,7 @@ const nuvolaglia = (c1: Tinta, c2: Tinta, alta: number, fine: Fine, dentro: (d: 
     if (k < 0.05) continue;
     const s0 = caso(q.o.seme, i), s1 = caso(q.o.seme, i + 91), t = q.t / 3.2, on = Math.sin(q.t * 1.7 + i * 1.3) * 0.35, scuro = neve ? 0.94 + 0.12 * s1 : 0.8 + 0.4 * s1;
     const mostra = (dx: number, y: number, h: number, u: number, c: Tinta, al: number, lume = 0): void => d.sbuffi.mostra('bolle', m + (u * 3) % 1 - d.s, x + verso * dx, y, h * (0.45 + 0.55 * k), t + u, { c: [c[0] * scuro, c[1] * scuro, c[2] * scuro], alfa: al * Math.min(1, k * 1.5), gira: s0 * 6 + q.t * 0.12 * verso, specchio: s1 > 0.5, lume });
-    const lu = neve ? 0.2 : 0; mostra(6.2, alta * 0.72 * k, alta * 1.25, s0, c1, 1, lu); mostra(2.5 + on, alta * 0.3 * k, alta * 0.72, s1, c2, 1, lu); mostra(3.6 + on, alta * 0.78 * k + s1, alta * 0.8, s0 + 0.4, c1, 0.95, lu);
+    const lu = 0; mostra(6.2, alta * 0.72 * k, alta * 1.25, s0, c1, 1, lu); mostra(2.5 + on, alta * 0.3 * k, alta * 0.72, s1, c2, 1, lu); mostra(3.6 + on, alta * 0.78 * k + s1, alta * 0.8, s0 + 0.4, c1, 0.95, lu);
     if (d.k > 0.6) mostra(1.1 + on * 1.4, 0.55, alta * 0.36, s1 + 0.6, c2, 0.95, lu);
     if (d.k > 0.9) mostra(9, alta * 0.95, alta * 1.2, s1 + 0.2, c1, 0.9, lu);
   }
@@ -253,7 +253,9 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
       d.apri('lava', q, xa + 0.15, xb - 0.15, q.o.m, q.o.m + l, 0.1 + v * 0.55, liscio(0, 0.3, q.vita), 1.1);
       if (v < 0.03) continue;
       if (d.una(q, 'b' + xa)) d.segno('bruciato', q.o.m + l / 2, (xa + xb) / 2, w * 1.5, l * 1.25);
-      for (let r = 0; q.o.m + r * pz < q.o.m + l; r++) { const m = q.o.m + 0.4 + r * pz; if (m < qui) continue; const fuori = liscio(0, 0.4, v * 1.5 - r * 0.05); for (let i = 0; i < nx; i++) { const sm = r * 7.1 + i * 3.3 + q.o.seme * 0.001, h = (3.6 + 4 * caso(sm, 1) ** 2) * fuori; d.fuoco(m + caso(sm, 4) * 1.6, xa + (w * (i + 0.5)) / nx + (caso(sm, 5) - 0.5) * 0.7, -0.12, h, v, sm, 1.5 + h * 0.28); } }
+      for (let r = 0; q.o.m + r * pz < q.o.m + l; r++) { const m = q.o.m + 0.4 + r * pz; if (m < qui) continue; const fuori = liscio(0, 0.4, v * 1.5 - r * 0.05); for (let i = 0; i < nx; i++) { const sm = r * 7.1 + i * 3.3 + q.o.seme * 0.001, alto = caso(sm, 1), h = (1.5 + 6.6 * alto ** 2.4) * fuori * (r ? 1 : 0.72), dx = (caso(sm, 5) - 0.5) * 1.5; if (caso(sm, 7) < 0.14 && r) continue; d.fuoco(m + (caso(sm, 4) - 0.25) * 3, Math.max(xa + 0.25, Math.min(xb - 0.25, xa + (w * (i + 0.5)) / nx + dx)), -0.12 - 0.05 * h, h, v * (0.72 + 0.28 * alto), sm, 0.9 + h * (0.24 + 0.2 * caso(sm, 8))); }
+        // fiammelle basse e braci alla base, anche appena fuori: il piede del fuoco non è mai una riga
+        for (let i = 0; i < 2; i++) { const sm = r * 5.3 + i * 9.1 + q.o.seme * 0.002, l2 = i ? 1 : -1; if (caso(sm, 2) < 0.35) continue; d.fuoco(m + caso(sm, 3) * 2.2 - 0.8, (xa + xb) / 2 + l2 * (w / 2 - 0.35 + 0.3 * caso(sm, 4)), -0.1, (0.7 + 0.9 * caso(sm, 6)) * fuori, v * 0.8, sm + 50, 0.9); } }
       for (let r = 0; r < l / 5; r++) { const m = q.o.m + 2 + r * 5; if (m < qui) continue; d.sbuffi.mostra('bolle', m - d.s, (xa + xb) / 2 + Math.sin(q.t + r) * 0.4, 4.4 + r % 2, 3.4, q.t / 3 + r * 0.3, { c: CENERE, alfa: 0.5 * v, gira: r }); }
       const ml = Math.max(q.o.m + 1.5, q.s + 6); if (ml < q.o.m + l + 3) d.luce(Math.min(ml, q.o.m + l - 1), (xa + xb) / 2, 1.4, 13, [1, 0.42, 0.1], v * (1.15 + 0.25 * Math.sin(q.t * 21) + 0.15 * Math.sin(q.t * 34)));
     }
@@ -281,12 +283,12 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
     });
   },
   lapilli: piomba('lapillo', 1.05, { alto: 17, fine: 'brucia',
-    scia: (d, m, x, y, u) => { const s = m * 3.1; d.sbuffi.mostra('fuoco', m - d.s + 0.5, x, y - 0.5, 4.6, d.t * 1.7 + s, { c: CENERE, arde: 5, alfa: 1, base: 1, gira: 0.34 * Math.sign(x || 1) }, 2.1); if (Math.random() < d.dt * 40 * d.k) d.polvere(m + fra(0.4, 2.4), x + fra(-0.7, 0.7), y + fra(0.8, 2.6), CENERE, fra(0.4, 1), fra(1.5, 3.8), { alfa: fra(0.35, 0.7), dura: fra(0.8, 1.7), vy: fra(-0.6, 0.8), vx: fra(-0.8, 0.8), gira: fra(0, 6.28) }); d.braci(1.6, m, x, y, 2.4, 0.05); d.luce(m, x, y, 12, [1, 0.42, 0.1], 0.9 * u); },
+    scia: (d, m, x, y, u) => { const s = m * 3.1; d.sbuffi.mostra('fuoco', m - d.s + 0.5, x, y - 0.5, 4.6, d.t * 1.7 + s, { c: CENERE, arde: 3.4, alfa: 0.95, base: 1, gira: 0.34 * Math.sign(x || 1) }, 2.1); if (Math.random() < d.dt * 40 * d.k) d.polvere(m + fra(0.4, 2.4), x + fra(-0.7, 0.7), y + fra(0.8, 2.6), CENERE, fra(0.4, 1), fra(1.5, 3.8), { alfa: fra(0.35, 0.7), dura: fra(0.8, 1.7), vy: fra(-0.6, 0.8), vx: fra(-0.8, 0.8), gira: fra(0, 6.28) }); d.braci(1.6, m, x, y, 2.4, 0.05); d.luce(m, x, y, 12, [1, 0.42, 0.1], 0.9 * u); },
     colpo: (d, q, x) => { const m = q.o.m + 0.9; d.segno('bruciato', m, x, 5.4); d.nuvole.nasci('fiammata', m, x, 0.9, { arde: 4.4, c: CENERE, da: 2, a: 4.8, dura: 1 }); d.scoppio(m + 0.3, x, CENERE, 2.6, { alfa: 0.9 }); d.braci(40, m, x, 0.3, 8.5, 0.09); d.schegge(14, m, x, 0.2, 7, [0.13, 0.11, 0.1], 0.09); d.rumore('botto', 1, x); },
     resta: (d, q, x) => { const m = q.o.m + 0.9; for (let i = 0; i < 3; i++) d.fuoco(m - 0.25 + i * 0.3, x + (i - 1) * 0.55, 0.1, 1.9 + (i % 2) * 0.7, 1, i + x); d.luce(m, x, 1, 10, [1, 0.42, 0.1], 0.95 + 0.2 * Math.sin(d.t * 24)); } }),
   nube: nuvolaglia([0.33, 0.285, 0.27], [0.47, 0.41, 0.375], 7, 'soffia', (d, q, x, verso, m) => {
     // sotto brucia, e ogni tanto scocca qualcosa
-    for (let i = 0; i < 3; i++) { const mm = m + i * 9 - (q.t * 0) - ((m + i * 9) % 1), xx = x + verso * 1.7; if (mm > q.o.m + lungaDi(q.o) - 2) break; d.sbuffi.mostra('fiammata', mm - d.s, xx, 0.7, 3, 0.18 + 0.2 * (0.5 + 0.5 * Math.sin(q.t * 1.7 + i * 2)), { arde: 4.5, c: [0.2, 0.12, 0.1], alfa: 0.85 * q.vita }); }
+    for (let i = 0; i < 3; i++) { const mm = m + i * 9 - (q.t * 0) - ((m + i * 9) % 1), xx = x + verso * 1.7; if (mm > q.o.m + lungaDi(q.o) - 2) break; d.sbuffi.mostra('fiammata', mm - d.s, xx, 0.7, 3, 0.18 + 0.2 * (0.5 + 0.5 * Math.sin(q.t * 1.7 + i * 2)), { arde: 3.2, c: [0.2, 0.12, 0.1], alfa: 0.85 * q.vita }); }
     d.luce(m, x + verso * 1.5, 1, 13, [1, 0.35, 0.08], q.vita * (0.8 + 0.2 * Math.sin(q.t * 13)));
     if (Math.random() < d.dt * 20 * d.k) d.braci(2, m + fra(-4, 14), x + verso * 0.6, fra(0.4, 3), 3, 0.045);
     const k = Math.floor(q.t * 0.9); if (caso(k, 3) < 0.4 && (q.t * 0.9) % 1 < 0.16) { d.scarica(m + 8, x + verso * 4, 7, m + 5, x + verso * 2.2, 1.6, 0.05, 0.9, k, 2); if (d.una(q, 'f' + k)) { d.lampo(0.18); d.rumore('tuono', 0.4, x); } }
@@ -326,7 +328,7 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
       if (u <= 0) { if (q.vita > 0.35 && Math.random() < d.dt * 14) { d.schegge(3, m, x, 0.1, 2.4, TERRA, 0.05); d.polvere(m, x + fra(-0.6, 0.6), 0.1, POLVERE, 0.4, 1.4, { alfa: 0.6, dura: 0.8 }); } return; }
       if (d.una(q, 'g' + c)) { d.scoppio(m - 0.3, x, POLVERE, 4.2, {}); for (let i = 0; i < 4; i++) d.polvere(m + fra(-1, 1), x + fra(-1.2, 1.2), 0.4, POLVERE, 1.2, 3.8, { vx: fra(-2, 2), vy: 2 }); d.schegge(36, m, x, 0.3, 9, TERRA, 0.1); d.rumore('frana', 1, x); d.scossa = 1.8; }
       if (u > 0.3) for (let i = 0; i < 7; i++) { const g = i * 0.898 + c, s = caso(q.o.seme, i + c * 9); d.compagnia.metti('sasso', q, m + Math.sin(g) * (0.85 + s * 0.35), x + Math.cos(g) * (0.85 + s * 0.4), -0.12, { yaw: s * 6, roll: s * 3, pitch: g, s: (0.5 + 0.7 * s) * liscio(0.3, 0.8, u), k: i + c * 8, vita: liscio(0.3, 0.75, q.vita) }); }
-      d.compagnia.metti('guglia', q, m, x, -5.2 * (1 - su), { yaw: caso(q.o.seme, c) * 6, s: 1.05, k: c, vita: liscio(0.3, 0.75, q.vita) });
+      d.compagnia.metti('guglia', q, m, x, -5.2 * (1 - su), { yaw: caso(q.o.seme, c) * 6, s: 1.05, sx: 0.85 + 0.4 * caso(q.o.seme, c + 11), sy: 0.72 + 0.34 * caso(q.o.seme, c + 12), sz: 0.9 + 0.3 * caso(q.o.seme, c + 13), k: c, vita: liscio(0.3, 0.75, q.vita) });
     });
   },
   // ---------------- mare
@@ -364,7 +366,7 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
     if (v > 0.3 && d.una(q, 's')) d.rumore('acqua', 0.8, q.x);
   },
   // ---------------- ghiaccio
-  valanga: nuvolaglia([1.0, 1.06, 1.14], [1.1, 1.14, 1.18], 6.4, 'soffia', (d, q, x, verso, m) => {
+  valanga: nuvolaglia([0.84, 0.93, 1.05], [1.02, 1.08, 1.14], 5.4, 'soffia', (d, q, x, verso, m) => {
     for (let i = d.quante(60); i > 0; i--) { const mm = m + fra(-6, 22); if (mm < q.o.m + lungaDi(q.o) - 3) d.fiocchi(1, mm, x + verso * fra(-0.5, 1), fra(0.2, 4), 4.6, 0.06); }
     for (let i = 0; i < 7; i++) { const mm = m - 6 + ((i * 5.3 + q.o.seme % 7) % 30), s = caso(q.o.seme, i + 60); if (mm < q.o.m + 2 || mm > q.o.m + lungaDi(q.o) - 3) continue; d.compagnia.metti('grandine', q, mm, x + verso * (0.7 + s * 1.2), 0.3 + Math.abs(Math.sin(q.t * 4.4 + i * 2)) * (0.5 + s), { roll: verso * q.t * 5, pitch: q.t * 3 + i, s: 0.7 + s * 0.8, k: i, vita: q.vita }); }
     if (d.una(q, 's')) { d.rumore('frana', 1.2, x); d.segno('brina', q.o.m + 12, x, 9, 30); }
@@ -402,9 +404,11 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
     for (const [xa, xb] of blocchi(q.o)) {
       const w = xb - xa, cx = (xa + xb) / 2; for (let i = 0; i < Math.round(w / LARGA); i++) d.bozza(q, xa + LARGA * (i + 0.5), 0.2 + i, 2.7, 3.2, 'soffia');
       if (v < 0.05) continue;
-      for (let r = 0; r < l / 2.6; r++) { const m = q.o.m + 0.8 + r * 2.6; if (m < q.s - 3 || m > q.o.m + l) continue; for (let i = 0; i < 2; i++) { const u = (q.t * 1.5 + caso(r, i)) % 1; d.sbuffi.mostra('bolle', m - d.s, cx + dir * (u - 0.5) * w * 0.8, 1 + i * 1.7, 2.7, q.t / 1.7 + r * 0.3 + i * 0.5, { c: [0.62, 0.56, 0.47], alfa: 0.62 * v * Math.sin(u * Math.PI) }, w * 0.85); } }
-      for (let i = d.quante(150); i > 0; i--) { const m = Math.max(q.o.m, q.s) + Math.random() * Math.min(l, 24); if (m > q.o.m + l) continue; const foglia = Math.random() < 0.45; d.gocce.nasci(foglia ? 'scheggia' : 'neve', m, dir > 0 ? xa : xb, fra(0.15, 4), dir * fra(13, 22), fra(-0.6, 0.8), fra(-1, 1), foglia ? fra(0.05, 0.1) : 0.022, w / 17, foglia ? [[0.55, 0.3, 0.08], [0.3, 0.36, 0.1], [0.6, 0.42, 0.12]][i % 3] as unknown as Tinta : [0.75, 0.72, 0.66], { g: 0, aria: 0, scia: foglia ? 0.008 : 0.055 }); }
-      if (d.compagnia.schiere.has('ramo')) for (let i = 0; i < 2; i++) { const u = (q.t * 0.9 + i * 0.5) % 1, m = q.o.m + 2 + i * l * 0.4; if (m > q.s - 3) d.compagnia.metti('ramo', q, m, cx + dir * (u - 0.5) * w, 1.2 + i, { roll: q.t * 7, yaw: q.t * 4, s: 0.6 * Math.sin(u * Math.PI), k: i, vita: v, ombra: 0 }); }
+      for (let r = 0; r < l / 2.6; r++) { const m = q.o.m + 0.8 + r * 2.6; if (m < q.s - 3 || m > q.o.m + l) continue; for (let i = 0; i < 2; i++) { const u = (q.t * 1.5 + caso(r, i)) % 1; d.sbuffi.mostra('fumo', m - d.s, cx + dir * (u - 0.5) * w * 0.8, 0.45 + i * 0.7, 1.5, q.t / 1.7 + r * 0.3 + i * 0.5, { c: [0.66, 0.58, 0.46], alfa: 0.46 * v * Math.sin(u * Math.PI) }, w * 0.8); }
+        // l'aria si vede da quello che trascina: strisce lunghe e tese, ognuna con la sua corsa
+        const f = d.fulmini; for (let i = 0; i < 2; i++) { const u = (q.t * (1.1 + 0.6 * caso(r, i + 4)) + caso(r, i + 7)) % 1, y0 = 0.5 + 3.2 * caso(r, i + 9), x0 = cx + dir * (u * 1.5 - 0.75) * (w + 3), lun = 1.6 + 1.8 * caso(r, i + 2), pp: V3[] = [0, 0.25, 0.5, 0.75, 1].map((z) => { via.punto(m + z * 0.4, Math.max(xa - 0.6, Math.min(xb + 0.6, x0 - dir * z * lun)), y0 + Math.sin(z * 4 + q.t * 5 + r) * 0.14, d.P); return [d.P.x, d.P.y, d.P.z]; }); f.linea(pp, (z) => 0.05 * Math.sin(z * Math.PI) + 0.006, [0.93, 0.91, 0.86], { alfa: 0.75 * v * Math.sin(u * Math.PI), trema: 0 }); } }
+      for (let i = d.quante(150); i > 0; i--) { const m = Math.max(q.o.m, q.s) + Math.random() * Math.min(l, 24); if (m > q.o.m + l) continue; const foglia = Math.random() < 0.45; d.gocce.nasci(foglia ? 'scheggia' : 'neve', m, dir > 0 ? xa : xb, fra(0.15, 4), dir * fra(13, 22), fra(-0.6, 0.8), fra(-1, 1), foglia ? fra(0.08, 0.17) : 0.022, w / 17, foglia ? [[0.55, 0.3, 0.08], [0.3, 0.36, 0.1], [0.6, 0.42, 0.12]][i % 3] as unknown as Tinta : [0.75, 0.72, 0.66], { g: 0, aria: 0, scia: foglia ? 0.008 : 0.055 }); }
+      for (const [n, id] of ['ramo', 'foglie', 'valigia', 'scala', 'foglie', 'ramo'].entries()) if (d.compagnia.schiere.has(id)) { const i = n * 0.61, u = (q.t * (0.75 + 0.1 * (n % 3)) + i) % 1, m = q.o.m + 1.2 + ((n * 0.37) % 1) * (l - 2); if (m > q.s - 3) d.compagnia.metti(id, q, m, cx + dir * (u - 0.5) * w, 0.9 + (n % 3) * 0.9, { roll: q.t * (4 + n), yaw: q.t * 3 + n, s: 0.62 * Math.min(1, 3 * Math.sin(u * Math.PI)), k: n, vita: v, ombra: 0 }); }
     }
     if (v > 0.3 && d.una(q, 's')) d.rumore('vento', 1.2, q.x);
   },
@@ -423,7 +427,7 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
   },
   // ---------------- spazio
   meteora: piomba('meteora', 1.15, { alto: 20, fine: 'accende',
-    scia: (d, m, x, y, u) => { const s = m * 2.3; for (let i = 0; i < 2; i++) d.sbuffi.mostra('fuoco', m - d.s + 0.4 + i * 0.3, x, y - 0.7, 7.5 - i * 1.6, d.t * 2 + s + i * 0.4, { c: [0.3, 0.2, 0.2], arde: 6.5, alfa: 1, base: 1, gira: 0.32 * Math.sign(x || 1) }, 2.9 - i * 0.7); d.braci(2.6, m, x, y, 3, 0.06); if (Math.random() < d.dt * 34 * d.k) d.polvere(m + fra(0.5, 3), x + fra(-0.9, 0.9), y + fra(1.4, 4), [0.34, 0.27, 0.27], fra(0.5, 1.3), fra(1.8, 4.6), { alfa: fra(0.35, 0.7), dura: fra(0.8, 1.9), vy: fra(-0.8, 0.8), vx: fra(-1, 1), gira: fra(0, 6.28) }); d.luce(m, x, y, 15, [1, 0.5, 0.2], 1.1 * u); },
+    scia: (d, m, x, y, u) => { const s = m * 2.3; for (let i = 0; i < 2; i++) d.sbuffi.mostra('fuoco', m - d.s + 0.4 + i * 0.3, x, y - 0.7, 7.5 - i * 1.6, d.t * 2 + s + i * 0.4, { c: [0.3, 0.2, 0.2], arde: 4.4, alfa: 1, base: 1, gira: 0.32 * Math.sign(x || 1) }, 2.9 - i * 0.7); d.braci(2.6, m, x, y, 3, 0.06); if (Math.random() < d.dt * 34 * d.k) d.polvere(m + fra(0.5, 3), x + fra(-0.9, 0.9), y + fra(1.4, 4), [0.34, 0.27, 0.27], fra(0.5, 1.3), fra(1.8, 4.6), { alfa: fra(0.35, 0.7), dura: fra(0.8, 1.9), vy: fra(-0.8, 0.8), vx: fra(-1, 1), gira: fra(0, 6.28) }); d.luce(m, x, y, 15, [1, 0.5, 0.2], 1.1 * u); },
     colpo: (d, q, x) => { const m = q.o.m + 0.9; d.segno('bruciato', m, x, 6.4); d.segno('crepe', m, x, 6); d.nuvole.nasci('fiammata', m, x, 1.1, { arde: 6, c: CENERE, da: 2.6, a: 6, dura: 1.1 }); d.braci(54, m, x, 0.4, 10, 0.11); d.schegge(18, m, x, 0.3, 8, [0.2, 0.17, 0.18], 0.11); d.lampo(0.25); d.rumore('botto', 1.3, x); },
     resta: (d, q, x) => { const m = q.o.m + 0.9; for (let i = 0; i < 3; i++) d.fuoco(m - 0.2 + i * 0.3, x + (i - 1) * 0.65, 0, 2.2 + (i % 2), 1.1, i + x); d.luce(m, x, 1.2, 13, [1, 0.45, 0.14], 1.2); } }),
   solare: (q, d) => {
@@ -451,5 +455,5 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
 };
 /** le cose vere che servono alle calamità */
 export const COSE_CAL: Partial<Record<TipoId, readonly string[]>> = {
-  crepa: ['sasso'], voragine: ['sasso'], frana: ['masso', 'sasso'], colonna: ['guglia', 'sasso'], lapilli: ['lapillo'], valanga: ['grandine'], grandine: ['grandine'], lastra: ['lastrone'], grandinata: ['grandine'], meteora: ['meteora'], buco: ['sasso'], detriti: ['satellite', 'sasso'], tornado: ['mucca', 'covone', 'auto', 'tavolo'], vento: ['ramo'], gorgo: ['deriva'],
+  crepa: ['sasso'], voragine: ['sasso'], frana: ['masso', 'sasso'], colonna: ['guglia', 'sasso'], lapilli: ['lapillo'], valanga: ['grandine'], grandine: ['grandine'], lastra: ['lastrone'], grandinata: ['grandine'], meteora: ['meteora'], buco: ['sasso'], detriti: ['satellite', 'sasso'], tornado: ['mucca', 'covone', 'auto', 'tavolo'], vento: ['ramo', 'foglie', 'valigia', 'scala'], gorgo: ['deriva'],
 };

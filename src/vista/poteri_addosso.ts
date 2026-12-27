@@ -74,11 +74,17 @@ const COME: Record<CartaId, (a: Ago, g: number) => void> = {
 };
 /** la piuma che para un colpo: gira attorno a chi vola finché non serve */
 export function piuma(a: Ago, grado: number): void { const q = a.tempo * 2.2, x = cos(q) * 0.95, z = sin(q) * 0.6, y = 0.12 + sin(a.tempo * 3) * 0.06, k = 0.85 + grado * 0.12; a.f([[x - 0.03 * k, y - 0.2 * k, z], [x - 0.11 * k, y + 0.02 * k, z], [x - 0.02 * k, y + 0.24 * k, z], [x + 0.09 * k, y + 0.1 * k, z], [x + 0.06 * k, y - 0.1 * k, z]], '#8fd4ff', { morbida: true, avanti: 0.05 }).l([[x - 0.03 * k, y - 0.26 * k, z], [x, y + 0.14 * k, z]], 0.024, '#ffffff', { avanti: 0.09 }); }
-export function poteriAddosso(a: Ago, g: Gradi, scudo: boolean): void {
+/** quelli che stanno in mezzo al corpo: se ne porta in vista uno solo, il più forte; gli altri stanno sulle ali, nella scia o attorno */
+const IN_MEZZO: readonly CartaId[] = ['calamita', 'becco', 'brodo', 'attimo', 'botto', 'fortuna', 'fame', 'sangue'];
+/** `pericolo` 0..1: con qualcosa davanti, quello che sta in mezzo diventa quasi trasparente */
+export function poteriAddosso(a: Ago, g: Gradi, scudo: boolean, pericolo = 0): void {
+  const primo = IN_MEZZO.reduce<CartaId | null>((b, id) => ((g[id] ?? 0) > (b ? g[b] ?? 0 : 0) ? id : b), null);
   for (const [id, n] of Object.entries(g) as [CartaId, number][]) {
     // chi si è fuso mostra la fusione, non i due pezzi
     if (!n || (n && ((g.vortice && (id === 'calamita' || id === 'stormo')) || (g.uovo && (id === 'scudo' || id === 'fenice')) || (g.artificio && (id === 'inchiostro' || id === 'botto')) || (g.eterno && (id === 'attimo' || id === 'sangue')) || (g.uragano && (id === 'vento' || id === 'ossa')) || (g.banchetto && (id === 'becco' || id === 'fortuna'))))) continue;
-    COME[id](a, n);
+    if (IN_MEZZO.includes(id) && id !== primo) continue;
+    const al = a.alfa; if (id === primo) a.alfa = al * (1 - 0.7 * pericolo);
+    COME[id](a, n); a.alfa = al;
   }
   if (scudo) piuma(a, g.scudo ?? 3);
 }

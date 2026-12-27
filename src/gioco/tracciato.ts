@@ -16,8 +16,8 @@ const liscio = (u: number): number => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 
 
 /** quali mosse ama ogni ambiente */
 const GUSTI: Record<Ambiente, Partial<Record<Mossa, number>>> = {
-  terra: { curvaSx: 4, curvaDx: 4, picchiata: 3, risalita: 2, gola: 3, onde: 2 },
-  mare: { curvaSx: 3, curvaDx: 3, onde: 5, picchiata: 3, risalita: 3, spirale: 2 },
+  terra: { curvaSx: 3, curvaDx: 3, picchiata: 4, risalita: 3, gola: 2.5, onde: 3.5, spirale: 2.5, avvitamento: 1.5 },
+  mare: { curvaSx: 2.5, curvaDx: 2.5, onde: 5, picchiata: 3.5, risalita: 3.5, spirale: 3, avvitamento: 2 },
   vulcano: { curvaSx: 3, curvaDx: 3, picchiata: 4, risalita: 3, gola: 3, avvitamento: 1.5 },
   ghiaccio: { curvaSx: 4, curvaDx: 4, picchiata: 4, risalita: 2.5, gola: 3, avvitamento: 2 },
   cielo: { curvaSx: 3, curvaDx: 3, spirale: 4, avvitamento: 4, onde: 2, picchiata: 3, risalita: 2 },

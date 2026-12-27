@@ -45,6 +45,9 @@ export class Avvisi {
       return vec4(mix(vec3(0.79, 0.045, 0.07), vec3(1, 0.1, 0.03), V.y), mix(zona, traccia, scia).mul(V.x));
     })();
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = -12;
+    // un secondo passaggio, leggero, sopra a fumo, neve e polvere: il pericolo non sparisce mai dietro al suo stesso effetto
+    const m2 = m.clone() as THREE.MeshBasicNodeMaterial, c2 = m.colorNode as any; m2.positionNode = m.positionNode; m2.colorNode = Fn(() => { const c = c2.toVar(); return vec4(c.rgb, c.a.mul(0.5)); })();
+    const sopra = new THREE.Mesh(g, m2); sopra.frustumCulled = false; sopra.renderOrder = 9.5; this.mesh.add(sopra);
   }
   inizia(quadro: number, alto = 0.05): void { this.n = 0; this.quadro.value = quadro; this.alto.value = alto; }
   private zona(xa: number, xb: number, da: number, db: number, forza: number, vicino: number, freccia = 0, tipo = 0): void {

@@ -275,7 +275,7 @@
   "pelo": "pelo"
  },
  "tricheco": {
-  "file": "sorgenti_pesanti/animali/glb/tricheco2.glb",
+  "file": "sorgenti_pesanti/animali/scolpiti/tricheco1.glb",
   "respiro": {
    "petto": 0.05,
    "su": 0.12,
@@ -284,43 +284,19 @@
   },
   "nf": 16,
   "dura": 3.0,
-  "tri": 7000,
+  "tri": 9000,
   "misura": {
    "lunga": 3.1
   },
   "verso": "-y",
-  "ruota": [
-   0,
-   24,
-   0
-  ],
-  "liscia": 1,
-  "zone": [
-   {
-    "nome": "zanne",
-    "scatola": [
-     0,
-     1,
-     0,
-     0.12,
-     0.1,
-     0.62
-    ],
-    "colore": [
-     0.78,
-     0.72,
-     0.58
-    ],
-    "ruvida": 0.35
-   }
-  ],
   "tinta": {
    "*": [
     1,
     1,
     1
    ]
-  }
+  },
+  "pelle": 1024
  },
  "pinguino": {
   "file": "sorgenti_pesanti/animali/glb/pinguino.glb",

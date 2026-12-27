@@ -4,7 +4,7 @@ import type { Gesto } from '../gioco/regole';
 import type { CorsaId } from '../gioco/livelli';
 import type { Parte } from '../vista/vestiti';
 
-export type Momento = 'via' | 'colpo' | 'poca' | 'perfetta' | 'mucchio' | 'casa' | 'finale' | 'potere' | 'bestia' | 'persona' | 'lungo' | 'nido';
+export type Momento = 'via' | 'colpo' | 'poca' | 'perfetta' | 'mucchio' | 'casa' | 'finale' | 'potere' | 'bestia' | 'persona' | 'lungo' | 'nido' | 'nido_terra' | 'nido_mare' | 'nido_vulcano' | 'nido_ghiaccio' | 'nido_cielo' | 'nido_spazio' | 'digiuno';
 export interface Testi {
   titolo: string; sotto: string; carico: string; errore: string; nonCaricato: string;
   menu: { vola: string; livelli: string; infinita: string; negozio: string; classifica: string; combo: string; opzioni: string; crediti: string; indietro: string; chiuso: string; infinitaChiusa: string; carico: string; record: string; mai: string; fatta: string };
@@ -90,5 +90,12 @@ export const it: Testi = {
     persona: ['Buongiorno. Attenzione lì.', 'Anche quel signore torna a casa, prima o poi.', 'Chissà chi lo aspetta.'],
     lungo: ['Più vado lontano, più so dove tornare.', 'Un altro nido, un’altra fame.', 'Finché ho le ali, c’è pranzo.', 'Mi riposerò quando saranno grandi. Cioè mai.'],
     nido: ['Mangiate piano.', 'Prima il più piccolo.', 'Io ho già mangiato. Sul serio.', 'Com’è andata? Bene. Tutto tranquillo.', 'Domani di più.', 'Eccomi. Eccomi.'],
+    nido_terra: ['Oggi tremava tutto. La cena no.', 'Mangiate. Il pavimento regge, per ora.', 'C’era un po’ di traffico. Rinoceronti.'],
+    nido_mare: ['È un po’ salato. Fa bene.', 'Asciugatevi il becco. Io ci sto provando.', 'Ho incrociato una balena. Salutava.'],
+    nido_vulcano: ['È caldo. Per una volta non ci ho soffiato io.', 'Sa di fumo. Fate finta di niente.', 'No, non sono abbronzato.'],
+    nido_ghiaccio: ['Mangiate, prima che si geli.', 'Stringetevi. La cena è arrivata, il caldo quasi.', 'La porta. Chi ha lasciato aperta la porta.'],
+    nido_cielo: ['Ha grandinato. La cena però è asciutta.', 'Tenetevi forte. Non col becco, quello serve.', 'La mucca sta bene. Ho chiesto.'],
+    nido_spazio: ['Masticate. Qui le briciole non cadono.', 'Ho fatto il giro lungo. Molto lungo.', 'Sì, era un buco nero. No, non si tocca.'],
+    digiuno: ['Per chi manca torno subito. Promesso.', 'Dividetelo. Io guardo dall’altra parte.', 'Domani il primo boccone è il tuo.', 'Non è bastato. Lo so. Riparto.'],
   },
 };

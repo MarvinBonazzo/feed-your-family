@@ -16,7 +16,7 @@ const foglio = async (nome, ff, col, w, h, orlo = 8) => sharp({ create: { width:
 /** aspetta che il primo ostacolo di quel tipo stia a tot secondi */
 const mira = (g, tipo, manca) => g.waitForFunction(([t, k]) => { const c = app.partita.volo, o = c.p.ostacoli.find((x) => x.tipo === t && x.m > c.s - 3); app.passoProve = o && o.m - c.s < c.v * (k + 1.2) ? 0.35 : 3; return o && o.m - c.s <= c.v * k; }, [tipo, manca], { timeout: 200000, polling: 'raf' });
 if (vuole('trasformazione')) {
-  const righe = []; for (const [c, t] of [['terra', 'albero'], ['vulcano', 'iguana'], ['vulcano', 'fontana']]) { const g = await apri(c); for (const k of [2, 1.35, 0.3]) { await mira(g, t, k); righe.push(await foto(g, { x: 240, y: 135, width: 800, height: 450 })); } await g.context().close(); }
+  const righe = []; for (const [c, t] of [['terra', 'albero'], ['vulcano', 'iguana'], ['vulcano', 'fontana']]) { const g = await apri(c); for (const k of [2, 1.35, 0.3]) { await mira(g, t, k); righe.push(await foto(g, { x: 240, y: 205, width: 800, height: 450 })); } await g.context().close(); }
   await foglio('trasformazione', righe, 3, 400, 225);
 }
 if (vuole('mondi')) { const ff = []; for (const c of MONDI) { const g = await apri(c); await g.evaluate(() => { app.passoProve = 4; }); await g.waitForFunction(() => app.partita.volo.p.finale - app.partita.volo.s < 190, null, { timeout: 200000 }); await g.evaluate(() => { app.passoProve = 1; }); await g.waitForTimeout(3500); await g.waitForFunction(() => app.partita.volo.stato === 'vola'); ff.push(await foto(g)); await g.context().close(); } await foglio('mondi', ff, 3, 480, 270); }

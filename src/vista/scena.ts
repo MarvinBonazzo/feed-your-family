@@ -82,9 +82,9 @@ export class Palco {
       // l'aria calda tremola sopra al fuoco e alla lava; attorno a chi vola resta ferma, sennò non si capisce dov'è
       const q = screenUV, ferma = smoothstep(0.1, 0.34, q.sub(vec2(0.5, 0.86)).mul(vec2(1.4, 1)).length()), r1 = tramaA(vec2(q.x.mul(5), q.y.mul(3.2).add(time.mul(0.55))), 0).r, r2 = tramaA(vec2(q.x.mul(13).add(3.3), q.y.mul(7).add(time.mul(1.1))), 0).g;
       const uv = q.add(vec2(r1.sub(0.5).mul(0.014).add(r2.sub(0.5).mul(0.006)), r2.sub(0.5).mul(0.006)).mul(calore).mul(ferma)).toVar(), centro = vec2(0.5, 0.4), d = uv.sub(centro), r = d.mul(vec2(1.15, 1)).length();
-      const forza = smoothstep(0.34, 0.82, r).mul(corsa), n = interleavedGradientNoise(screenCoordinate);
+      const forza = smoothstep(0.34, 0.82, r).mul(corsa).mul(smoothstep(0.16, 0.5, q.sub(vec2(0.5, 0.74)).mul(vec2(0.72, 1)).length())), n = interleavedGradientNoise(screenCoordinate);
       const c = vec4(0).toVar();
-      for (let i = 0; i < 8; i++) c.addAssign(t.sample(uv.sub(d.mul(forza).mul(0.085).mul(float(i).add(n).div(8)))));
+      for (let i = 0; i < 8; i++) c.addAssign(t.sample(uv.sub(d.mul(forza).mul(0.062).mul(float(i).add(n).div(8)))));
       const v = c.div(8).toVar();
       return vec4(mix(v.rgb, v.rgb.mul(vec2(1, 0.72).xyy), botta.mul(smoothstep(0.3, 0.75, r))), 1);
     })();

@@ -162,11 +162,13 @@ export class Uccello {
     const ala = (l: number): V3[] => {
       const w1 = this.posato, a1 = 0.42 + w1 * 0.42 + su * 0.75 * gela, a2 = -0.12 + w1 * 0.75 + punta * 0.95 * gela, a3 = -0.42 + w1 * 0.7 + punta * 1.25 * gela, r1 = 0.4, r2 = 0.42, r3 = 0.34;
       const x1 = cos(a1) * r1 * c, y1 = sin(a1) * r1, x2 = x1 + cos(a2) * r2 * c, y2 = y1 + sin(a2) * r2, x3 = x2 + cos(a3) * r3 * c, y3 = y2 + sin(a3) * r3, z = q.chiuse;
-      return [P(0, tr(1), 0), P(l * x1 * 0.55, y1 * 0.72 + tr(2), -0.03), P(l * x1, y1 + tr(3), -0.06 + z * 0.15), P(l * x2, y2 + tr(4 + l), 0.05 + z * 0.4), P(l * x3, y3 + tr(6 + l), 0.24 + z * 0.62)];
+      const g = this.tGuaio > 0.95 ? min(1, (this.tGuaio - 0.95) / 0.3) * (this.tGuaio > 1.52 ? (1.6 - this.tGuaio) / 0.08 : 1) : 0, Z = (x: number, y: number, z: number, i: number): V3 => P(l * x * (1 - 0.42 * g), y * (1 - 0.7 * g) + (i % 2 ? 0.3 : -0.2) * g + 0.05 * g * sin(t * 40 + i * 2 + l), z);
+      return [P(0, tr(1), 0), Z(x1 * 0.55, y1 * 0.72 + tr(2), -0.03, 1), Z(x1, y1 + tr(3), -0.06 + z * 0.15, 2), Z(x2, y2 + tr(4 + l), 0.05 + z * 0.4, 3), Z(x3, y3 + tr(6 + l), 0.24 + z * 0.62, 4)];
     };
     const sx = ala(-1), dx = ala(1); this.ali = [sx, dx]; const W = a.spessore * S, al = o.alfa ?? 1, orlo = (o.orlo ?? 0.055) * S;
     const colore: V3 = this.guaio === 'gelo' ? tinta('#5aa7d6') : this.guaio === 'scossa' && sin(t * 70) > 0 ? tinta('#f4d21f') : tinta(a.colore);
     const spesso = (u: number): number => W * (a.tratto === 'gesso' ? 0.9 + 0.3 * abs(sin(u * 40)) : 1) * (0.72 + 0.62 * sin(min(1, u * 1.15 + 0.12) * PI) ** 0.6 - u * 0.28);
+    // dopo un colpo le ali si stropicciano a fisarmonica, poi si stirano di scatto
     const linea = (pp: V3[], n: number): void => {
       if (a.tratto === 'arcobaleno') { ['#e8483f', '#f2b632', '#3aa66a', '#3d7fd6'].forEach((cc, i) => p.linea(pp.map((v) => [v[0], v[1] + (i - 1.5) * W * 0.42, v[2]] as V3), W * 0.5, cc, { alfa: al, orlo: i === 0 || i === 3 ? orlo : 0, trema: 0.1, seme: n + i })); return; }
       if (a.tratto === 'punti') { const q2 = Tratti.morbida(pp, 4); for (let i = 0; i + 1 < q2.length; i += 2) p.linea([q2[i], q2[i + 1]], W * 1.15, colore, { alfa: al, orlo, seme: n + i, morbida: false }); return; }

@@ -69,13 +69,19 @@ def pelle_roccia(nome, a, b, seme=1, strati=0, crepe=.8, macchie=None):
     dx = np.roll(h, -1, 1) - np.roll(h, 1, 1); dy = np.roll(h, -1, 0) - np.roll(h, 1, 0); N = np.stack([-dx * 9, -dy * 9, np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); return mat(nome, salva(nome + '_pelle', rgb), salva(nome + '_rilievo', N * .5 + .5), .85)
 # ------------------------------------------------------------------
 def basalto():
-    pp = []; r = .42; q = 0
-    for i in range(-6, 7):
+    # colonne di lava raffreddata: nate insieme ma rotte ognuna alla sua altezza, spezzate di sbieco, qualcuna inclinata, qualcuna già a terra
+    pp = []; r = .42; q = np.random.default_rng(17); k = 0; cime = [(-1.1, .1, 3.7, 1.25), (.35, -.15, 3.2, .9), (1.8, .2, 2.6, .7)]
+    for i in range(-7, 8):
         for j in range(-3, 4):
-            x, y = i * r * 1.72 + (j % 2) * r * .86, j * r * 1.5; d = math.hypot(x / 2.35, y / 1.05)
-            if d > 1.05: continue
-            h = 4.1 * (1 - d ** 1.7 * .72) * (.72 + .42 * g.random()); pp.append(prisma(6, r * .985, h, x, y, 0, .03, None, q)); q += 1
-    o = ogg('basalto', *unisci(pp), pelle_roccia('basalto', (.2, .19, .2), (.42, .4, .4), 3, 0, 1, (.45, .36, .24)), scala=.42); smussa(o, .035)
+            x, y = i * r * 1.72 + (j % 2) * r * .86, j * r * 1.5
+            if math.hypot(x / 2.6, y / 1.1) > 1.05 or (abs(i) > 3 and q.random() < .22): continue
+            h = max(c[2] * math.exp(-(((x - c[0]) / c[3]) ** 2 + ((y - c[1]) / .9) ** 2) * .55) for c in cime); h = max(.35, min(3.6, h * (.68 + .4 * q.random()))); h *= .45 if q.random() < .13 else 1
+            v, f = prisma(6, r * (.93 + .09 * q.random()), h, 0, 0, 0, .02, None, k); k += 1; n = 6; t1, t2 = q.normal(size=2) * .34; ta = .16 * x / 2.6 + q.normal() * .02; tb = -.2 * y / 1.1 + q.normal() * .02
+            v = [(a, b, c) if m < n else (a, b, max(.1, c + a * t1 + b * t2)) for m, (a, b, c) in enumerate(v)]  # la cima è una frattura, non un taglio
+            M = Matrix.Rotation(ta, 3, 'Y') @ Matrix.Rotation(tb, 3, 'X'); pp.append(([tuple(M @ Vector(p) + Vector((x, y, -.12))) for p in v], f))
+    for x, y, l, g1, g2 in ((-2.35, -1.0, 1.5, 1.42, .5), (.35, -1.45, 1.15, 1.5, -.3), (2.5, -.9, 1.0, 1.36, 2.7), (1.25, -1.5, .55, 1.2, 1.4), (-1.05, -1.55, .5, 1.1, 2.1)):
+        v, f = prisma(6, r * .82, l, 0, 0, 0, .02, None, k); k += 1; M = Matrix.Rotation(g2, 3, 'Z') @ Matrix.Rotation(g1, 3, 'Y'); pp.append(([tuple(M @ Vector(p) + Vector((x, y, r * .5))) for p in v], f))
+    o = ogg('basalto', *unisci(pp), pelle_roccia('basalto', (.17, .16, .17), (.46, .43, .42), 3, 0, 1, (.5, .4, .26)), scala=.42); smussa(o, .035)
 def pelle_ghiaccio(nome, chiaro, scuro, vene=.6, seme=1):
     n = rumore(1024, 7, seme); c = np.abs(rumore(1024, 5, seme + 5, 5) - .5) * 2; v = np.clip(1 - c * 9, 0, 1) ** 2; b = rumore(1024, 4, seme + 9, 60) > .72; k = np.clip((n - .3) * 2.2, 0, 1)[..., None]; rgb = np.array(scuro) * (1 - k) + np.array(chiaro) * k; rgb = rgb * (1 - v[..., None] * vene * .5) + v[..., None] * vene * .5; rgb[b] = rgb[b] * .8 + .2; return salva(nome + '_pelle', rgb)
 def stalattite():

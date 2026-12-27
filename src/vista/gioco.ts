@@ -221,7 +221,7 @@ export class VistaVolo {
     if (cucito.semina && Math.random() < dt * (3 + calore * 14)) this.festa.semina(cucito.semina, eroe.misure.coda, this.colori());
     const a = this.ago.prendi(tratti, eroe, this.t);
     for (const q of cucito.pezzi) q.cuci!(a);
-    poteriAddosso(a, c.gradi, c.scudo);
+    poteriAddosso(a, c.gradi, c.scudo, this.pericolo);
     this.velocita(s, p.x, c.v);
   }
   /** righe di velocità a pennarello, ai lati */
@@ -235,8 +235,8 @@ export class VistaVolo {
   /** il mucchio di vermi sotto alle zampe: cresce, ma non copre mai la strada */
   private porta(vermi: number, dt: number): void {
     if (this.mucchio > vermi) this.mucchio = vermi; else this.mucchio += (vermi - this.mucchio) * Math.min(1, dt * 1.5);
-    const n = Math.min(26, Math.ceil(Math.sqrt(this.mucchio) * 1.7)), [x, y, z] = this.eroe.misure.zampe, k = Math.min(1, n / 26), t = this.t;
-    for (let i = 0; i < n; i++) { const a = i * 2.4, r = Math.sqrt(i) * 0.082, dy = Math.sin(t * 6 + i) * 0.015; this.vermi.mostra(i % 9 === 8 ? 1 : 0, x + Math.cos(a) * r * 1.35 - this.eroe.inclinazione * 0.12, y - 0.1 + Math.sin(a) * r * 0.62 + dy - k * 0.06, z + 0.06 + i * 0.004, 0.36 + k * 0.1, t, i, a * 0.4); }
+    const n = Math.min(26, Math.ceil(Math.sqrt(this.mucchio) * 1.7)), [x, y, z] = this.eroe.misure.zampe, k = Math.min(1, n / 26), t = this.t, G = 1 - 0.34 * this.pericolo;
+    for (let i = 0; i < n; i++) { const a = i * 2.4, r = Math.sqrt(i) * 0.082 * G, dy = Math.sin(t * 6 + i) * 0.015; this.vermi.mostra(i % 9 === 8 ? 1 : 0, x + Math.cos(a) * r * 1.35 - this.eroe.inclinazione * 0.12, y - 0.1 + Math.sin(a) * r * 0.62 + dy - k * 0.06, z + 0.06 + i * 0.004, (0.36 + k * 0.1) * G, t, i, a * 0.4); }
   }
   /** Il nido in fondo al livello, e quelli accanto a cui si passa nel volo infinito. */
   private casa(p: Partita, s: number, dt: number, ora: number): void {
@@ -249,7 +249,7 @@ export class VistaVolo {
     this.tNido += dt; this.piccoliOra = c.piccoli;
     nido.pranzo(a, f.lungo + L, this.daCasa, { t: this.tNido, piccoli: c.piccoli, dt }, this.t, this.quadro, tratti, eroe, this.vermi, this.festa, () => { const g = this.ago.prendi(tratti, eroe, this.t); for (const q of this.cucito.pezzi) q.cuci!(g); });
     // l'obiettivo si avvicina e gira appena attorno
-    const k = Math.min(1, this.tNido / 1.5), e = k * k * (3 - 2 * k), stretto = palco.camera.aspect < 0.9, g = Math.sin(this.t * 0.22) * 0.55, su = POSTI[a].su, [ox, oy, oz] = nido.punto(g * (stretto ? 0.3 : 0.6), su + 0.85, stretto ? 14.9 : 7.9), [mx, my, mz] = nido.punto(stretto ? -0.08 : 0.35, su + (stretto ? -1.6 : -0.3), 0), o = this.occhio.occhio, q = this.occhio.mira, w = (x: number, y: number): number => x + (y - x) * e;
+    const k = Math.min(1, this.tNido / 1.5), e = k * k * (3 - 2 * k), stretto = palco.camera.aspect < 0.9, g = Math.sin(this.t * 0.22) * 0.55, su = POSTI[a].su, [ox, oy, oz] = nido.punto(g * (stretto ? 0.3 : 0.6), su + 0.85, stretto ? 12.4 : 7.9), [mx, my, mz] = nido.punto(stretto ? -0.12 : 0.35, su + (stretto ? -0.75 : -0.3), 0), o = this.occhio.occhio, q = this.occhio.mira, w = (x: number, y: number): number => x + (y - x) * e;
     this.occhio.ferma(w(o.x, ox), w(o.y, oy), w(o.z, oz), w(q.x, mx), w(q.y, my), w(q.z, mz), w(palco.camera.fov, stretto ? 50 : 44));
   }
   /** il forziere si è aperto? */

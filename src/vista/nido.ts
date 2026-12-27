@@ -132,10 +132,13 @@ export class Nido {
       const tende = ora ? liscio(0, 0.24, o.punto) * (1 - 0.75 * liscio(0.66, 0.95, o.punto)) : 0, tira = attesa ? [0.3 + 0.7 * liscio(-0.2, 0.7, sin(z * 4.6)), 0.25 + 0.35 * liscio(0.2, 0.9, sin(z * 1.3)), 0.15 + 0.55 * liscio(0.5, 0.95, sin(z * 2.7))][i] : 0;
       p.collo = (0.34 + 0.55 * max(tende, tira * 0.75)) * (sazio && !ora ? 0.75 : 1); p.boccone = ora && o.punto > 0.62 ? (o.punto - 0.62) / 0.36 : -1;
       const salta = (p.collo - 0.3) * c.s + (attesa ? [abs(sin(z * 7)) * 0.1, 0, abs(sin(z * 15)) * 0.03][i] : ora ? 0 : abs(sin(z * 5)) * 0.16 * o.festa);
-      p.posato = 1; p.apre = ora ? (o.punto < 0.62 ? 0.5 + 1.1 * liscio(0.05, 0.3, o.punto) : max(0, 0.4 * sin(o.punto * 40))) : attesa ? [0.75 + 0.4 * sin(z * 9), 0.55 + 0.1 * sin(z * 1.4), 0.5 + 0.2 * abs(sin(z * 4))][i] : 0;
-      p.girato = attesa ? 1 + [sin(z * 3) * 0.09, 0.2 * sin(z * 0.6), 0.05 * sin(z * 13)][i] : ora ? 1 - 0.13 * tende : 1 + 0.08 * sin(z * 2) - 0.1 * o.festa * (i - 1); p.scala = c.s * (sazio ? 1.16 : 1) * (ora && o.punto > 0.62 ? 1 + 0.16 * sin((o.punto - 0.62) * 16) : 1); p.orgoglio = sazio ? 0.7 : 0;
-      p.muovi(0, 15, dt, attesa ? 0.35 : ora ? 0.5 : 0.1);
-      this.M.copy(this.N).multiply(this.T.makeTranslation(c.x * 1.02, P.su + 0.2 + c.s * 0.35 + salta, c.z)); p.disegna(tratti, this.M, t + i, { alfa: al });
+      p.posato = 1; const vuoto = o.festa * (sazio ? 0 : 1); p.apre = vuoto > 0.3 ? 0.12 + 0.1 * abs(sin(z * 2)) : ora ? (o.punto < 0.62 ? 0.5 + 1.1 * liscio(0.05, 0.3, o.punto) : max(0, 0.4 * sin(o.punto * 40))) : attesa ? [0.75 + 0.4 * sin(z * 9), 0.55 + 0.1 * sin(z * 1.4), 0.5 + 0.2 * abs(sin(z * 4))][i] : 0;
+      p.girato = attesa ? 1 + [sin(z * 3) * 0.09, 0.2 * sin(z * 0.6), 0.05 * sin(z * 13)][i] : ora ? 1 - 0.13 * tende : 1 + 0.08 * sin(z * 2) - 0.1 * o.festa * (i - 1); p.scala = c.s * (sazio ? 1.22 : 1 - 0.12 * vuoto) * (ora && o.punto > 0.62 ? 1 + 0.16 * sin((o.punto - 0.62) * 16) : 1); p.orgoglio = sazio ? 0.7 : 0;
+      p.muovi(0, 15, dt, vuoto > 0.3 ? -0.55 - 0.25 * sin(z * 1.6) : attesa ? 0.35 : ora ? 0.5 : 0.1); p.collo *= 1 - 0.45 * vuoto;
+      this.M.copy(this.N).multiply(this.T.makeTranslation(c.x * 1.02, P.su + 0.2 + c.s * 0.35 + salta * (1 - vuoto) - 0.1 * vuoto, c.z)); p.disegna(tratti, this.M, t + i, { alfa: al });
+      // la pancia: piena tonda, vuota che brontola
+      if (sazio && !ora) { const b = p.misure.petto, r = 0.13 * c.s * (1 + 0.05 * sin(z * 6)), pp: V3[] = Array.from({ length: 13 }, (_, j) => { const g = (j / 12) * PI * 2; return [b[0] + cos(g) * r * 1.15, b[1] - 0.2 * c.s + sin(g) * r, b[2] + 0.04]; }); tratti.linea(pp, 0.1 * c.s, c.a.colore!, { alfa: al, avanti: 0.05, seme: 5 + i }); }
+      if (vuoto > 0.3) { const b = p.misure.petto; for (let j = 0; j < 2; j++) { const y = b[1] - 0.12 - j * 0.12, w = 0.12 + 0.02 * sin(t * 9 + j); tratti.linea([[b[0] - w, y, b[2] + 0.1], [b[0] - w * 0.3, y + 0.05, b[2] + 0.1], [b[0] + w * 0.3, y - 0.05, b[2] + 0.1], [b[0] + w, y, b[2] + 0.1]], 0.028, '#fffdf6', { alfa: al * vuoto, avanti: 0.12, morbida: false }); } }
     });
     // chi è rimasto a casa: guarda verso chi arriva, poi gli si appoggia
     const b = this.compagno, vicino = o.festa; b.posato = 1; b.girato = 1 + 0.38 * (0.5 + 0.5 * vicino) + 0.03 * sin(t * 1.1); b.apre = 0.05; b.orgoglio = vicino * 0.5; b.muovi(0, 15, dt, 0.05);

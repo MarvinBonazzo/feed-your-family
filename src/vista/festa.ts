@@ -79,15 +79,21 @@ export class Festa {
   }
   /** dov'è chi vola: i numeri gli restano accanto */
   dove: V3 = [0, 0, 0];
+  /** quanto è larga mezza inquadratura dove sta chi vola, e dove ci sta lui (-1..1) */
+  private mezza = 9;
+  private qui = 0;
+  /** dall'obiettivo verso chi vola */
+  private oltre: V3 = [0, 0, -1];
   private conto = { n: 0, t: 9, lato: 1, w: 0, c: BIANCO as V3, pezzi: [] as Pezzo[] };
   /** Punti presi: un numero solo che cresce, di fianco e un po' dietro a chi vola, dove non copre niente. `forza` 0..1 = quanto è grosso il colpo */
   private punti(n: number, lato: number, c: V3, forza: number): void {
     const k = this.conto, ancora = k.t < 0.75;
     for (const q of k.pezzi) if (q.segue) q.t = q.dura;
-    if (!ancora) { k.n = 0; k.w = 0; k.c = c; k.lato = lato > 0 ? 1 : -1; if (this.dove[0] * k.lato > 2.4) k.lato = -k.lato; }
+    if (!ancora) { k.n = 0; k.w = 0; k.c = c; k.lato = lato > 0 ? 1 : -1; if (this.qui * k.lato > (this.lungaVerticale ? 0.04 : 0.3)) k.lato = -k.lato; }
     k.n += n; k.t = 0; if (forza >= k.w) { k.w = forza; k.c = c; }
-    const w = 0.34 + 0.3 * k.w, s = '+' + Math.round(k.n); k.pezzi.length = 0;
-    for (let i = 0; i < s.length; i++) { const q = this.n(s[i] as Figura, k.lato * (1.25 + w * 0.31 * s.length), -0.42 + w * 0.3, 0.9, w, 0.95, k.c, { vy: 0.35, dx: (i - (s.length - 1) / 2) * 0.62, rot: fra(-0.1, 0.1), salta: true, segue: true }); if (q) { q.t = -i * 0.02; k.pezzi.push(q); } }
+    // tutto intero, da subito, e sempre dentro allo schermo
+    const s = '+' + Math.round(k.n), posto = this.mezza * (1 - this.qui * k.lato) - 1.35, w = Math.min(0.34 + 0.26 * k.w, Math.max(0.3, posto / (0.62 * s.length + 0.3))); k.pezzi.length = 0;
+    for (let i = 0; i < s.length; i++) { const q = this.n(s[i] as Figura, k.lato * (1.25 + w * 0.31 * s.length), -0.42 + w * 0.3, 0.9, w, 0.95, k.c, { vy: 0.2, dx: (i - (s.length - 1) / 2) * 0.62, rot: fra(-0.1, 0.1), salta: true, segue: true }); if (q) { q.t = ancora ? 0.1 : 0.02; k.pezzi.push(q); } }
   }
   /** un numero disegnato: ogni cifra salta per conto suo, un attimo dopo la precedente */
   numero(n: number, x: number, y: number, z: number, w: number, c: V3, o: { piu?: boolean; vetro?: boolean; dura?: number; vx?: number; vy?: number } = {}): void {
@@ -117,12 +123,20 @@ export class Festa {
   }
   /** una combo con nome: gli angoli in alto esplodono */
   combo(forza: number): void {
-    for (const l of [-1, 1]) { for (let i = 0; i < 18 * forza * (1 - this.quieto * 0.5); i++) this.n(scegli(['coriandolo', 'stella', 'coriandolo', 'gettone', 'ricciolo']), l * 1.02, fra(0.1, 0.5), 0, fra(0.03, 0.065), fra(0.9, 1.7), scegli(FESTOSI), { vetro: true, vx: -l * fra(0.2, 0.9), vy: fra(0.3, 1.5), g: 1.9, freno: 0.8, vr: fra(-9, 9), rot: fra(0, 6) }); this.n('pum', l * 0.88, 0.52, 0, 0.075, 0.3, OCRA, { vetro: true, cresce: 0.9, a: 0.9 }); }
+    for (const l of [-1, 1]) { for (let i = 0; i < 18 * forza * (1 - this.quieto * 0.5); i++) this.n(scegli(['coriandolo', 'stella', 'coriandolo', 'gettone', 'ricciolo']), l * 1.02, fra(0.1, 0.5), 0, fra(0.03, 0.065), fra(0.9, 1.7), scegli(FESTOSI), { vetro: true, vx: -l * fra(0.2, 0.9), vy: fra(0.3, 1.5), g: 1.9, freno: 0.8, vr: fra(-9, 9), rot: fra(0, 6) }); this.scoppio(l, forza); }
+  }
+  /** lo scoppio di lato non è mai lo stesso: piccolo un fiore o una nota, grosso un botto con le sue scintille */
+  private scoppio(l: number, forza: number): void {
+    const f: Figura = forza < 0.7 ? scegli(['fiore', 'nota', 'ricciolo']) : forza < 1.1 ? scegli(['stella', 'cuore', 'gettone']) : 'pum', c = f === 'pum' || f === 'gettone' ? OCRA : scegli(FESTOSI), y = fra(0.36, 0.6);
+    this.n(f, l * fra(0.8, 0.9), y, 0, 0.05 + 0.03 * forza, 0.32 + 0.2 * forza, c, { vetro: true, cresce: 0.7 * forza, a: 0.9, rot: fra(-0.5, 0.5), vr: f === 'pum' ? 0 : l * 3, salta: f !== 'pum' });
+    if (forza > 1.1) for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.283; this.n('riga', l * 0.86, y, 0, 0.05, 0.4, scegli(FESTOSI), { vetro: true, vx: Math.cos(a) * 0.5, vy: Math.sin(a) * 0.9, freno: 2, rot: a, larga: 1.6 }); }
   }
   pioggia(f: Figura, n: number, c?: V3): void { for (let i = 0; i < n * (1 - this.quieto * 0.6); i++) { const l = caso() < 0.5 ? -1 : 1, q = this.n(f, l * fra(0.5, 1), 1.12, 0, fra(0.045, 0.085), 1.5, c ?? scegli(FESTOSI), { vetro: true, vy: fra(-0.5, 0), g: 1.7, vr: fra(-6, 6), rot: fra(0, 6) }); if (q) q.t = -fra(0, 0.5); } }
   colpo(c: V3, p: V3): void {
-    const [x, y, z] = p; this.n('pum', x, y, z, 1.2, 0.34, BIANCO, { cresce: 1.3, rot: fra(0, 6) }); this.n('scarabocchio', x, y, z, 1.2, 0.5, c, { cresce: 1.8, vr: 4 });
-    for (let i = 0; i < 14; i++) { const a = fra(0, 6.283), v = fra(3, 8); this.n(i % 3 ? 'goccia' : 'piuma', x, y, z, fra(0.18, 0.38), fra(0.5, 1), i % 3 ? c : [0.25, 0.23, 0.28], { vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: fra(0, 3), g: 9, freno: 1.2, vr: fra(-8, 8), rot: a }); }
+    // lo scoppio sta dietro a chi vola, mai sopra: quello che fa ridere è la sua faccia, cioè le sue ali
+    const [x, y, z] = p, [ox, oy, oz] = this.oltre, D = 1.5; this.n('pum', x + ox * D, y + oy * D + 0.1, z + oz * D, 1.7, 0.4, BIANCO, { cresce: 1.5, rot: fra(0, 6) });
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283; this.n(i % 2 ? 'ricciolo' : 'stella', x + Math.cos(a) * 0.7, y + 0.95 + Math.sin(a) * 0.16, z, 0.3, 0.8, i % 2 ? c : OCRA, { vx: -Math.sin(a) * 1.5, vy: 0.25, vr: 5, freno: 0.5 }); }
+    for (let i = 0; i < 12; i++) { const a = fra(0, 6.283), v = fra(3, 8); this.n(i % 3 ? 'goccia' : 'piuma', x, y, z, fra(0.18, 0.38), fra(0.5, 1), i % 3 ? c : [0.25, 0.23, 0.28], { vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: fra(0, 3), g: 9, freno: 1.2, vr: fra(-8, 8), rot: a }); }
   }
   /** i vermi che cadono di mano */
   persi(n: number, p: V3): void { for (let i = 0; i < Math.min(16, n); i++) this.n('verme', p[0], p[1] - 0.2, p[2], 0.42, 1.1, ROSA, { vx: fra(-4.5, 4.5), vy: fra(2, 6.5), vz: fra(0, 5), g: 13, vr: fra(-9, 9) }); }
@@ -138,6 +152,7 @@ export class Festa {
   /** `calore` = quanto è alta la combo, 0..1 */
   aggiorna(camera: THREE.PerspectiveCamera, dt: number, calore: number, danger: number): void {
     const { sotto, vetro, e } = this, m = camera.matrixWorld.elements, D = 3, ty = Math.tan((camera.fov * Math.PI) / 360) * D, tx = ty * camera.aspect;
+    { const [x, y, z] = this.dove, ax = x - m[12], ay = y - m[13], az = z - m[14], l = Math.hypot(ax, ay, az) || 1, dd = Math.max(1, -(ax * m[8] + ay * m[9] + az * m[10])), k = dd * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect; this.oltre = [ax / l, ay / l, az / l]; this.mezza = k; this.qui = Math.max(-1, Math.min(1, (ax * m[0] + ay * m[1] + az * m[2]) / k)); }
     this.lungaVerticale = camera.aspect < 0.8; this.quieto += (danger - this.quieto) * Math.min(1, dt * 5);
     // la festa di fondo: più è alta la combo più i bordi si riempiono
     this.rit += dt * calore * 26 * this.forza * (1 - this.quieto * 0.75);
@@ -150,7 +165,7 @@ export class Festa {
     for (const q of this.vivi) {
       q.t += dt; if (q.t >= q.dura) { this.morti.push(q); continue; } this.vivi[j++] = q; if (q.t < 0) continue;
       const fr = Math.exp(-q.freno * dt); q.vx *= fr; q.vy = q.vy * fr - q.g * dt; q.vz *= fr; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rot += q.vr * dt;
-      const u = q.t / q.dura, k = q.salta ? (u < 0.16 ? 1.45 * Math.sin((u / 0.16) * 1.9) : 1 + 0.35 * Math.exp(-(u - 0.16) * 14)) : 1, w = (q.w + q.cresce * (q.vetro ? 0.1 : 1) * (1 - (1 - u) * (1 - u)) * (q.cresce ? 1 : 0)) * k * (q.cresce ? 1 : u < 0.1 ? 0.4 + u * 6 : 1), a = q.a * (u > 0.65 ? (1 - u) / 0.35 : 1) * (q.vetro ? 1 - this.quieto * 0.35 : 1), [cu, cv, du, dv] = this.cella(q.f);
+      const u = q.t / q.dura, k = q.salta ? (u < 0.16 ? 1.45 * Math.sin((u / 0.16) * 1.9) : 1 + 0.35 * Math.exp(-(u - 0.16) * 14)) : 1, w = (q.w + q.cresce * (q.vetro ? 0.1 : 1) * (1 - (1 - u) * (1 - u)) * (q.cresce ? 1 : 0)) * k * (q.cresce ? 1 : u < 0.1 ? 0.4 + u * 6 : 1), a = q.a * (u > 0.65 ? (1 - u) / 0.35 : 1) * (q.vetro ? 1 - this.quieto * 0.6 : 1), [cu, cv, du, dv] = this.cella(q.f);
       let ww = w, x = q.x, y = q.y, z = q.z; if (q.segue) { x += this.dove[0]; y += this.dove[1]; z += this.dove[2]; }
       if (q.vetro) { const X = q.x * tx, Y = q.y * ty; ww = w * ty * 2; x = m[12] - m[8] * D + m[0] * X + m[4] * Y; y = m[13] - m[9] * D + m[1] * X + m[5] * Y; z = m[14] - m[10] * D + m[2] * X + m[6] * Y; }
       if (q.dx) { x += m[0] * q.dx * ww; y += m[1] * q.dx * ww; z += m[2] * q.dx * ww; }

@@ -1,31 +1,33 @@
-# Revisione delle immagini
+# Revisione di Feed your Family
 
-A ogni giro un revisore nuovo, che non ha mai visto il gioco né il codice, guarda solo le immagini e dà i voti. Ogni volta è un giudice diverso: qualcuno è più severo su una cosa, qualcuno su un'altra. L'obiettivo era 8 su 10 in ogni voce, con al massimo cinque giri di miglioramento.
+A ogni giro un revisore nuovo, che non ha visto il lavoro né i voti precedenti, guarda soltanto le immagini del gioco e dà un voto alle nove voci del progetto. Si punta a 8 su 10, con al massimo cinque giri per voce.
 
-| Voce | Giro 1 | Giro 2 | Giro 3 | Giro 4 | Giro 5 | Obiettivo |
-|---|---|---|---|---|---|---|
-| Realismo di oggetti e persone | 6 | 6 (oggetti 8, persone 5) | 6,5 (oggetti 7,5, persone 5,5) | 7 (oggetti 8, persone 6) | 7 (oggetti 8, persone 6,5) | non raggiunto |
-| Animazione dello stickman | 5 | 7 | 7 | 7 | 7 | non raggiunto |
-| Comicità dello sfondo | 8 | 8 | 8 | 8 | 8 | raggiunto |
-| Leggibilità | 7 | 6 | 6 | 7,5 | 7 | non raggiunto |
-| Sensazione di velocità | 6 | 7 | 7 | 6,5 | 7 | non raggiunto |
-| Vestiti del negozio | 7 | 7 | 7,5 | 7,5 | 8 | raggiunto |
-| Scena del bacio | 5 | 7 | 7,5 | 6,5 | 7,5 | non raggiunto |
+Le immagini sono fotogrammi veri, presi mentre il gioco si gioca da solo: per ogni livello gli ostacoli in più momenti (disegno, strappo, vero), le acrobazie, il colpo e la sconfitta, il percorso, gli effetti, lo sfondo, il telefono, il nido.
 
-**Due voci su sette arrivano a 8, le altre cinque si fermano fra 7 e 7,5.** I cinque giri sono finiti: come previsto si tiene il risultato migliore e si scrivono i limiti.
+| Voce | Giro 1 |
+| --- | --- |
+| Trasformazione da disegno a realtà | 5 |
+| Realismo delle calamità | 6 |
+| Realismo di animali e natura | 5,5 |
+| Animazione dell'uccello | 7 |
+| Dinamicità del percorso | 6,5 |
+| Soddisfazione degli effetti | 6,5 |
+| Leggibilità | 5,5 |
+| Comicità dello sfondo | 8 |
+| Scena del nido | 6 |
 
-## Corretto dopo il quinto giro (non rivotato)
-- Nel salto in braccio le bocche si incontrano: prima il bacio finiva sulla fronte.
-- Il cuore gigante si completa, senza cuneo bianco in alto; il pubblico non ha più una posa sola: chi applaude, chi esulta a braccia alzate, chi protesta.
-- I jeans non spuntano più attraverso la giacca vista da dietro.
-- Chi porta la scala la tiene davvero in mano.
-- La freccia ripetuta sopra l'ostacolo è più piccola e compare più tardi: copre meno quello che c'è dietro.
+## Giro 1: cosa non andava e cosa è cambiato
 
-## Limiti rimasti
-1. **Persone da vicino**: pelle liscia, capelli compatti e sguardo un po' fisso. A distanza di gioco funzionano, nei primi piani del bacio sembrano manichini. I modelli liberi e leggeri abbastanza per un telefono arrivano fin qui.
-2. **Scivolata**: di lato sembra una seduta e tiene la posa quasi ferma; la corsa da dietro, la più vista, è meno energica di quella di lato.
-3. **Leggibilità**: con cinque corsie i segni lontani sono sottili, e gli oggetti lanciati chiari si staccano poco dalla carta. L'omino copre ancora in parte l'ostacolo della propria corsia.
-4. **Velocità**: a inizio corsa sembra tranquilla; cresce con i metri.
-5. **Sfondo**: molte battute si leggono per poco tempo, alcune figure si ripetono e le scritte dei punti coprono quelle in cielo.
-6. **Vestiti**: molte giacche hanno lo stesso taglio; il disegno del kimono si stira nella parte bassa.
-7. **Bacio**: nel casqué gambe e gonne si aggrovigliano, a testa in giù le braccia si confondono.
+- **La trasformazione non si vedeva**: lontano era un disegno, vicino era già vero. Ora dura più di un secondo e lo strappo passa sotto gli occhi.
+- **Gli animali arrivavano di spalle**: cinghiali, rinoceronti, lupi, orsi, bisonti e trichechi correvano verso chi vola mostrando la coda. Ora arrivano di muso.
+- **Mondi troppo bianchi e uguali**: campi di colore che cambiano ogni pochi secondi, cielo ad acquerello, pianura sotto alle montagne al posto della riga dritta.
+- **Onda gigante di cartone**: il dorso adesso è acqua gonfia e rigata, con la cresta sfrangiata.
+- **Fuoco e lava a blocchi**: lingue separate, e lava che schizza a fili con la crosta scura.
+- **Voragini come tappeti**: bordi a zigzag, lastroni sollevati, terreno che non passa più attraverso il buco.
+- **Alberi spogli da vicino**: chiome piene a ogni distanza; pini folti con la neve sui rami.
+- **L'uccello spariva** dentro ai vortici e quando veniva colpito: i vortici si diradano appena superati, e dopo un colpo lampeggia con un orlo bianco restando nero.
+- **Corvi e pipistrelli** troppo simili al protagonista: cornacchie grigie e pipistrelli marroni.
+- **Punteggi accavallati**: un numero solo che cresce, di fianco a chi vola.
+- **Telefono**: pensieri alzati sopra al pollice, poteri sotto alla barra, nomi delle combo leggibili.
+- **Nido**: piccoli più grandi che tirano il collo, spalancano il becco e inghiottono; cartelli e forziere non coprono più nessuno.
+- **Foglio accartocciato** della sconfitta: ora ha facce, pieghe e righe del quaderno.

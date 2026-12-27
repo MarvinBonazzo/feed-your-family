@@ -57,8 +57,8 @@ export class Onde {
       c.assign(c.mul((luci.giorno as any)).add(W.mul(0.4)).add((luci.lampo as any).mul(0.3)));
       // quello che resta fra l'obiettivo e chi vola si scioglie: non deve coprirlo
       // la cresta è sfrangiata: il labbro finisce in schiuma, non in un bordo dritto
-      const frangia = smoothstep(0.075, 0.0, TSL.abs(v.sub(0.468))).mul(0.92), strappo = smoothstep(frangia.sub(0.12), frangia.add(0.06), r2.r.mul(0.55).add(r1.b.mul(0.4)).add(0.1));
-      return vec4(clamp(c, 0, 1.1), smoothstep(0.02, 0.3, L.w).mul(smoothstep(0, 0.3, V.x)).mul(D).mul(strappo));
+      const vicino = D.oneMinus().toVar(), frangia = max(smoothstep(0.075, 0.0, TSL.abs(v.sub(0.468))).mul(0.92), vicino.mul(1.25)), strappo = smoothstep(frangia.sub(0.12), frangia.add(0.06), r2.r.mul(0.55).add(r1.b.mul(0.4)).add(0.1));
+      return vec4(clamp(c, 0, 1.1), smoothstep(0.02, 0.3, L.w).mul(smoothstep(0, 0.3, V.x)).mul(smoothstep(0, 0.12, D)).mul(strappo));
     })();
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6;
   }

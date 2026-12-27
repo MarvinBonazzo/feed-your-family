@@ -369,7 +369,7 @@ export class App implements Palcoscenico {
       this.collega(false); this.comandi.blocca(false);
       if (this.lezione) { this.lezione = ''; this.hud.lezione(''); }
       this.hud.finito(); this.pensieri.zitto();
-      if (casa && dati.pensieri) this.pensieri.subito('nido');
+      if (casa && dati.pensieri) this.pensieri.subito(c.piccoli < 3 ? 'digiuno' : Math.random() < 0.75 ? `nido_${c.p.ambiente(c.p.lungo)}` : 'nido');
     }
     // a casa si aspetta il forziere; da accartocciati quasi niente, così si riparte subito
     if (this.mostrata || (casa ? !v.aperto : v.tPerso < 0.75)) { this.spostati(casa); return; }

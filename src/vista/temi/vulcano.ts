@@ -18,7 +18,7 @@ export const vulcano: Tema = {
     }
     for (const [x0, y0] of [[210, -20], [760, 300]] as const) {
       const pp: P[] = Array.from({ length: 7 }, (_, i) => [x0 + Math.sin(i * 1.4 + x0) * 58, y0 + i * 124]);
-      for (const dy of [-n, 0, n]) { const q = pp.map(([x, y]) => [x, y + dy] as P); p.morbida(q, { c: '#ffb52e', w: 40, trema: 4 }).morbida(q, { c: '#ff6a2a', w: 23, trema: 5 }); p.morbida(q.map(([x, y]) => [x - 23, y] as P), { c: '#5e4650', w: 5, trema: 3 }).morbida(q.map(([x, y]) => [x + 23, y] as P), { c: '#5e4650', w: 5, trema: 3 }); }
+      for (const dy of [-n, 0, n]) { const q = pp.map(([x, y]) => [x, y + dy] as P); p.morbida(q, { c: '#f2b89c', w: 40, trema: 4 }).morbida(q, { c: '#d98a7c', w: 21, trema: 5 }); p.morbida(q.map(([x, y]) => [x - 23, y] as P), { c: '#5e4650', w: 5, trema: 3 }).morbida(q.map(([x, y]) => [x + 23, y] as P), { c: '#5e4650', w: 5, trema: 3 }); }
     }
     for (let i = 0; i < 40; i++) { const x = c.fra(10, n), y = c.fra(10, n); p.linea([[x, y], [x + c.fra(5, 16), y - c.fra(3, 12)]], { w: 3.4, c: '#8a7f8c' }); }
   },

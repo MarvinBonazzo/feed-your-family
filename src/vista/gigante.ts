@@ -57,11 +57,11 @@ const COME: Record<Ambiente, Come> = {
   vulcano: (d, s, t, k, g) => {
     const L = 150; colonnaDi(d, t, k, L, [0.24, 0.2, 0.19], [0.36, 0.29, 0.26], 120, 46);
     // la bocca: getti alti come palazzi
-    for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 13, h = (34 + 22 * caso(i + floor(t * 0.5))) * k; d.sbuffi.mostra('fuoco', L - 14, x, -10, h, t * 0.42 + i * 0.31, { c: [0.3, 0.1, 0.05], arde: 6, alfa: k, base: 1, lume: 0.2, specchio: i % 2 > 0 }, h * 0.7); }
-    for (let i = 0; i < 4; i++) d.sbuffi.mostra('fiammata', L - 20, (i - 1.5) * 26, 26 + 12 * sin(t + i), 34 * k, 0.08 + 0.3 * ((t * 0.3 + i * 0.27) % 1), { c: [0.3, 0.2, 0.17], arde: 5.5, alfa: k });
+    for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 13, h = (34 + 22 * caso(i + floor(t * 0.5))) * k; d.sbuffi.mostra('fuoco', L - 14, x, -10, h, t * 0.42 + i * 0.31, { c: [0.3, 0.1, 0.05], arde: 3.7, alfa: k, base: 1, lume: 0.2, specchio: i % 2 > 0 }, h * 0.7); }
+    for (let i = 0; i < 4; i++) d.sbuffi.mostra('fiammata', L - 20, (i - 1.5) * 26, 26 + 12 * sin(t + i), 34 * k, 0.08 + 0.3 * ((t * 0.3 + i * 0.27) % 1), { c: [0.3, 0.2, 0.17], arde: 3, alfa: k });
     pareti(d, s, t, k, [0.3, 0.25, 0.235], [0.43, 0.36, 0.33], 13, 9, 11);
     // fontane più piccole lungo le sponde, e pioggia di lapilli ai lati
-    for (let i = floor(s / 26); i * 26 < s + 90; i++) for (const l of [-1, 1]) { const m = i * 26 + (l > 0 ? 13 : 0), dd = m - s; if (dd < 2) continue; const h = 10 + 5 * caso(i * 2 + l); d.sbuffi.mostra('fuoco', dd, l * 12.5, -0.4, h * k, t * 1.1 + i * 0.4, { c: [0.35, 0.12, 0.05], arde: 6, alfa: k, base: 1 }, h * 0.42); }
+    for (let i = floor(s / 26); i * 26 < s + 90; i++) for (const l of [-1, 1]) { const m = i * 26 + (l > 0 ? 13 : 0), dd = m - s; if (dd < 2) continue; const h = 10 + 5 * caso(i * 2 + l); d.sbuffi.mostra('fuoco', dd, l * 12.5, -0.4, h * k, t * 1.1 + i * 0.4, { c: [0.35, 0.12, 0.05], arde: 4.2, alfa: k, base: 1 }, h * 0.42); }
     for (let i = d.quante(70 * k); i > 0; i--) { const l = random() < 0.5 ? -1 : 1; d.gocce.nasci('brace', s + fra(12, 80), l * fra(8, 26), fra(8, 22), fra(-3, 3), fra(-6, 5), fra(-2, 2), fra(0.06, 0.2), 1.6, [3.4, 1, 0.16], { scia: 0.05 }); }
     d.luce(s + 26, 13, 5, 30, [1, 0.4, 0.1], k * (0.9 + 0.2 * sin(t * 19))); d.luce(s + 40, -13, 5, 30, [1, 0.4, 0.1], k * (0.9 + 0.2 * sin(t * 23)));
     const q = floor(t * 1.1); if (caso(q) < 0.55 && (t * 1.1) % 1 < 0.2) d.scarica(s + L - 10, (caso(q + 5) - 0.5) * 60, 84, s + L - 16, (caso(q + 9) - 0.5) * 40, 32, 0.55, k, q, 3);
@@ -102,7 +102,7 @@ const COME: Record<Ambiente, Come> = {
     // il buco nero: un disco di plasma che gira attorno al niente, e tutto ci cade dentro
     const L = 132; d.nero().metti(6 * sin(t * 0.23), 22, L, 17, k);
     // lingue di plasma che si staccano dal disco
-    for (let i = 0; i < 7; i++) { const u = (t * 0.16 + i / 7) % 1, a = i * 2.4 + u * 5, r = 64 * (1 - u) + 18; d.sbuffi.mostra('fiammata', L + 6 + sin(a) * 22, cos(a) * r, 22 + sin(a) * r * 0.2, 15 * (1 - u * 0.5), 0.12 + u * 0.4, { c: [0.75, 0.32, 0.2], arde: 5.5, alfa: k * 0.8 * sin(u * 3.14), gira: a + 1.57 }); }
+    for (let i = 0; i < 7; i++) { const u = (t * 0.16 + i / 7) % 1, a = i * 2.4 + u * 5, r = 64 * (1 - u) + 18; d.sbuffi.mostra('fiammata', L + 6 + sin(a) * 22, cos(a) * r, 22 + sin(a) * r * 0.2, 15 * (1 - u * 0.5), 0.12 + u * 0.4, { c: [0.75, 0.32, 0.2], arde: 3.4, alfa: k * 0.8 * sin(u * 3.14), gira: a + 1.57 }); }
     for (const l of [-1, 1] as const) d.parete(true, l * 11, l, s + 6, s + 118, 14 + 2 * sin(t + l), k, 0, true);
     for (let i = 0; i < 16; i++) { const u = (t * 0.13 + i / 16) % 1, a = i * 2.39 + u * 7, r = 40 * (1 - u) + 6, id = ['sasso', 'cristallo', 'anello', 'sasso'][i % 4]; if (d.compagnia.schiere.has(id)) d.compagnia.metti(id, { ...q, m: s + 40 + u * 90 }, s + 40 + u * 90, cos(a) * r, 14 + sin(a) * r * 0.5, { roll: t + i, pitch: t * 0.8, s: 2.6 * (1 - u * 0.6), k: 30 + i, vita: 1, ombra: 0 }); }
     for (let i = d.quante(110 * k); i > 0; i--) { const l = random() < 0.5 ? -1 : 1; d.gocce.nasci('brace', s + fra(6, 70), l * fra(7, 16), fra(-3, 14), -l * fra(1, 4), fra(-1, 2), fra(8, 22), fra(0.04, 0.12), 1.2, random() < 0.6 ? [3.2, 1.7, 0.7] : [1.4, 1.8, 3.4], { g: 0, scia: 0.07 }); }

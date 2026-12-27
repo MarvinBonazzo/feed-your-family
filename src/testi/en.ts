@@ -64,5 +64,12 @@ export const en: Testi = {
     persona: ['Morning. Mind yourself there.', 'That gentleman will be going home too, sooner or later.', 'I wonder who’s waiting for them.'],
     lungo: ['The further I go, the better I know the way back.', 'Another nest, another appetite.', 'As long as I’ve got wings, there’s lunch.', 'I’ll rest when they’re grown. So, never.'],
     nido: ['Eat slowly.', 'Smallest first.', 'I’ve eaten already. Honestly.', 'How was it? Fine. Quiet day.', 'More tomorrow.', 'I’m here. I’m here.'],
+    nido_terra: ['Everything shook today. Not dinner.', 'Eat up. The floor’s holding, for now.', 'Bit of traffic. Rhinos.'],
+    nido_mare: ['It’s a little salty. Good for you.', 'Wipe your beaks. I’m still working on mine.', 'I passed a whale. It waved.'],
+    nido_vulcano: ['It’s hot. For once I didn’t have to blow on it.', 'Tastes of smoke. Say nothing.', 'No, this is not a tan.'],
+    nido_ghiaccio: ['Eat, before it freezes.', 'Huddle up. Dinner’s here. Warmth is running late.', 'The door. Who left the door open.'],
+    nido_cielo: ['It hailed. Dinner stayed dry, though.', 'Hold on tight. Not with your beak, you need that.', 'The cow’s fine. I asked.'],
+    nido_spazio: ['Chew. Crumbs don’t fall up here.', 'I took the long way round. Very long.', 'Yes, that was a black hole. No, don’t touch.'],
+    digiuno: ['Whoever’s left, I’m going straight back out. Promise.', 'Share it. I’ll look the other way.', 'First bite tomorrow is yours.', 'It wasn’t enough. I know. I’m off again.'],
   },
 };
