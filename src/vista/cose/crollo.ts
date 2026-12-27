@@ -42,6 +42,8 @@ export class Crollo {
     }
     for (const [x, y] of LEGAMI) this.dist.push(Math.hypot(...[0, 1, 2].map((j) => this.p[K[x] * 3 + j] - this.p[K[y] * 3 + j])));
   }
+  /** le coordinate del mondo si sono spostate */
+  trasla(d: number): void { for (let i = 0; i < N; i++) { this.p[i * 3 + 2] += d; this.q[i * 3 + 2] += d; this.p0[i * 3 + 2] += d; } }
   get fermo(): boolean { return this.t > 3; }
   passo(dt: number): void {
     this.t += dt;

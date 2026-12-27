@@ -1,6 +1,7 @@
 /** Luce e materiali delle cose vere. Il mondo attorno è carta bianca: la luce è quella di uno studio fotografico, morbida e con un lato scuro. */
 import * as THREE from 'three/webgpu';
-import { agxToneMapping, cameraPosition, color, float, fog, length, mix, normalView, positionViewDirection, positionWorld, smoothstep, texture, uniform, vec3, vec4, dot, clamp, pow, cameraViewMatrix, saturation, uv } from 'three/tsl';
+import * as TSL from 'three/tsl';
+const { agxToneMapping, cameraPosition, color, float, fog, length, mix, normalView, positionViewDirection, positionWorld, smoothstep, texture, uniform, vec3, vec4, dot, clamp, pow, cameraViewMatrix, saturation, uv } = TSL as any;
 
 /** direzione del sole, uguale per tutti */
 export const VERSO_SOLE = new THREE.Vector3(-0.72, 0.66, 0.34).normalize();
@@ -9,9 +10,14 @@ export const esposizione = uniform(1.12);
 /**
  * Alle cose vere, e solo a loro, si applicano i toni della pellicola: la carta deve restare bianca e l'omino nero.
  */
-export function vero<T extends THREE.NodeMaterial>(m: T): T {
+export function vero<T extends THREE.NodeMaterial>(m: T, segno?: { colore: any; k: any }): T {
   const base = (m as any).setupOutput;
-  (m as any).setupOutput = function (this: unknown, b: unknown, o: any) { const c = agxToneMapping(o.rgb, esposizione) as any; return base.call(this, b, vec4((saturation as any)(pow(c, vec3(1.12)), 1.1), o.a)); };
+  (m as any).setupOutput = function (this: unknown, b: unknown, o: any) {
+    let c = saturation(pow(agxToneMapping(o.rgb, esposizione), vec3(1.12)), 1.12);
+    // il pennarello non è una cosa vera: resta del suo colore, preso solo dalla luce che c'è
+    if (segno) c = mix(c, segno.colore.mul(clamp(dot(o.rgb, vec3(0.9)), 0.62, 1.12)), segno.k);
+    return base.call(this, b, vec4(c, o.a));
+  };
   return m;
 }
 /** La stanza bianca che si riflette sulle cose: pannelli luminosi in alto, bandiere nere ai lati per dare forma. */
@@ -29,11 +35,11 @@ function studio(): THREE.Scene {
   return s;
 }
 export class Luce {
-  readonly sole = new THREE.DirectionalLight(0xfff1de, 3.5);
+  readonly sole = new THREE.DirectionalLight(0xfff1de, 3.9);
   constructor(renderer: THREE.WebGPURenderer, scena: THREE.Scene, ombre: number, lontano: number) {
     const p = new THREE.PMREMGenerator(renderer), st = studio();
     scena.environment = p.fromScene(st, 0.02, 0.1, 100).texture;
-    scena.environmentIntensity = 0.52;
+    scena.environmentIntensity = 0.8;
     st.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose(); });
     scena.fogNode = fog(color('#fdfcf8'), smoothstep(float(lontano * 0.55), float(lontano), length(positionWorld.xz.sub(cameraPosition.xz)))) as any;
     const { sole } = this;

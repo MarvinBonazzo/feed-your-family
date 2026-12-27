@@ -1,32 +1,263 @@
-/** Tutto quello che si incontra per strada. Finché un modello non è arrivato, al suo posto c'è una forma semplice della misura giusta. */
+/** Tutto quello che si incontra per strada, messo in scena: chi cammina, chi porta, chi lancia, chi cade. Le posizioni le decide la simulazione. */
 import * as THREE from 'three/webgpu';
 import type { Partita } from '../../app/partita';
-import { TIPI, avantiDi, corsieDi, latoDi, xDi, type Ostacolo, LARGA } from '../../gioco/regole';
+import { CAPI, LARGA, TIPI, avantiDi, corsieDi, latoDi, xDi, type Capo, type Ostacolo, type TipoId } from '../../gioco/regole';
+import { livello, type CorsaId } from '../../gioco/livelli';
+import { Persona, persona, type PersonaId } from './gente';
+import { Copia, oggetto, striscione, type Oggetto } from './oggetti';
+import { Segni } from './segni';
+import { Volanti } from './volanti';
 
-const TINTE = { sopra: '#c8955c', sotto: '#7d8fb0', muro: '#5b4a42', persona: '#d08a7a', lancio: '#4a8f6a' } as const;
+/** i modelli di ogni tipo; `p` = altezza a cui sta il centro, per chi si porta a mano */
+const MODELLI: Partial<Record<TipoId, readonly string[]>> = {
+  tavolo: ['tavolo_a', 'tavolo_b', 'tavolo_c'], bancone: ['bancone_a', 'bancone_b', 'bancone_c'], transenna: ['transenna'], barriera: ['barriera_a', 'barriera_b'], cassa: ['cassa_a', 'cassa_b'], divano: ['divano_a', 'divano_b', 'divano_c', 'divano_d'], materasso: ['materasso'], auto: ['auto'], tavolata: ['tavolata'],
+  scala: ['scala'], tubo: ['tubo'], tappeto: ['tappeto'], pianoforte: ['pianoforte'], armadio: ['armadio_b', 'armadio_c'], betoniera: ['betoniera'], pendola: ['pendola'], frigorifero: ['frigorifero'],
+};
+const GENTE: Partial<Record<TipoId, readonly PersonaId[]>> = { cameriere: ['cameriere', 'cameriera'], invitata: ['invitata', 'zia', 'zio'], corridore: ['corridrice', 'corridore'], traslocatore: ['traslocatore', 'traslocatrice'], distratto: ['distratto', 'distratta'] };
+const LANCIATORI: readonly PersonaId[] = ['nonna', 'capo', 'fattore'];
+const PORTA: Partial<Record<PersonaId, string>> = { cameriere: 'vassoio', cameriera: 'vassoio', distratto: 'telefono', distratta: 'telefono', invitata: 'calice', zio: 'calice', traslocatore: 'scatola', traslocatrice: 'scatola' };
+/** cosa si lancia, livello per livello */
+const PROIETTILI: Record<CorsaId, readonly string[]> = {
+  matrimonio: ['l_torta', 'l_stivale'], ufficio: ['l_faldone', 'l_pianta', 'l_sveglia'], supermercato: ['l_melagrana', 'l_vaso', 'l_torta'], condominio: ['l_vaso', 'l_sturalavandini', 'l_stivale', 'l_pianta'], fattoria: ['l_stivale', 'l_melagrana'], aeroporto: ['l_valigia', 'l_faldone', 'l_sveglia'],
+  infinita: ['l_torta', 'l_stivale', 'l_vaso', 'l_valigia', 'l_sturalavandini'],
+};
+/** altezza del bordo da segnare: più basso della sagoma, per divani e materassi */
+const SEGNO: Partial<Record<TipoId, number>> = { tavolo: 0.78, bancone: 1.05, transenna: 1.04, barriera: 0.85, cassa: 0.9, divano: 0.84, materasso: 0.47, auto: 0.72, tavolata: 0.79 };
+/** divani di altezze diverse: il segno segue lo schienale */
+const SCHIENALE: Record<string, number> = { divano_a: 0.84, divano_b: 0.79, divano_c: 0.9, divano_d: 0.8 };
+const RILASCIO = 2.2, VOLO = 0.85;
+
+interface Viva { o: Ostacolo; i: number; gruppo: THREE.Object3D[]; copie: Copia[]; gente: Persona[]; mano: THREE.Object3D | null; attrezzo: string; caduta: boolean; x: number; z: number; modello: string }
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), q1 = new THREE.Quaternion(), SU = new THREE.Vector3(0, 1, 0);
+
 export class Cose {
   readonly gruppo = new THREE.Group();
-  private vive = new Map<number, THREE.Mesh>();
+  readonly volanti = new Volanti();
+  /** disegna il vestito che si può riprendere: lo fornisce chi conosce il guardaroba */
+  figura: ((c: Capo) => THREE.Object3D) | null = null;
+  private segni: Segni;
+  private vive = new Map<number, Viva>();
   private oo: readonly Ostacolo[] = [];
   private vv: readonly { corsia: number; m: number }[] = [];
-  private capi = new Map<number, THREE.Mesh>();
-  nuova(oo: readonly Ostacolo[], vv: readonly { corsia: number; m: number }[]): void { this.oo = oo; this.vv = vv; for (const m of this.vive.values()) this.gruppo.remove(m); this.vive.clear(); }
+  private capi = new Map<number, { o: THREE.Object3D; c: Capo }>();
+  private oggetti = new Map<string, Oggetto>();
+  private modelli = new Map<PersonaId, Awaited<ReturnType<typeof persona>>>();
+  private ferme = new Map<PersonaId, Persona[]>();
+  private libere = new Map<string, Copia[]>();
+  private teli: THREE.Group[] = [];
+  private teliLiberi: THREE.Group[] = [];
+  private origine = 0;
+  private tempo = 0;
+  private id: CorsaId = 'matrimonio';
+  constructor(private piena: boolean, private ombre: boolean, private campioni: number, lontano: number) { this.segni = new Segni(lontano); this.gruppo.add(this.segni.gruppo, this.volanti.gruppo); }
+
+  /** scarica quello che serve a un livello; `fatto` racconta a che punto è */
+  async prepara(id: CorsaId, scritta: string, tinta: string, fatto?: (u: number) => void): Promise<void> {
+    this.id = id;
+    const roba = Object.keys(livello(id).roba) as TipoId[], cose = new Map<string, number>(), chi = new Set<PersonaId>();
+    for (const t of roba) {
+      for (const m of MODELLI[t] ?? []) cose.set(m, SCHIENALE[m] ?? SEGNO[t] ?? 0);
+      for (const p of GENTE[t] ?? []) { chi.add(p); if (PORTA[p]) cose.set(PORTA[p]!, 0); }
+      if (t === 'scala' || t === 'tubo' || t === 'tappeto') { chi.add('traslocatore'); chi.add('traslocatrice'); }
+      if (TIPI[t].classe === 'lancio') { LANCIATORI.forEach((p) => chi.add(p)); PROIETTILI[id].forEach((p) => cose.set(p, 0)); }
+    }
+    let n = 0;
+    const tot = cose.size + chi.size, uno = (): void => { fatto?.(++n / tot); };
+    await Promise.all([...[...cose].map(async ([k, s]) => { this.oggetti.set(k, await oggetto(k, this.piena, s)); uno(); }), ...[...chi].map(async (p) => { this.modelli.set(p, await persona(p, this.piena, this.campioni)); uno(); })]);
+    for (const p of chi) { const v = this.ferme.get(p) ?? []; while (v.length < 2) v.push(new Persona(p, this.modelli.get(p)!)); this.ferme.set(p, v); }
+    this.teliLiberi = roba.includes('striscione') ? [0, 1, 2].map(() => striscione(scritta, tinta, LARGA * 2 - 0.25, TIPI.striscione.alto)) : [];
+    this.teli = [...this.teliLiberi];
+  }
+  /** una copia di tutto davanti all'obiettivo: così la scheda video prepara i programmi prima che si cominci */
+  mostra(): THREE.Group {
+    const g = new THREE.Group();
+    let x = -6;
+    for (const o of this.oggetti.values()) { const c = new Copia(o, this.ombre); c.gruppo.position.set((x += 0.9), 0, -12); g.add(c.gruppo); }
+    x = -6;
+    for (const v of this.ferme.values()) { v[0].gruppo.position.set((x += 0.9), 0, -9); v[0].aggiorna(0, 3); g.add(v[0].gruppo); }
+    if (this.teli[0]) g.add(this.teli[0]);
+    return g;
+  }
+
+  nuova(oo: readonly Ostacolo[], vv: readonly { corsia: number; m: number }[]): void {
+    this.oo = oo; this.vv = vv;
+    for (const i of [...this.vive.keys()]) this.toglie(i);
+    for (const c of this.capi.values()) this.gruppo.remove(c.o);
+    this.capi.clear();
+    this.volanti.via();
+    this.origine = 0;
+  }
+  // ---------------------------------------------------------------- comparse
+  private copia(n: string): Copia { const c = this.libere.get(n)?.pop() ?? new Copia(this.oggetti.get(n)!, this.ombre); c.gruppo.rotation.set(0, 0, 0); c.gruppo.scale.setScalar(1); c.gruppo.position.set(0, 0, 0); c.gruppo.visible = true; return c; }
+  private rende(n: string, c: Copia): void { let v = this.libere.get(n); if (!v) this.libere.set(n, (v = [])); v.push(c); }
+  private chiama(p: PersonaId): Persona { const x = this.ferme.get(p)?.pop() ?? new Persona(p, this.modelli.get(p)!); x.riposa(); return x; }
+  private nasce(i: number): Viva {
+    const o = this.oo[i], t = TIPI[o.tipo], k = o.seme, w: Viva = { o, i, gruppo: [], copie: [], gente: [], mano: null, attrezzo: '', caduta: false, x: 0, z: 0, modello: '' };
+    const scegli = <T>(v: readonly T[], n = 0): T => v[((k >>> n) & 0xffff) % v.length];
+    if (o.tipo === 'striscione') { const g = this.teliLiberi.pop() ?? striscione('!', '#c43d5b', LARGA * 2 - 0.25, t.alto); w.gruppo.push(g); }
+    else if (t.classe === 'persona') {
+      const p = scegli(GENTE[o.tipo]!), q = this.chiama(p);
+      w.gente.push(q);
+      q.viso(p === 'invitata' ? { sorriso: 0.7 } : p === 'zia' ? { rabbia: 0.5 } : {});
+      w.attrezzo = PORTA[p] ?? '';
+    } else if (t.classe === 'lancio') {
+      w.gente.push(this.chiama(scegli(LANCIATORI)));
+      w.attrezzo = scegli(PROIETTILI[this.id], 5);
+    } else {
+      w.modello = scegli(MODELLI[o.tipo]!);
+      const c = this.copia(w.modello);
+      w.copie.push(c);
+      w.gruppo.push(c.gruppo);
+      if (t.classe === 'sotto') { const a = k & 1; w.gente.push(this.chiama(a ? 'traslocatore' : 'traslocatrice'), this.chiama(a ? 'traslocatrice' : 'traslocatore')); }
+      else if (t.classe === 'muro' || w.modello.startsWith('tavolo')) c.gruppo.rotation.y = 0;
+    }
+    if (w.attrezzo) { const c = this.copia(w.attrezzo); w.copie.push(c); w.mano = c.gruppo; w.gruppo.push(c.gruppo); if (w.attrezzo === 'scatola') c.gruppo.scale.setScalar(1); }
+    for (const g of w.gruppo) this.gruppo.add(g);
+    for (const p of w.gente) this.gruppo.add(p.gruppo);
+    this.vive.set(i, w);
+    return w;
+  }
+  private toglie(i: number): void {
+    const w = this.vive.get(i)!;
+    this.vive.delete(i);
+    for (const g of w.gruppo) this.gruppo.remove(g);
+    for (const p of w.gente) { this.gruppo.remove(p.gruppo); p.crollo = null; this.ferme.get(p.id)!.push(p); }
+    if (w.o.tipo === 'striscione') this.teliLiberi.push(w.gruppo[0] as THREE.Group);
+    if (w.modello) this.rende(w.modello, w.copie[0]);
+    if (w.attrezzo && w.mano) this.rende(w.attrezzo, w.copie[w.copie.length - 1]);
+  }
+
+  // ---------------------------------------------------------------- ogni fotogramma
   aggiorna(p: Partita, origine: number, dt: number, camera: THREE.Camera): void {
-    const c = p.corsa, s = p.s; void camera; void dt;
-    for (const [i, m] of this.vive) if (this.oo[i].m < s - 8) { this.gruppo.remove(m); this.vive.delete(i); }
-    for (let i = c.daQui; i < this.oo.length && this.oo[i].m < s + 95; i++) {
-      const o = this.oo[i], t = TIPI[o.tipo];
-      let m = this.vive.get(i);
-      if (!m) { m = new THREE.Mesh(new THREE.BoxGeometry(corsieDi(o) * LARGA - 0.35, t.classe === 'sotto' ? 0.14 : t.alto, t.lunga), new THREE.MeshStandardMaterial({ color: TINTE[t.classe], roughness: 0.7 })); m.castShadow = true; this.vive.set(i, m); this.gruppo.add(m); }
-      const z = -(avantiDi(o, s) - origine) - t.lunga / 2, e = c.esito(i);
-      m.position.set(latoDi(o, s), t.classe === 'sotto' || o.tipo === 'lancio_alto' ? t.alto + 0.07 : t.alto / 2, z);
-      if (t.classe === 'persona' && e === 2) m.rotation.z += dt * 9;
+    const c = p.corsa, s = p.s, zc = camera.position.z;
+    this.tempo += dt;
+    if (origine !== this.origine) { const d = origine - this.origine; this.volanti.trasla(d); for (const w of this.vive.values()) if (w.caduta) for (const q of w.gente) q.trasla(d); this.origine = origine; }
+    for (const [i, w] of this.vive) if (w.o.m + TIPI[w.o.tipo].lunga < s - 9) this.toglie(i);
+    this.segni.via();
+    for (let i = c.daQui; i < this.oo.length && this.oo[i].m < s + 96; i++) if (!this.vive.has(i)) this.nasce(i);
+    for (const w of this.vive.values()) this.anima(w, p, s, dt, zc);
+    this.segni.fine();
+    this.volanti.passo(dt, c.v * 0.25);
+    this.vestiti(p, s, dt, camera);
+  }
+  private anima(w: Viva, p: Partita, s: number, dt: number, zc: number): void {
+    const { o } = w, t = TIPI[o.tipo], v = p.corsa.v, z = -(avantiDi(o, s) - this.origine), x = latoDi(o, s), dist = Math.abs(z - zc), quando = (o.m - s) / Math.max(1, v);
+    for (const c of w.copie) c.dettaglio(dist);
+    if (t.classe === 'lancio') { this.lancio(w, s, v, quando, dt, dist); return; }
+    if (t.classe === 'persona') {
+      const q = w.gente[0];
+      if (!w.caduta) {
+        const vx = (x - w.x) / Math.max(1e-3, dt), vz = (t.passo ?? 0) * v, primo = w.z === 0;
+        q.gruppo.position.set(x, 0, z);
+        if (!primo && dt > 0) { q.passo(Math.hypot(vx, vz)); const a = Math.atan2(vx, Math.max(0.2, vz)); q.gruppo.rotation.y += (a - q.gruppo.rotation.y) * Math.min(1, dt * 10); }
+        w.x = x; w.z = z;
+        if (quando < 0.75 && quando > 0) q.viso({ spavento: Math.min(1, (0.75 - quando) * 2.2) });
+        this.segni.ombra(x, z, 0.35, 0.3, 0.6, true);
+      }
+      q.aggiorna(dt, dist);
+      if (w.mano) this.inMano(w, q);
+      return;
     }
+    const g = w.gruppo[0], corre = corsieDi(o);
+    if (t.classe === 'sotto') {
+      const passo = Math.sin(this.tempo * 9 + o.seme) * 0.012;
+      g.position.set(x, o.tipo === 'striscione' ? 0 : t.alto + (o.tipo === 'scala' ? 0.36 : o.tipo === 'tappeto' ? 0.24 : 0.13) + passo, z - 0.1);
+      g.rotation.z = o.tipo === 'striscione' ? 0 : Math.sin(this.tempo * 4.5 + o.seme) * 0.008;
+      const l = o.tipo === 'scala' ? 1.72 : o.tipo === 'tubo' ? 2.62 : 1.5;
+      w.gente.forEach((q, i) => {
+        const lato = i ? 1 : -1;
+        q.gruppo.position.set(x + lato * l, 0, z - 0.52);
+        q.gruppo.rotation.y = 0;
+        q.passo((t.passo ?? 0) * v);
+        q.aggiorna(dt, dist);
+        this.segni.ombra(x + lato * l, z - 0.52, 0.35, 0.3, 0.6, true);
+      });
+      this.segni.ombra(x, z - 0.1, corre * LARGA - 0.8, 0.2, 0.3);
+      return;
+    }
+    g.position.set(x, 0, z);
+    const m = p.corsa.esito(w.i), fresco = dt > 0 && quando < 0 && quando > -0.3 && m === 1 && t.modo === 'rimbalza';
+    // molle: divano e materasso cedono sotto ai piedi
+    g.scale.y += ((fresco ? 0.8 : 1) - g.scale.y) * Math.min(1, dt * (fresco ? 40 : 9));
+    const largo = Math.min(LARGA - 0.2, 1.55), prof = Math.min(t.lunga, 5.2);
+    this.segni.ombra(x, z - prof / 2, largo, prof, 0.66);
+    if (t.classe === 'sopra') this.segni.freccia(x, z + 1.35, 0.95);
+  }
+  /** quello che hanno in mano segue la mano, ma il vassoio resta dritto e il telefono guarda la faccia */
+  private inMano(w: Viva, q: Persona): void {
+    const g = w.mano!;
+    if (w.caduta) return;
+    q.gruppo.updateMatrixWorld(true);
+    const D = q.ossa.get('hand_r')!.getWorldPosition(v1), S = q.ossa.get('hand_l')!.getWorldPosition(v2), giro = q.gruppo.rotation.y;
+    if (w.attrezzo === 'vassoio') { const f = q.ossa.get('middle_01_r')?.getWorldPosition(v3) ?? D; g.position.set(f.x, Math.max(f.y, D.y) + 0.035, f.z); g.rotation.set(Math.sin(this.tempo * 6 + w.o.seme) * 0.03, giro, Math.cos(this.tempo * 5 + w.o.seme) * 0.03); }
+    else if (w.attrezzo === 'scatola') { g.position.set((D.x + S.x) / 2, (D.y + S.y) / 2 - 0.16, (D.z + S.z) / 2 + 0.06); g.rotation.set(0, giro, 0); }
+    else if (w.attrezzo === 'telefono') { const f = q.ossa.get('middle_01_r')?.getWorldPosition(v3) ?? D, h = q.ossa.get('head')!.getWorldPosition(v2); g.position.copy(f); g.lookAt(h.x, h.y, h.z); g.rotateY(0); g.translateY(-0.03); }
+    else { const f = q.ossa.get('middle_01_l')?.getWorldPosition(v3) ?? S; g.position.set(f.x, f.y - 0.07, f.z); g.rotation.set(0.05, 0, Math.sin(this.tempo * 5) * 0.05); }
+  }
+  private lancio(w: Viva, s: number, v: number, quando: number, dt: number, dist: number): void {
+    const { o } = w, q = w.gente[0], g = w.mano!, lato = o.lato ?? 1, L = livello(this.id).corsie, aperta = L.reduce((r, c) => (o.m >= c[0] ? c : r), L[0]), bordo = lato < 0 ? xDi(aperta[1]) - LARGA / 2 : xDi(aperta[2]) + LARGA / 2;
+    const px = bordo + lato * 1.15, zb = -(o.m - this.origine), pz = zb - 1.6, x = xDi(o.corsia), y = o.tipo === 'lancio_alto' ? TIPI.lancio_alto.alto + 0.28 : 0.2;
+    q.gruppo.position.set(px, 0, pz);
+    q.gruppo.rotation.y = Math.atan2(x - px, 1.6);
+    const tc = RILASCIO + VOLO - quando;
+    q.fai('lancia', 0);
+    q.tempo('lancia', Math.max(0.01, Math.min(2.95, tc)));
+    q.viso({ rabbia: tc > 0.6 ? 1 : 0.3 });
+    q.aggiorna(0.0001, dist);
+    this.segni.ombra(px, pz, 0.35, 0.3, 0.6, true);
+    if (tc < RILASCIO) {
+      q.gruppo.updateMatrixWorld(true);
+      const f = (q.ossa.get('middle_01_r') ?? q.ossa.get('hand_r'))!.getWorldPosition(v1);
+      g.position.copy(f); g.position.y -= 0.05;
+      g.rotation.set(0.2, q.gruppo.rotation.y, 0.1);
+      w.x = f.x; w.z = f.z; (w as { y?: number }).y = f.y;
+    } else if (!w.caduta) {
+      // dal pugno al bersaglio: arriva proprio quando arriva chi corre
+      const u = (tc - RILASCIO) / VOLO, y0 = (w as { y?: number }).y ?? 1.6, T = VOLO, vy = (y - y0 + 4.9 * T * T) / T;
+      const tt = u * T;
+      g.position.set(w.x + (x - w.x) * u, Math.max(o.tipo === 'lancio_basso' ? 0.12 : 0.1, y0 + vy * tt - 4.9 * tt * tt), w.z + (zb - w.z) * u);
+      g.rotation.set(tt * 9, tt * 4, tt * 7 * lato);
+      if (u > 1.04) { w.caduta = true; w.gruppo = w.gruppo.filter((k) => k !== g); this.volanti.lancia(g, v1.set((x - w.x) / T, vy - 9.8 * tt, (zb - w.z) / T), v2.set(8, 3, 6 * lato), 0.12, 2.4); w.mano = null; const c = w.copie.pop()!, n = w.attrezzo; w.attrezzo = ''; void c; void n; }
+    }
+    void s; void dt; void v;
+    if (quando < 3.1 && quando > -0.05) this.segni.bersaglio(x, zb, 1.25 + Math.max(0, quando - 0.5) * 0.12 + Math.sin(this.tempo * 14) * 0.05, Math.min(1, (3.1 - quando) * 3));
+  }
+
+  // ---------------------------------------------------------------- quando ci si tocca
+  /** qualcuno le ha prese: `come` decide da che parte e quanto */
+  colpita(i: number, come: 'volante' | 'atterramento' | 'spinta' | 'laterale' | 'trampolino' | 'urto', verso: number, v: number): void {
+    const w = this.vive.get(i);
+    if (!w || w.caduta || TIPI[w.o.tipo].classe !== 'persona') return;
+    w.caduta = true;
+    const q = w.gente[0], mossa = v3.set(0, 0, (TIPI[w.o.tipo].passo ?? 0) * v), f = Math.min(1.35, v / 12);
+    const [ux, uy, uz, alto] = { volante: [verso * 0.6, 2.6, -8.5 * f, 0.72], atterramento: [verso * 1.2, 0.6, -5.2 * f, 0.02], spinta: [verso * 5, 1.1, -2.2 * f, 0.78], laterale: [verso * 7.2, 2, -2 * f, 0.55], trampolino: [0, -2.4, -2.5 * f, 0.95], urto: [verso * 1.8, 1, -4.4 * f, 0.6] }[come] as [number, number, number, number];
+    q.colpisci(mossa.clone(), new THREE.Vector3(ux, uy, uz), alto);
+    if (w.mano) {
+      const g = w.mano, n = w.attrezzo, c = w.copie.pop()!;
+      w.gruppo = w.gruppo.filter((k) => k !== g);
+      w.mano = null; w.attrezzo = '';
+      this.volanti.lancia(g, v1.set(ux * 0.5 + (Math.random() - 0.5) * 2, 3.4 + Math.random() * 1.6, uz * 0.75), v2.set(Math.random() * 9 - 4, Math.random() * 6 - 3, Math.random() * 9 - 4), n === 'scatola' ? 0.18 : 0.06, 3, 0, () => this.rende(n, c));
+    }
+  }
+  /** dov'è, per metterci scintille e suoni */
+  dove(i: number): THREE.Vector3 | null { const w = this.vive.get(i); if (!w) return null; const g = w.gente[0]?.gruppo ?? w.gruppo[0]; return g ? v1.copy(g.position) : null; }
+
+  private vestiti(p: Partita, s: number, dt: number, camera: THREE.Camera): void {
+    const c = p.corsa, manca = CAPI[CAPI.length - c.capi - 1];
+    void dt;
     for (let i = 0; i < this.vv.length; i++) {
-      const v = this.vv[i], vivo = v.m > s - 3 && v.m < s + 80 && c.capi < 5 && !c.preso_(i);
+      const v = this.vv[i];
+      if (v.m > s + 82) break;
+      const vivo = v.m > s - 3 && !!manca && c.stato === 'corre' && !c.preso_(i);
       let m = this.capi.get(i);
-      if (vivo && !m) { m = new THREE.Mesh(new THREE.SphereGeometry(0.35), new THREE.MeshStandardMaterial({ color: '#ff4fa0' })); this.capi.set(i, m); this.gruppo.add(m); }
-      if (m) { m.visible = vivo; m.position.set(xDi(v.corsia), 0.8, -(v.m - origine)); }
+      if (m && (!vivo || m.c !== manca)) { this.gruppo.remove(m.o); this.capi.delete(i); m = undefined; }
+      if (!vivo || !this.figura) continue;
+      if (!m) { m = { o: this.figura(manca), c: manca }; this.capi.set(i, m); this.gruppo.add(m.o); }
+      const T = this.tempo * 2.4 + i, z = -(v.m - this.origine);
+      m.o.position.set(xDi(v.corsia), 1.02 + Math.sin(T) * 0.09, z);
+      m.o.quaternion.copy(camera.quaternion).multiply(q1.setFromAxisAngle(v2.set(0, 0, 1), Math.sin(T * 0.8) * 0.14));
+      this.segni.ombra(xDi(v.corsia), z, 0.4, 0.3, 0.35, true);
     }
+    void SU;
   }
 }

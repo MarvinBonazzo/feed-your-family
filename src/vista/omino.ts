@@ -39,7 +39,7 @@ export const FACCIA: Faccia = { occhi: 'aperti', bocca: 0, ciglia: 0 };
 
 export class Omino {
   readonly mesh: THREE.Mesh;
-  readonly codino = new Catena(6, 0.42);
+  readonly codino = new Catena(6, 0.5);
   readonly sciarpa = new Catena(7, 0.75, 7, 1.6);
   readonly mantello = new Catena(6, 0.95, 8, 2.4);
   faccia: Faccia = { ...FACCIA };
@@ -257,8 +257,8 @@ export class Omino {
       else segno([F(-0.17, -0.38), F(0, -0.41), F(0.17, -0.38)], 0.017);
     }
     // ---- capelli e cappello: solidi veri, tinta piatta e bordo nero
-    a.capelli?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 0.35) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.012)), 4), w, tinta(col), 97, true, sott), g, pv, catena: this.codino, dt, dietro: av[2] < 0 });
-    a.cappello?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 1) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.03)), 4), w, tinta(col), 99, true, sott), g, pv, catena: this.sciarpa, dt, dietro: av[2] < 0 });
+    a.capelli?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 0.35, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.012)), 4), w, tinta(col), 97, alone, sott), g, pv, catena: this.codino, dt, dietro: av[2] < 0 });
+    a.cappello?.({ tornio: this.tornio(T, R), T, ciuffo: (pp, w, col, sott = 1, alone = true) => this.linea(this.morbida(pp.map((p) => vicino(p, 0.03)), 4), w, tinta(col), 99, alone, sott), g, pv, catena: this.sciarpa, dt, dietro: av[2] < 0 });
   }
   /**
    * Solido di rotazione sulla testa: profilo [raggio, altezza, colore] dal basso in alto. `giro` limita l'arco (capelli solo dietro), `inclina` lo butta indietro.
@@ -295,7 +295,7 @@ export class Omino {
 export type Attrezzi = {
   tornio: (prof: readonly (readonly [number, number, string])[], o?: { arco?: number; inclina?: number; schiaccia?: number; bordo?: number; ovale?: number; avanti?: number }) => void;
   T: (x: number, y: number, z: number) => V;
-  ciuffo: (pp: V[], w: number, c: string, sottile?: number) => void;
+  ciuffo: (pp: V[], w: number, c: string, sottile?: number, alone?: boolean) => void;
   g: Float32Array;
   pv: (x: number, y: number, z: number) => V;
   catena: Catena;

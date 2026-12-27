@@ -42,12 +42,13 @@ export class Persona {
   private batte = 1 + Math.random() * 3;
   private lod = -1;
   private vel: Record<string, number> = {};
+  private riposo = new Map<THREE.Object3D, { p: THREE.Vector3; q: THREE.Quaternion }>();
   constructor(readonly id: PersonaId, m: Modello) {
     this.corpo = clone(m.scena);
     this.alto = m.alto;
     this.gruppo.add(this.corpo);
     this.corpo.traverse((o) => {
-      if ((o as THREE.Bone).isBone) this.ossa.set(o.name, o);
+      if ((o as THREE.Bone).isBone) { this.ossa.set(o.name, o); this.riposo.set(o, { p: o.position.clone(), q: o.quaternion.clone() }); }
       const me = o as THREE.Mesh;
       if (me.isMesh) { const n = /_([12])(?:_\d+)?$/.exec(/pieno|taglio/.test(me.name) ? me.name : (me.parent?.name ?? '')); this.livelli[n ? +n[1] : 0].push(me); if (me.morphTargetInfluences?.length) this.visi.push(me); }
     });
@@ -56,13 +57,29 @@ export class Persona {
     this.fai('passo', 0);
     this.mixer.setTime(Math.random());
   }
+  private ora = '';
   fai(n: string, sfuma = 0.2, una = false): void {
     const a = this.azioni[n];
-    if (!a) return;
+    if (!a || this.ora === n) return;
+    this.ora = n;
+    if (!sfuma) this.mixer.stopAllAction();
     for (const [k, b] of Object.entries(this.azioni)) if (k !== n && b.isRunning()) b.fadeOut(sfuma);
-    a.reset().setLoop(una ? THREE.LoopOnce : THREE.LoopRepeat, Infinity).fadeIn(sfuma).play();
+    a.reset().setLoop(una ? THREE.LoopOnce : THREE.LoopRepeat, Infinity).play();
+    if (sfuma) a.fadeIn(sfuma);
     a.clampWhenFinished = una;
   }
+  /** torna in piedi e pronta, come appena arrivata */
+  riposa(): void {
+    this.crollo = null;
+    this.corpo.traverse((o) => { const r = this.riposo.get(o); if (r) { o.position.copy(r.p); o.quaternion.copy(r.q); } });
+    this.gruppo.rotation.set(0, 0, 0);
+    this.ora = '';
+    this.fai('passo', 0);
+    this.azioni.passo.time = Math.random();
+    this.viso({});
+    this.lod = -1;
+  }
+  trasla(d: number): void { this.gruppo.position.z += d; this.crollo?.trasla(d); }
   /** il passo va alla velocità con cui ci si sposta davvero: i piedi non slittano */
   passo(v: number): void { this.azioni.passo?.setEffectiveTimeScale(Math.max(0.25, Math.min(2.4, v / this.vel.passo))); }
   tempo(n: string, t: number): void { const a = this.azioni[n]; if (a) a.time = t; }

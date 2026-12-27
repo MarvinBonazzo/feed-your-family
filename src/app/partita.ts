@@ -8,6 +8,9 @@ export class Partita {
   readonly corsa: Corsa;
   /** [passo, azione]: tutto quello che serve per rifare la stessa partita */
   readonly comandi: [number, number][] = [];
+  /** comandi già decisi, da eseguire al passo esatto: per chi rigioca una partita, il giocatore finto e le dimostrazioni */
+  programma: readonly (readonly [number, Azione])[] | null = null;
+  private pi = 0;
   /** successi in questo fotogramma */
   eventi: Evento[] = [];
   /** 1 = tempo vero; meno per il rallentatore */
@@ -35,6 +38,7 @@ export class Partita {
       this.xp = c.x; this.yp = c.y; this.sp = c.s;
       if (c.stato !== 'corre') { this.coda.length = 0; continue; }
       const az = this.coda.splice(0, 2);
+      if (this.programma) while (this.pi < this.programma.length && this.programma[this.pi][0] <= c.k) az.push(this.programma[this.pi++][1]);
       for (const a of az) this.comandi.push([c.k + 1, AZIONI.indexOf(a)]);
       c.passa(az);
     }

@@ -18,8 +18,8 @@ export const capelliLei = (c = SCURO, elastico = '#e2334a') => (a: Attrezzi): vo
   const G = 5 * 3, tx = a.g[G], ty = a.g[G + 1], tz = a.g[G + 2];
   q.passo(tx, ty + 0.16, tz + 0.13, a.dt, 0, -0.35, 1);
   const pp = [r]; for (let i = 1; i < q.n; i++) pp.push(a.pv(q.p[i * 3], q.p[i * 3 + 1], q.p[i * 3 + 2]));
-  a.ciuffo(pp, 0.135, c, 0.25);
-  a.ciuffo([a.T(-0.2, 0.9, -0.82), r, a.T(0.2, 0.9, -0.82)], 0.075, elastico, 1);
+  a.ciuffo(pp, 0.175, c, 0.22, false);
+  a.ciuffo([a.T(-0.24, 0.92, -0.84), r, a.T(0.24, 0.92, -0.84)], 0.08, elastico, 1, false);
   a.ciuffo([a.T(0.0, 1.0, 0.45), a.T(-0.4, 0.72, 0.74), a.T(-0.74, 0.3, 0.66)], 0.05, c, 0.5);
   a.ciuffo([a.T(0.0, 1.0, 0.45), a.T(0.42, 0.74, 0.74), a.T(0.78, 0.36, 0.62)], 0.05, c, 0.5);
 };

@@ -4,7 +4,7 @@
  */
 import { TIPI, type Mossa } from '../../gioco/regole';
 import type { Corsa, Evento } from '../../gioco/corsa';
-import { G, MISURE, N, NG, OSSO, Posa, posa, ripresa, RITTO, type OssoId, type RipresaId } from './pose';
+import { G, MISURE, N, NG, OSSO, Posa, arto, posa, ripresa, RITTO, type OssoId, type RipresaId } from './pose';
 
 const sat = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x), liscio = (x: number): number => { const u = sat(x); return u * u * (3 - 2 * u); };
 
@@ -230,23 +230,7 @@ export class Animatore {
 
   // ---------------------------------------------------------------- arti che arrivano dove devono
 
-  private arto(a: number, m: number, p: number, l1: number, l2: number, x: number, y: number, z: number): void {
-    const { g } = this, ax = g[a * 3], ay = g[a * 3 + 1], az = g[a * 3 + 2];
-    let dx = x - ax, dy = y - ay, dz = z - az, d = Math.hypot(dx, dy, dz) || 1e-5;
-    const max = (l1 + l2) * 0.999;
-    if (d > max) { const q = max / d; dx *= q; dy *= q; dz *= q; d = max; }
-    // il gomito (o il ginocchio) resta dalla parte dov'era
-    let mx = g[m * 3] - ax, my = g[m * 3 + 1] - ay, mz = g[m * 3 + 2] - az;
-    const t = (mx * dx + my * dy + mz * dz) / (d * d);
-    mx -= dx * t; my -= dy * t; mz -= dz * t;
-    let l = Math.hypot(mx, my, mz);
-    if (l < 1e-4) { mx = 0; my = 0; mz = -1; l = 1; }
-    const q = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))), alto = l1 * Math.sqrt(Math.max(0, 1 - q * q));
-    g[m * 3] = ax + (dx / d) * l1 * q + (mx / l) * alto;
-    g[m * 3 + 1] = ay + (dy / d) * l1 * q + (my / l) * alto;
-    g[m * 3 + 2] = az + (dz / d) * l1 * q + (mz / l) * alto;
-    g[p * 3] = ax + dx; g[p * 3 + 1] = ay + dy; g[p * 3 + 2] = az + dz;
-  }
+  private arto(a: number, m: number, p: number, l1: number, l2: number, x: number, y: number, z: number): void { arto(this.g, a, m, p, l1, l2, x, y, z); }
   /** mai sotto al pavimento: se la gamba ci finirebbe, si piega */
   private piede(l: number, suolo: number): void {
     const { g } = this, cav = G.cavigliaS + l, pun = G.puntaS + l, ox = g[pun * 3] - g[cav * 3], oy = g[pun * 3 + 1] - g[cav * 3 + 1], oz = g[pun * 3 + 2] - g[cav * 3 + 2], minimo = suolo + 0.045;

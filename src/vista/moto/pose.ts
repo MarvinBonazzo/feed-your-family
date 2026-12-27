@@ -119,3 +119,21 @@ export class Ripresa {
 }
 const fatte = new Map<RipresaId, Ripresa>();
 export const ripresa = (id: RipresaId): Ripresa => { let r = fatte.get(id); if (!r) fatte.set(id, (r = new Ripresa(id))); return r; };
+/** piega un arto perché la sua punta arrivi in x, y, z */
+export function arto(g: Float32Array, a: number, m: number, p: number, l1: number, l2: number, x: number, y: number, z: number): void {
+  const ax = g[a * 3], ay = g[a * 3 + 1], az = g[a * 3 + 2];
+  let dx = x - ax, dy = y - ay, dz = z - az, d = Math.hypot(dx, dy, dz) || 1e-5;
+  const max = (l1 + l2) * 0.999;
+  if (d > max) { const q = max / d; dx *= q; dy *= q; dz *= q; d = max; }
+  // il gomito (o il ginocchio) resta dalla parte dov'era
+  let mx = g[m * 3] - ax, my = g[m * 3 + 1] - ay, mz = g[m * 3 + 2] - az;
+  const t = (mx * dx + my * dy + mz * dz) / (d * d);
+  mx -= dx * t; my -= dy * t; mz -= dz * t;
+  let l = Math.hypot(mx, my, mz);
+  if (l < 1e-4) { mx = 0; my = 0; mz = -1; l = 1; }
+  const q = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))), alto = l1 * Math.sqrt(Math.max(0, 1 - q * q));
+  g[m * 3] = ax + (dx / d) * l1 * q + (mx / l) * alto;
+  g[m * 3 + 1] = ay + (dy / d) * l1 * q + (my / l) * alto;
+  g[m * 3 + 2] = az + (dz / d) * l1 * q + (mz / l) * alto;
+  g[p * 3] = ax + dx; g[p * 3 + 1] = ay + dy; g[p * 3 + 2] = az + dz;
+}
