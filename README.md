@@ -11,7 +11,7 @@
 
 Un uccello disegnato con una V vola a casa con la cena nel becco. Il mondo è uno scarabocchio. I disastri no: nascono a pennarello e, quando ti arrivano addosso, sono veri.
 
-![Un albero, un'iguana e una fontana di lava passano da scarabocchio a realtà](docs/trasformazione.webp)
+![Un albero, un tricheco e una fontana di lava passano da scarabocchio a realtà](docs/trasformazione.webp)
 
 | | PC | Telefono |
 |---|---|---|
