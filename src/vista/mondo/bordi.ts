@@ -31,6 +31,7 @@ export class Bordi {
   private foglio: THREE.CanvasTexture;
   private quadro = uniform(0);
   private strada = uniform(0);
+  private volte = 0;
   private forza = uniform(0);
   private aria: THREE.Mesh;
   private paletti: THREE.Mesh;
@@ -70,7 +71,8 @@ export class Bordi {
     this.quadro.value = quadro;
     this.strada.value = (s * 1.7) % 46;
     this.forza.value = forza;
-    this.aria.visible = forza > 0.01;
+    // le prime volte si disegna comunque, anche se non si vede: la scheda video si prepara durante il caricamento
+    this.aria.visible = forza > 0.01 || this.volte++ < 4;
     this.aria.position.set(0, 0, -(s - origine));
     const primo = Math.floor((s - 4) / PASSO), { pos } = this;
     for (let i = 0; i < QUANTI; i++) {

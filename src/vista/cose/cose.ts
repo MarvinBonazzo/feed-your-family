@@ -79,19 +79,23 @@ export class Cose {
     this.teliLiberi = roba.includes('striscione') ? [0, 1, 2].map(() => striscione(scritta, tinta, LARGA * 2 - 0.25, TIPI.striscione.alto)) : [];
     this.teli = [...this.teliLiberi];
   }
+  /** durante la prova nascosta: anche i segni a terra e la traiettoria dei lanci */
+  private provino = false;
   /** una copia di tutto davanti all'obiettivo: così la scheda video prepara i programmi prima che si cominci */
   mostra(): THREE.Group {
     const g = new THREE.Group();
     let x = -6;
     for (const o of this.oggetti.values()) { const c = new Copia(o, this.ombre); c.gruppo.position.set((x += 0.9), 0, -12); g.add(c.gruppo); }
     x = -6;
-    for (const v of this.ferme.values()) { v[0].gruppo.position.set((x += 0.9), 0, -9); v[0].aggiorna(0, 3); g.add(v[0].gruppo); }
+    for (const v of this.ferme.values()) for (const [i, q] of v.entries()) { q.gruppo.position.set(i ? x : (x += 0.9), 0, -9 - i); q.aggiorna(0, 3); q.tutta(); g.add(q.gruppo); }
+    for (const o of this.oggetti.values()) if (o.geo[1] !== o.geo[0]) { const c = new Copia(o, this.ombre); c.dettaglio(40); c.gruppo.position.set((x += 0.3), 0, -13); g.add(c.gruppo); }
+    this.provino = true;
     if (this.teli[0]) g.add(this.teli[0]);
     return g;
   }
 
   nuova(oo: readonly Ostacolo[], vv: readonly { corsia: number; m: number }[]): void {
-    this.oo = oo; this.vv = vv;
+    this.oo = oo; this.vv = vv; this.provino = false;
     for (const i of [...this.vive.keys()]) this.toglie(i);
     for (const c of this.capi.values()) this.gruppo.remove(c.o);
     this.capi.clear();
@@ -148,6 +152,7 @@ export class Cose {
     for (let i = c.daQui; i < this.oo.length && this.oo[i].m < s + 96; i++) if (!this.vive.has(i)) this.nasce(i);
     for (const w of this.vive.values()) this.anima(w, p, s, dt, zc);
     for (const [x, zz, y] of this.piedi) this.segni.scarabocchio(x, zz, y);
+    if (this.provino) { this.segni.croce(0, -8, 0.5); this.segni.ombra(1, -8, 1, 1); this.segni.traccia.punto(0, 0.5, -8, 0.1, true); }
     this.segni.fine();
     this.volanti.passo(dt, c.v * 0.25);
     this.vestiti(p, s, dt, camera);

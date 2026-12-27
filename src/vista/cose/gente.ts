@@ -125,6 +125,8 @@ export class Persona {
     o2.getWorldPosition(vb); o3.getWorldPosition(vc);
     gira(o2, vc.sub(vb), vh.copy(T).sub(vb));
   }
+  /** tutte le versioni insieme, da vicino e da lontano: serve solo a preparare la scheda video */
+  tutta(): void { this.lod = -1; this.livelli.forEach((v) => v.forEach((o) => { o.visible = true; })); }
   viso(f: Partial<Record<Faccia, number>>): void { Object.assign(this.meta, { spavento: 0, rabbia: 0, sorriso: 0 }, f); }
   colpisci(mossa: THREE.Vector3, urto: THREE.Vector3, alto: number): void { this.crollo = new Crollo(this.corpo, this.ossa, mossa, urto, alto); this.viso({ spavento: 1 }); }
   aggiorna(dt: number, dist: number): void {
