@@ -128,7 +128,7 @@ export class Disastri {
   // ---------------------------------------------------------------- mattoni
   fuoco(m: number, x: number, y: number, alta: number, forza: number, seme: number, larga = 0): void {
     const u = this.t / 1.6 + caso(seme, 1);
-    this.sbuffi.mostra('fuoco', m - this.s, x, y, alta * (0.8 + 0.4 * caso(seme, 2)), u, { c: [0.2, 0.17, 0.16], alfa: Math.min(1, forza * 1.2), arde: 3.2 * forza, base: 1, specchio: caso(seme, 3) > 0.5, gira: Math.sin(this.t * 2 + seme) * 0.05 }, larga);
+    this.sbuffi.mostra('fuoco', m - this.s, x, y, alta * (0.8 + 0.4 * caso(seme, 2)), u, { c: [0.42, 0.15, 0.06], alfa: Math.min(1, forza * 1.2), arde: 6.4 * forza, lume: 0.3, base: 1, specchio: caso(seme, 3) > 0.5, gira: Math.sin(this.t * 2 + seme) * 0.05 }, larga);
     if (Math.random() < this.dt * 5 * this.k * forza) this.gocce.nasci('brace', m, x + fra(-0.3, 0.3) * alta, y + alta * fra(0.2, 0.7), fra(-0.7, 0.7), fra(1.5, 3.6), fra(-0.5, 0.5), fra(0.02, 0.045), fra(0.5, 1.3), LAVA, { g: -1.2, aria: 0.5, scia: 0.05 });
   }
   polvere(m: number, x: number, y: number, c: Tinta, da: number, a: number, o: Partial<Come> & { dura?: number; vx?: number; vy?: number; vm?: number } = {}): void { this.nuvole.nasci('fumo', m, x, y, { c, da, a, alfa: 0.85, vy: 0.8, gira: fra(-0.6, 0.6), vg: fra(-0.3, 0.3), specchio: Math.random() < 0.5, ...o }); }
@@ -247,12 +247,12 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
   fiamme: (q, d) => {
     const v = liscio(0.2, 0.75, q.vita), l = lungaDi(q.o), qui = Math.max(q.o.m, q.s - 3);
     for (const [xa, xb] of blocchi(q.o)) {
-      const w = xb - xa, nx = Math.max(2, Math.round(w / 1.15)), pz = 1.7 / Math.max(0.6, d.k);
+      const w = xb - xa, nx = Math.max(2, Math.round(w / 1.3)), pz = 2.3 / Math.max(0.6, d.k);
       if (q.vita < 0.9) for (let i = 0; i < Math.round(w / LARGA); i++) d.bozza(q, xa + LARGA * (i + 0.5), 0.2 + i * 0.8, 2.6, 2.9, 'brucia');
       d.apri('lava', q, xa + 0.15, xb - 0.15, q.o.m, q.o.m + l, 0.1 + v * 0.55, liscio(0, 0.3, q.vita), 1.1);
       if (v < 0.03) continue;
       if (d.una(q, 'b' + xa)) d.segno('bruciato', q.o.m + l / 2, (xa + xb) / 2, w * 1.5, l * 1.25);
-      for (let r = 0; q.o.m + r * pz < q.o.m + l; r++) { const m = q.o.m + 0.4 + r * pz; if (m < qui) continue; const fuori = liscio(0, 0.4, v * 1.5 - r * 0.05); for (let i = 0; i < nx; i++) { const sm = r * 7.1 + i * 3.3 + q.o.seme * 0.001, h = (2.5 + 2 * caso(sm, 1)) * fuori; d.fuoco(m + caso(sm, 4) * 0.8, xa + (w * (i + 0.5)) / nx + (caso(sm, 5) - 0.5) * 0.5, -0.12, h, v, sm, h * 0.78); } }
+      for (let r = 0; q.o.m + r * pz < q.o.m + l; r++) { const m = q.o.m + 0.4 + r * pz; if (m < qui) continue; const fuori = liscio(0, 0.4, v * 1.5 - r * 0.05); for (let i = 0; i < nx; i++) { const sm = r * 7.1 + i * 3.3 + q.o.seme * 0.001, h = (3.6 + 4 * caso(sm, 1) ** 2) * fuori; d.fuoco(m + caso(sm, 4) * 1.6, xa + (w * (i + 0.5)) / nx + (caso(sm, 5) - 0.5) * 0.7, -0.12, h, v, sm, 1.5 + h * 0.28); } }
       for (let r = 0; r < l / 5; r++) { const m = q.o.m + 2 + r * 5; if (m < qui) continue; d.sbuffi.mostra('bolle', m - d.s, (xa + xb) / 2 + Math.sin(q.t + r) * 0.4, 4.4 + r % 2, 3.4, q.t / 3 + r * 0.3, { c: CENERE, alfa: 0.5 * v, gira: r }); }
       const ml = Math.max(q.o.m + 1.5, q.s + 6); if (ml < q.o.m + l + 3) d.luce(Math.min(ml, q.o.m + l - 1), (xa + xb) / 2, 1.4, 13, [1, 0.42, 0.1], v * (1.15 + 0.25 * Math.sin(q.t * 21) + 0.15 * Math.sin(q.t * 34)));
     }

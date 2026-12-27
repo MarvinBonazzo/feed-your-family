@@ -1,34 +1,38 @@
 <p align="center">
-  <a href="https://marvinbonazzo.github.io/wanna-kiss/"><img src="public/anteprima.jpg" alt="Wanna Kiss" width="820"></a>
+  <a href="https://marvinbonazzo.github.io/feed-your-family/"><img src="public/anteprima.jpg" alt="Feed your Family" width="820"></a>
 </p>
 
-<h2 align="center"><a href="https://marvinbonazzo.github.io/wanna-kiss/">▶ GIOCA ORA · PLAY NOW</a></h2>
+<h2 align="center"><a href="https://marvinbonazzo.github.io/feed-your-family/">▶ GIOCA ORA · PLAY NOW</a></h2>
 <p align="center">Dal browser, su PC e telefono, senza installare niente · In your browser, on PC and phone, nothing to install</p>
 
 [Italiano](#italiano) · [English](#english)
 
 ## Italiano
 
-Un omino disegnato a pennarello corre a baciare la persona che ama. In mezzo ci sono camerieri, traslocatori e pianoforti verissimi. A ogni errore perde un vestito: quando resta nudo, ha perso.
+Un uccello disegnato con una V vola a casa con la cena nel becco. Il mondo è uno scarabocchio. I disastri no: nascono a pennarello e, quando ti arrivano addosso, sono veri.
 
-![Una corsa nell'aeroporto medievale](docs/corsa.webp)
+![Un albero, un'iguana e una fontana di lava passano da scarabocchio a realtà](docs/trasformazione.webp)
 
 | | PC | Telefono |
 |---|---|---|
-| Cambiare corsia | A e D, oppure ← → | dito a sinistra o a destra |
-| Saltare | spazio | dito in su |
-| Scivolare, o tornare giù al volo | S, oppure ↓ | dito in giù |
+| Andare a sinistra o a destra | A e D, oppure ← → | dito a sinistra o a destra, senza mai staccarlo |
 
-- **Sei mondi e un bacio diverso per ognuno**, più la corsa infinita, che si apre dopo il primo bacio.
-- **Scegli chi sei e chi vuoi baciare.** Tutte le coppie hanno le stesse scene.
-- **Combo con nome proprio**: più rischi e più cambi mossa, più punti fai.
-- **L'armadio** si riempie con i punti fatti correndo. Niente soldi veri, niente pubblicità.
-- **Classifica mondiale**: a fine corsa scrivi un nickname e premi "Carica". Nessuna registrazione.
-- **In italiano e in inglese**, voci e sottotitoli compresi.
+Non c'è altro da imparare. Vola da solo.
 
-![Il bacio alla fine del primo livello](docs/bacio.webp)
+- **Sei mondi** (Terra, Mare, Vulcano, Ghiaccio, Cielo, Spazio), ognuno con la sua catastrofe finale e il suo nido, più il volo infinito.
+- **24 calamità, 28 animali, 23 piante e rocce, 14 oggetti e 9 persone** molto serie, che non si fanno mai male.
+- **Più schivi tardi, più vale.** 26 combo col loro nome e 12 acrobazie.
+- **18 poteri** da scegliere in volo, tre gradi ciascuno, e 6 combinazioni da scoprire.
+- **Tre piccoli da sfamare.** Se ti colpiscono perdi vermi: a casa mangia chi può.
+- **81 accessori** da comprare con i punti. Niente soldi veri, niente pubblicità.
+- **Classifica mondiale**: a fine volo scrivi un soprannome e premi "Carica". Nessuna registrazione.
+- **In italiano e in inglese**, con una musica che cresce insieme alle combo.
 
-![Il menu, una corsa e l'armadio sul telefono](docs/telefono.webp)
+![I sei mondi](docs/mondi.webp)
+
+![Il nido alla fine del volo](docs/nido.webp)
+
+![Il menu, un volo, la scelta di un potere e il negozio sul telefono](docs/telefono.webp)
 
 ### Sul proprio PC (Windows)
 
@@ -36,7 +40,7 @@ Scarica il repository e fai doppio clic su `GIOCA.bat`. Per giocare dal telefono
 
 ### Classifica e privacy
 
-I punteggi stanno in archivi pubblici della rete [Nostr](https://nostr.com): il gioco non ha un server suo. Si pubblicano solo nickname, punteggio, combo, vestiti rimasti e i comandi premuti durante la corsa, che servono a rigiocarla e a scartare i punteggi inventati. Niente email, niente nomi veri. Dalle impostazioni si possono cancellare i propri punteggi.
+Si pubblicano solo soprannome, punti, vermi consegnati, combo più lunga e i comandi premuti durante il volo, che servono a rigiocarlo e a scartare i punteggi inventati. Niente email, niente nomi veri, niente indirizzi IP. I punteggi stanno negli archivi pubblici della rete [Nostr](https://nostr.com) e, se è acceso, in un piccolo server del gioco (`server/`). Dalla classifica si possono cancellare i propri punteggi.
 
 ### Per chi programma
 
@@ -47,27 +51,39 @@ npm run build       # sito statico in dist/
 npm run verifica    # tutti i controlli
 ```
 
-Three.js (WebGPU, con ripiego su WebGL2), TypeScript, Vite. Persone e oggetti nascono in Blender, musica e rumori da programmi in `strumenti/audio`, voci sintetiche da `strumenti/voci`. Le scelte sono spiegate in [DECISIONI.md](DECISIONI.md).
+Three.js (WebGPU, con ripiego su WebGL2), TypeScript, Vite. Animali, persone e rocce passano da Blender (`strumenti/blender`), musica e rumori nascono da programmi (`strumenti/audio`). Le scelte sono spiegate in [DECISIONI.md](DECISIONI.md).
 
-Modelli, suoni, caratteri e movimenti di altri autori: [CREDITI.md](CREDITI.md).
+Modelli, suoni e caratteri di altri autori: [CREDITI.md](CREDITI.md).
 
 ## English
 
-A stick figure drawn in marker runs to kiss the one they love. In the way: very real waiters, movers and grand pianos. Every mistake costs a piece of clothing. Lose the last one and it's over.
+A bird drawn as a letter V is flying home with dinner in its beak. The world is a doodle. The disasters are not: they start out in marker pen and turn real just before they hit you.
 
 | | PC | Phone |
 |---|---|---|
-| Change lane | A and D, or ← → | swipe left or right |
-| Jump | space | swipe up |
-| Slide, or dive back down | S, or ↓ | swipe down |
+| Move left or right | A and D, or ← → | slide your finger left or right, no need to lift it |
 
-- **Six worlds, each with its own kiss**, plus an endless run that opens after the first one.
-- **Pick who you are and who you want to kiss.** Every couple gets the same scenes.
-- **Named combos**: take risks and mix your moves to score more.
-- **The wardrobe** fills up with the points you earn running. No real money, no ads.
-- **Worldwide leaderboard**: type a nickname at the end of a run and hit "Upload". No sign-up.
-- **In English and Italian**, voices and subtitles included.
+That's the whole manual. The bird does the flying.
 
-Scores live on public [Nostr](https://nostr.com) relays; the game has no server of its own. Only your nickname, score, combo, remaining clothes and the moves you made are published, so that anyone can replay the run and reject made-up scores. You can delete your scores from the settings.
+- **Six worlds** (Earth, Sea, Volcano, Ice, Sky, Space), each with its own grand finale and its own nest, plus an endless flight.
+- **24 disasters, 28 animals, 23 plants and rocks, 14 objects and 9 people**, all deadly serious and never hurt.
+- **The later you dodge, the more it's worth.** 26 named combos and 12 stunts.
+- **18 powers** to pick mid-flight, three levels each, and 6 fusions to find.
+- **Three hungry chicks.** Every hit costs you worms, and at home there's only what you carried.
+- **81 accessories** bought with points. No real money, no ads.
+- **World leaderboard**: type a nickname after a flight and press "Upload". No sign-up.
+- **In English and Italian**, with music that builds as your combo does.
 
-To run it yourself: `npm ci`, then `npm run dev`. Third-party assets and their licences are listed in [CREDITI.md](CREDITI.md) (in Italian).
+### On your own PC (Windows)
+
+Download the repository and double-click `GIOCA.bat`. To play on a phone on the same Wi-Fi, use `GIOCA-DAL-TELEFONO.bat`.
+
+### Leaderboard and privacy
+
+Only your nickname, score, worms delivered, longest combo and the keys pressed during the flight are published. The keys let the game replay each flight and throw out made-up scores. No email, no real names, no IP addresses. Scores live on public [Nostr](https://nostr.com) relays and, when it's switched on, on a small server of the game's own (`server/`). You can delete your scores from the leaderboard screen.
+
+### For developers
+
+`npm ci`, then `npm run dev`, `npm run build` or `npm run verifica` (every check). Built with Three.js (WebGPU, falling back to WebGL2), TypeScript and Vite. The notes in the repository are in Italian.
+
+Models, sounds and fonts by other people: [CREDITI.md](CREDITI.md).

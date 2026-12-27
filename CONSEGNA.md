@@ -1,39 +1,49 @@
-# Consegna di Wanna Kiss
+# Consegna di Feed your Family
 
 ## Come si gioca
 
-- **Online**: il link è in cima al `README.md`.
-- **Sul PC**: doppio clic su `GIOCA.bat`. Si apre il browser da solo; per spegnere si chiude la finestra nera.
+- **Sul PC**: doppio clic su `GIOCA.bat`. Il browser si apre da solo; per spegnere si chiude la finestra nera.
 - **Sul telefono, dalla rete di casa**: doppio clic su `GIOCA-DAL-TELEFONO.bat` e si inquadra il codice.
-
-La prima volta si sceglie chi sei e chi vuoi baciare, poi parte una corsa che insegna i comandi.
+- **Online**: prima va pubblicato con `PUBBLICA.bat` (vedi sotto). Il link è in cima al `README.md`.
 
 | | PC | Telefono |
 |---|---|---|
-| Cambiare corsia | A e D, oppure le frecce | dito a sinistra o a destra |
-| Saltare | barra spaziatrice | dito in su |
-| Scivolare, o tornare giù al volo | S, oppure freccia giù | dito in giù |
+| Andare a sinistra o a destra | A e D, oppure le frecce | dito a sinistra o a destra, senza mai staccarlo |
 
-Il dito può restare sempre appoggiato. A fine corsa si scrive un nickname e si preme "Carica": nient'altro.
+Non c'è altro. L'uccello vola da solo, raccoglie i vermi passandoci sopra e li porta a casa. Ogni colpo toglie vita e fa cadere vermi. Quando il verme disegnato in alto si riempie si sceglie un potere, sempre con sinistra e destra. A fine volo si scrive un soprannome e si preme "Carica": nient'altro.
+
+## Cosa è cambiato rispetto a prima
+
+- **Tutto il gioco**: titolo, protagonista, storia, mondi, ostacoli, musica, negozio e classifiche sono nuovi. Del vecchio gioco restano solo il motore grafico, rifatto quasi tutto, e il modo di mandare i punteggi.
+- **Un comando solo**: niente salto e niente scivolata.
+- **Il percorso è vivo**: curva, scende, sale, si avvita e cambia larghezza, da tre a cinque corsie.
+- **Niente voci**: i pensieri dell'uccello si leggono. La musica cresce con le combo e si svuota quando si prende un colpo.
+- **I soldi già guadagnati non si perdono**: chi aveva un saldo o aveva comprato vestiti se li ritrova come monete da spendere nel negozio nuovo.
+- **La versione di prima è al sicuro** nel punto del repository chiamato `versione-1`.
 
 ## Come si pubblica
 
-Doppio clic su `PUBBLICA.bat`. Controlla l'accesso a GitHub (se è scaduto apre il browser per rifarlo), cerca password e dati personali nei file, prova il gioco, mostra che cosa diventa pubblico e chiede conferma. Rilanciato, aggiorna il gioco: i punteggi non si toccano, perché stanno altrove.
+Doppio clic su `PUBBLICA.bat`. Controlla gli accessi a GitHub e a Cloudflare (se sono scaduti li fa rifare), cerca password e dati personali nei file, prova il gioco, mostra che cosa diventa pubblico e chiede conferma.
 
-Per ricontrollare tutto da capo: `npm run verifica` nella cartella del gioco, circa un quarto d'ora.
+- **Il vecchio link smetterà di funzionare.** Il repository online cambia nome e diventa `feed-your-family`: lo script lo dice e aspetta il tuo sì.
+- **Cloudflare si può saltare.** In quel caso i punteggi passano solo dagli archivi pubblici della rete Nostr, come in "Permesso!", e la classifica funziona lo stesso.
+- **Rilanciato, aggiorna il gioco** e non tocca i punteggi.
+
+Per ricontrollare tutto da capo: `npm run verifica` nella cartella del gioco.
 
 ## Cosa va saputo
 
-- **La classifica non ha un server.** I punteggi stanno in cinque archivi pubblici della rete Nostr, come in "Permesso!". Se ne spegne uno ci sono gli altri; se si spegnessero tutti bisognerebbe metterne di nuovi in `src/classifica/archivio.ts`.
-- **I trucchi sono molto più difficili, non impossibili.** Un punteggio inventato, gonfiato o copiato non compare, perché ogni partita viene rigiocata dall'inizio. Un programma capace di giocare come una mano vera, invece, passerebbe.
+- **I trucchi sono molto più difficili, non impossibili.** Un punteggio inventato, gonfiato o copiato non compare, perché ogni volo viene rigiocato dall'inizio. Un programma capace di giocare come una mano vera, invece, passerebbe.
 - **"Cancella i miei punteggi" funziona dal dispositivo che li ha mandati.** Il gioco smette di mostrarli subito e chiede agli archivi di buttarli; un archivio pubblico può però conservarne una copia.
-- **Per togliere un nickname offensivo sfuggito al filtro** si aggiunge la chiave di chi l'ha scritto alla lista `ESCLUSI` in `src/classifica/archivio.ts` e si ripubblica.
-- **Saldo, vestiti e record restano sul dispositivo.** Chi cancella i dati del browser riparte da zero.
+- **Per togliere un soprannome offensivo sfuggito al filtro** si aggiunge la chiave di chi l'ha scritto alla lista `ESCLUSI` in `src/classifica/indirizzo.ts` e si ripubblica.
+- **Saldo, accessori e record restano sul dispositivo.** Chi cancella i dati del browser riparte da zero.
+- **Fuori dalla cartella del gioco** sono rimaste tre cose che per giocare non servono: l'estensione MPFB dentro Blender, la cartella `.pkuseg` del vecchio programma delle voci, nella tua cartella personale di Windows, e `C:\prove`, creata per sbaglio da Blender, con dentro solo foto di animali. Si possono cancellare a mano.
 
 ## Limiti e cose che non ho potuto provare
 
-- **Un telefono vero.** Ho usato un telefono emulato: dimensioni, tocchi e browser da telefono, ma con la scheda grafica del PC. La fluidità su un telefono di fascia media è una stima; il gioco abbassa la grafica da solo se rallenta.
-- **Un iPhone vero.** Il gioco parte e corre sul motore di Safari (WebKit) con le misure di un iPhone, ma quella versione di prova non ha l'audio: suoni e voci su iPhone non li ho potuti controllare. Le altre prove girano su Chromium.
-- **L'ascolto.** Nessuna persona ha sentito le voci, la musica e i rumori. Ho misurato volumi, melodia e parole (trascritte da un programma); se una battuta suona strana si rifà da sola con `strumenti/voci/genera.py`.
-- **L'aspetto non arriva a 8 in tutto.** Un giudice che guardava solo le immagini ha dato 8 allo sfondo e ai vestiti, 7 o 7,5 al resto, dopo i cinque giri previsti. Voti e limiti sono in `REVISIONE.md`.
-- **Il giudizio di chi gioca.** Difficoltà e prezzi sono tarati con giocatori simulati.
+- **Un telefono vero.** Ho usato un telefono emulato: dimensioni, tocchi e browser da telefono, con il processore rallentato quattro volte ma con la scheda grafica del PC. Così va sempre sopra i 100 fotogrammi al secondo; su un telefono di fascia media è una stima. Se rallenta, il gioco abbassa la grafica da solo.
+- **Un iPhone.** Non ho potuto provare né la fluidità né l'audio.
+- **L'ascolto.** Nessuna persona ha sentito la musica e i rumori. Ho misurato volumi, tempo e strati, non se piacciono.
+- **La pubblicazione vera.** `PUBBLICA.bat` è stato provato con un GitHub e un Cloudflare finti, perché gli accessi veri li deve usare solo lui.
+- **La classifica vera.** L'invio è stato provato con un archivio finto, per non sporcare quella mondiale: il primo "Carica" vero sarà il tuo.
+- **Il giudizio di chi gioca.** Difficoltà, prezzi e comicità sono tarati con giocatori simulati e con le immagini, non con persone.
