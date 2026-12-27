@@ -16,7 +16,7 @@ const MODELLI: Partial<Record<TipoId, readonly string[]>> = {
 const GENTE: Partial<Record<TipoId, readonly PersonaId[]>> = { cameriere: ['cameriere', 'cameriera'], invitata: ['invitata', 'zia', 'zio'], corridore: ['corridrice', 'corridore'], traslocatore: ['traslocatore', 'traslocatrice'], distratto: ['distratto', 'distratta'] };
 const LANCIATORI: readonly PersonaId[] = ['nonna', 'capo', 'fattore'];
 /** con che faccia vanno in giro finché non arriva qualcuno di corsa */
-const UMORE: Partial<Record<PersonaId, Partial<Record<Faccia, number>>>> = { cameriere: { sorriso: 0.8 }, cameriera: { sorriso: 0.95 }, invitata: { sorriso: 0.9 }, zia: { rabbia: 0.5 }, zio: { sorriso: 0.95 }, corridrice: { rabbia: 0.18 }, corridore: { rabbia: 0.3 }, traslocatore: { rabbia: 0.35 }, traslocatrice: { rabbia: 0.3 }, distratto: { sorriso: 0.35 }, distratta: { sorriso: 0.5 } };
+const UMORE: Partial<Record<PersonaId, Partial<Record<Faccia, number>>>> = { cameriere: { sorriso: 0.8 }, cameriera: { sorriso: 0.95 }, invitata: { sorriso: 0.9 }, zia: { rabbia: 0.5 }, zio: { sorriso: 0.95 }, corridrice: { sorriso: 0.25 }, corridore: { rabbia: 0.3 }, traslocatore: { rabbia: 0.35 }, traslocatrice: { rabbia: 0.3 }, distratto: { sorriso: 0.35 }, distratta: { sorriso: 0.5 } };
 const PORTA: Partial<Record<PersonaId, string>> = { cameriere: 'vassoio', cameriera: 'vassoio', distratto: 'telefono', distratta: 'telefono', invitata: 'calice', zio: 'calice', traslocatore: 'scatola', traslocatrice: 'scatola' };
 /** cosa si lancia, livello per livello */
 const PROIETTILI: Record<CorsaId, readonly string[]> = {

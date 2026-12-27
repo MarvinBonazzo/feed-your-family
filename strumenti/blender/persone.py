@@ -132,6 +132,13 @@ if R.get('orlo'):
     so.data.update()
     # l'orlo segue in parte le due cosce, passando dolcemente dall'una all'altra: mai una gamba sola
     g = {n: so.vertex_groups.get(n) or so.vertex_groups.new(name=n) for n in ('pelvis', 'thigh_l', 'thigh_r')}
+    coscia = {g['thigh_l'].index, g['thigh_r'].index}
+    for i in np.where(busto)[0]:
+        # sulla pancia la stoffa segue il bacino, non la coscia: altrimenti la fodera passa davanti
+        c = sum(q.weight for q in so.data.vertices[int(i)].groups if q.group in coscia)
+        if c > 0:
+            for q in coscia: so.vertex_groups[q].remove([int(i)])
+            g['pelvis'].add([int(i)], c, 'ADD')
     for i in np.where(busto)[0]:
         a = min(1, max(0, (orlo + fascia - nuovi[i][2]) / fascia)); a = a * a * (3 - 2 * a)
         if a <= 0: continue
@@ -166,6 +173,7 @@ if R.get('orlo'):
         tot = sum(w.values()) or 1
         for nome_g, p in w.items(): (st.vertex_groups.get(nome_g) or st.vertex_groups.new(name=nome_g)).add([i], p / tot * b, 'ADD')
     print('INSIEME', len(piani))
+    if R.get('fodera'): so.vertex_groups.new(name='GIACCA').add([v.index for v in so.data.vertices if (st is not so or lati2[v.index] not in larghe) and orlo + .02 < v.co.z < orlo + .26 and v.co.y < 0], 1, 'REPLACE')
     # sotto a giacca e pantaloni il corpo non serve: tolto dalle caviglie al petto
     bm = bmesh.new(); bm.from_mesh(corpo.data); via = [v for v in bm.verts if ALTO * .16 < v.co.z < ALTO * .68 and abs(v.co.x) < ALTO * .13]; print('CORPO SOTTO', len(via)); bmesh.ops.delete(bm, geom=via, context='VERTS'); bm.to_mesh(corpo.data); bm.free()
 if R.get('liscia'):
@@ -360,6 +368,15 @@ if taglio:
     for ax in (0, 1): f = (np.roll(f, 1, ax) + f + np.roll(f, -1, ax)) / 3
     f = np.repeat(np.repeat(f, 2, 0), 2, 1)[:1024, :1024, None]; t = ft[0]; pel = t[..., 3] > .5; tinta = np.median(t[pel][:, :3], 0) * .85 if pel.any() else np.array([.1, .08, .07])
     col[:1024, :1024, :3] = col[:1024, :1024, :3] * (1 - f * .45) + tinta * f * .45
+if R.get('fodera'):
+    # la fodera coperta del tutto (nessuna luce) a ogni passo potrebbe passare davanti: via
+    gi = pieno.vertex_groups['GIACCA'].index; dentro_g = [any(q.group == gi for q in v.groups) for v in pieno.data.vertices]; uvf = pieno.data.uv_layers.active.data; via = []
+    for p in pieno.data.polygons:
+        if not all(dentro_g[i] for i in p.vertices): continue
+        c = np.mean([uvf[i].uv for i in p.loop_indices], 0); punti = [c] + [c + (np.array(uvf[i].uv) - c) * .6 for i in p.loop_indices]
+        punti += [c + (np.array(uvf[i].uv) - c) * .92 for i in p.loop_indices] # anche i bordi: se uno spigolo prende luce, quel pezzo si vede
+        if max(ao[min(1023, int(q[1] * 1024)), min(1023, int(q[0] * 1024))] for q in punti) < .1: via.append(p.index)
+    bm = bmesh.new(); bm.from_mesh(pieno.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in via], context='FACES'); bm.to_mesh(pieno.data); bm.free(); pieno.vertex_groups.remove(pieno.vertex_groups['GIACCA']); print('FODERA', len(via))
 orm[..., 0] = ao2; col[..., :3] *= (.62 + .38 * ao2)[..., None]; col[..., 3] = 1
 salva(col, 'colore'); salva(nor, 'rilievo', False); salva(orm, 'orm', False)
 if ft:

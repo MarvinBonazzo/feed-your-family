@@ -137,7 +137,9 @@ export class Cartelli {
     let g = -1, voto = -1e9;
     for (const [d, m] of Object.entries(this.mazzi)) if (d !== 'cielo') for (const k of m) {
       if (d !== dove && dove === 'vicino' && this.tema.gag[k].w > 5) continue;
-      const v = Math.min(90, qui - (this.visto.get(k) ?? -90 - this.caso.n() * 30)) + (d === dove ? 14 : 0) + this.caso.n() * 9;
+      const passati = qui - (this.visto.get(k) ?? -90 - this.caso.n() * 30);
+      // quelli grandi si riconoscono da lontano: tornano solo quando il precedente è alle spalle
+      const v = Math.min(90, passati) + (d === dove ? 14 : 0) + this.caso.n() * 9 - (this.tema.gag[k].w > 4 && passati < 80 ? 50 : 0);
       if (v > voto) { voto = v; g = k; }
     }
     if (g >= 0) this.visto.set(g, qui);
