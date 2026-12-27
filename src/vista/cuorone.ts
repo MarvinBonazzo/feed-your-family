@@ -28,7 +28,7 @@ export class Cuorone {
     m.fragmentNode = Fn(() => {
       // la punta gira attorno al centro, partendo da sotto: due mani, una per lato
       const c = texture(f, uv()), d = uv().sub(0.5), a = atan(d.x.abs(), d.y.negate()).div(Math.PI);
-      return vec4(c.rgb, c.a.mul(smoothstep(this.tratto as any, (this.tratto as any).sub(0.05), a)).mul(this.alfa));
+      return vec4(c.rgb, c.a.mul(smoothstep(this.tratto as any, (this.tratto as any).sub(0.012), a)).mul(this.alfa));
     })();
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m);
     this.mesh.renderOrder = -4;
@@ -39,7 +39,7 @@ export class Cuorone {
   aggiorna(x: number, y: number, z: number, lato: number, u: number, t: number, camera: THREE.Camera): void {
     this.mesh.visible = u > 0.001;
     if (!this.mesh.visible) return;
-    this.tratto.value = u * 1.06;
+    this.tratto.value = u * 1.02;
     const b = Math.max(0, Math.sin(t * 5.6)) ** 6 + 0.6 * Math.max(0, Math.sin(t * 5.6 - 1.1)) ** 6;
     this.mesh.position.set(x, y, z);
     this.mesh.quaternion.copy(camera.quaternion);

@@ -327,7 +327,7 @@ export class Omino {
       const b = f.busto, alto = mix(collo, testa, 0.02), fino: V[] = b.lunga <= 0 ? [resta(mix(bac, vita, Math.min(0.9, -b.lunga / MISURE.vita)), 0.7)] : [resta(bac, 0.4), resta(sotto(b.lunga), 1)];
       const pp = [alto, mix(collo, vita, 0.22), mix(collo, vita, 0.62), vita, ...fino], n = pp.length - 1;
       const larghezza = (u: number): number => { const i = u * n; return i < 1 ? largo(b.spalle * (0.52 + 0.48 * Math.sqrt(i)), b.fianco * (0.7 + 0.3 * i)) : largo(b.spalle + (b.orlo - b.spalle) * ((i - 1) / (n - 1)) - b.vita * Math.sin(Math.min(1, (i - 1) / (n - 1)) * Math.PI), b.fianco + (b.orlo - b.spalle) * 0.6 * ((i - 1) / (n - 1))); };
-      this.stoffa(pp, larghezza, davanti ? ZONE.bustoA : ZONE.bustoD, 47, { bias: 0.045 + (f.gonna ? sporge(Math.min(1, f.gonna.lunga / MISURE.coscia)) : b.lunga > 0 ? sporge(0) : 0) + (f.gonna && b.lunga > f.gonna.lunga * 0.95 ? 0.05 : 0), colonne: 4, assi, bordo: f.bordo, tinta: f.tintaBordo, salsicce: 6 });
+      this.stoffa(pp, larghezza, davanti ? ZONE.bustoA : ZONE.bustoD, 47, { bias: (davanti ? 0.045 : 0.12) + (f.gonna ? sporge(Math.min(1, f.gonna.lunga / MISURE.coscia)) : b.lunga > 0 ? sporge(0) : 0) + (f.gonna && b.lunga > f.gonna.lunga * 0.95 ? 0.05 : 0), colonne: 4, assi, bordo: f.bordo, tinta: f.tintaBordo, salsicce: 6 });
       if (b.collo) this.linea([mix(alto, sS, 0.34), mix(collo, testa, 0.16), mix(alto, sD, 0.34)].map((p) => Omino.verso(p, -0.07)), 0.05, tinta(b.collo), 49, true);
     }
     if (a.schiena) this.indosso(a.schiena, collo, vita, bac, testa, sS, sD, pe, davanti, largo, pv, dt);

@@ -80,7 +80,7 @@ export class Cose {
     this.teli = [...this.teliLiberi];
   }
   /** chi è venuto a vedere il bacio: le persone vere incontrate per strada */
-  private platea: { q: Persona; x: number; z: number; da: number; modo: 'batte' | 'saluta' | 'litiga'; t: number }[] = [];
+  private platea: { q: Persona; x: number; z: number; da: number; modo: 'batte' | 'saluta' | 'litiga' | 'evviva'; t: number }[] = [];
   /** arrivano di corsa da dietro e dai lati, si mettono in semicerchio e applaudono; due non sono d'accordo */
   festeggia(x: number, z: number): void {
     if (this.platea.length) return;
@@ -88,7 +88,7 @@ export class Cose {
     const posti = [[-1.5, -1.5], [1.62, -1.35], [-2.3, -1.1], [2.45, -1.75], [-3.15, -2], [3.25, -1.05]], tutti = [...this.ferme.keys()], no = tutti.filter((p) => LANCIATORI.includes(p)), va2 = tutti.filter((p) => !LANCIATORI.includes(p)), giro = Math.floor(Math.random() * va2.length), si = [...va2.slice(giro), ...va2.slice(0, giro)], chi = [...si, ...no];
     // al terzo e al quarto posto chi protesta, se nel livello c'è
     if (no.length && si.length > 2) { chi.splice(chi.indexOf(no[0]), 1); chi.splice(2, 0, no[0]); }
-    posti.forEach(([dx, dz], i) => { const p = chi[i % chi.length]; if (!p) return; const q = this.chiama(p), l = Math.sign(dx); this.gruppo.add(q.gruppo); this.platea.push({ q, x: x + dx, z: z + dz, da: x + dx * 1.2 + l * (2.6 + (i >> 1) * 0.5), modo: LANCIATORI.includes(p) ? 'litiga' : i % 3 === 2 ? 'saluta' : 'batte', t: -(i % 2) * 0.12 - (i >> 1) * 0.16 }); q.gruppo.position.set(x + dx * 1.2 + l * 9, 0, z + dz); });
+    posti.forEach(([dx, dz], i) => { const p = chi[i % chi.length]; if (!p) return; const q = this.chiama(p), l = Math.sign(dx); this.gruppo.add(q.gruppo); this.platea.push({ q, x: x + dx, z: z + dz, da: x + dx * 1.2 + l * (2.6 + (i >> 1) * 0.5), modo: LANCIATORI.includes(p) ? 'litiga' : (['batte', 'evviva', 'evviva', 'batte', 'saluta', 'batte'] as const)[i], t: -(i % 2) * 0.12 - (i >> 1) * 0.16 }); q.gruppo.position.set(x + dx * 1.2 + l * 9, 0, z + dz); });
   }
   private pubblico(dt: number, camera: THREE.Camera): void {
     for (const w of this.platea) {
@@ -101,10 +101,17 @@ export class Cose {
       q.guarda(this.scenaX, 1.4, this.scenaZ, true);
       q.aggiorna(dt, Math.min(12, Math.abs(g.position.z - camera.position.z)));
       this.segni.ombra(x, w.z, 0.35, 0.3, 0.6, true);
+      if (w.modo === 'evviva' && u >= 1) {
+        // braccia al cielo, coi piedi che non stanno fermi
+        const h = Math.abs(Math.sin(w.t * 6.2 + w.x)), e = Math.min(1, (w.t - 0.95) * 3); g.position.y = h * 0.09 * e;
+        g.updateMatrixWorld(true);
+        const cx = Math.cos(g.rotation.y), sz = -Math.sin(g.rotation.y);
+        for (const k of ['l', 'r'] as const) { const b = q.ossa.get(`upperarm_${k}`)!.getWorldPosition(v1), m = k === 'l' ? 1 : -1, ap = 0.16 + 0.07 * Math.sin(w.t * 9 + w.x); q.afferra(k, b.x + cx * m * ap, b.y + (0.46 + 0.05 * h) * (2 * e - 1), b.z + sz * m * ap + 0.12); }
+      }
       if (w.modo === 'batte' && u >= 1) {
         // le mani si aprono e si richiudono davanti al petto
         g.updateMatrixWorld(true);
-        const t = q.ossa.get('upperarm_l')!.getWorldPosition(v1), r = q.ossa.get('upperarm_r')!.getWorldPosition(v2), mx = (t.x + r.x) / 2, my = (t.y + r.y) / 2 - 0.2, mz = (t.z + r.z) / 2, a = g.rotation.y, ap = 0.03 + 0.17 * Math.abs(Math.sin(w.t * 13.5 + w.x * 3)) ** 0.8, fx = Math.sin(a) * 0.43, fz = Math.cos(a) * 0.43, sx = Math.cos(a) * ap, sz = -Math.sin(a) * ap, e = Math.min(1, (w.t - 0.95) * 3);
+        const t = q.ossa.get('upperarm_l')!.getWorldPosition(v1), r = q.ossa.get('upperarm_r')!.getWorldPosition(v2), mx = (t.x + r.x) / 2, my = (t.y + r.y) / 2 - 0.2, mz = (t.z + r.z) / 2, a = g.rotation.y, ap = 0.02 + 0.17 * Math.abs(Math.sin(w.t * 13.5 + w.x * 3)) ** 0.8, fx = Math.sin(a) * 0.43, fz = Math.cos(a) * 0.43, sx = Math.cos(a) * ap, sz = -Math.sin(a) * ap, e = Math.min(1, (w.t - 0.95) * 3);
         if (e > 0) { q.afferra('l', mx + fx + sx, my + (1 - e) * -0.4, mz + fz + sz); q.afferra('r', mx + fx - sx, my + (1 - e) * -0.4, mz + fz - sz); }
       }
     }
@@ -198,11 +205,11 @@ export class Cose {
     const c = p.corsa;
     for (let i = c.daQui; i < this.oo.length; i++) {
       const o = this.oo[i], t = TIPI[o.tipo], quando = (o.m - s) / Math.max(1, c.v), x = latoDi(o, s);
-      if (quando > 2.4 || o.m - s > 60) return;
+      if (quando > 1.9 || o.m - s > 45) return;
       if (quando < 0.16 || t.classe === 'lancio' || c.esito(i) !== 0 || Math.abs(x - xDi(c.corsia)) > (corsieDi(o) * LARGA) / 2 - 0.3) continue;
       const w = this.vive.get(i); if (!w || w.caduta) continue;
-      const [col, riga, k] = ({ sopra: [0, 0, 1], sotto: [3, 0, 1], muro: [1, 0, 0.86], persona: [2, 1, 0.86] } as Record<string, [number, number, number]>)[t.classe], d = avantiDi(o, s) - s, nasce = Math.min(1, (2.4 - quando) * 4) * Math.min(1, (quando - 0.16) * 9), molla = Math.abs(Math.sin(this.tempo * 7)) * 0.13;
-      this.segni.insegna.metti(corsieDi(o) > 1 ? xDi(c.corsia) : x, (t.classe === 'persona' ? 2.2 : t.classe === 'muro' ? Math.max(1.9, t.alto + 0.35) : t.classe === 'sotto' ? t.alto + 1.05 : t.alto + 0.75) + molla * (col === 3 ? -1 : 1) + d * 0.012, -(avantiDi(o, s) - this.origine), (0.72 + d * 0.026) * k, col, riga, nasce, camera);
+      const [col, riga, k] = ({ sopra: [0, 0, 1], sotto: [3, 0, 1], muro: [1, 0, 0.86], persona: [2, 1, 0.86] } as Record<string, [number, number, number]>)[t.classe], d = avantiDi(o, s) - s, nasce = Math.min(1, (1.9 - quando) * 4) * Math.min(1, (quando - 0.16) * 9), molla = Math.abs(Math.sin(this.tempo * 7)) * 0.13;
+      this.segni.insegna.metti(corsieDi(o) > 1 ? xDi(c.corsia) : x, (t.classe === 'persona' ? 2.2 : t.classe === 'muro' ? Math.max(1.9, t.alto + 0.35) : t.classe === 'sotto' ? t.alto + 0.9 : t.alto + 0.5) + molla * (col === 3 ? -1 : 1) + d * 0.012, -(avantiDi(o, s) - this.origine), (0.62 + d * 0.017) * k, col, riga, nasce, camera);
       return;
     }
   }
@@ -257,10 +264,10 @@ export class Cose {
   /** le mani di chi porta stanno davvero sotto a quello che porta */
   private regge(q: Persona, tipo: TipoId, g: THREE.Object3D, dist: number): void {
     if (dist > 45 || q.crollo) return;
-    const sotto = tipo === 'tappeto' ? 0.23 : tipo === 'tubo' ? 0.13 : 0.35, p = q.gruppo.position, x = p.x;
+    const sotto = tipo === 'tappeto' ? 0.23 : tipo === 'tubo' ? 0.13 : 0.23, su = tipo === 'scala' ? 0.03 : -0.07, p = q.gruppo.position, x = p.x;
     q.gruppo.updateMatrixWorld(true);
     // una mano avanti e una indietro, coi palmi in su
-    q.afferra('r', x - 0.2, g.position.y - sotto, g.position.z - 0.07); q.afferra('l', x + 0.2, g.position.y - sotto, g.position.z - 0.07);
+    q.afferra('r', x - 0.2, g.position.y - sotto, g.position.z + su); q.afferra('l', x + 0.2, g.position.y - sotto, g.position.z + su);
   }
   /** quello che hanno in mano segue la mano, ma il vassoio resta dritto e il telefono guarda la faccia */
   private inMano(w: Viva, q: Persona): void {

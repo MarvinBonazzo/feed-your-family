@@ -108,7 +108,7 @@ export class VistaCorsa {
     this.schizzi.passo(dt, palco.camera);
     if (r) {
       r.passo(dt);
-      if (r.tipo === 'bacio') { if (r.finale > 0) this.cose.festeggia(r.E.x * 0.5 + r.A.x * 0.5, r.A.z); this.cuorone.aggiorna(r.E.x * 0.5 + r.A.x * 0.5, 1.95, r.A.z - 3, 5.4, r.finale, r.t, palco.camera); }
+      if (r.tipo === 'bacio') { if (r.finale > 0) this.cose.festeggia(r.E.x * 0.5 + r.A.x * 0.5, r.A.z); this.cuorone.aggiorna(r.E.x * 0.5 + r.A.x * 0.5, 1.95, r.A.z - 3, 5.4, Math.min(1, r.finale * 1.45), r.t, palco.camera); }
       return;
     }
     this.lontana(p, o, dt);

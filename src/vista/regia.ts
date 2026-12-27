@@ -252,7 +252,7 @@ export class Regia {
     tmpE.metti('guarda', 0.5, 0, -0.86); tmpA.metti('guarda', -0.5, 0, -0.86);
     E.passo(tmpE, dt, kE); A.passo(tmpA, dt, kA);
     const vicini = tra(s, this.id === 'aeroporto' ? 0.35 : B - 0.75, B);
-    if (vicini > 0) this.unisci(vicini, dt, pari, this.id === 'aeroporto' ? 0.15 : undefined);
+    if (vicini > 0) this.unisci(vicini, dt, pari, this.id === 'aeroporto' ? 0.02 : undefined);
     this.vicino = tra(s, B - 0.55, B + 0.1) * (1 - tra(s, B + 1.5, B + 2.5));
     baciano(s > B - 0.2);
     this.finale = sat((s - B - 0.1) / 3.4) ** 0.8;
