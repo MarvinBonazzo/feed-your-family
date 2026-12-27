@@ -11,7 +11,7 @@ export const TACCA = 12;
  */
 export function cerca(da: Corsa, finoA: number, limite = 400_000): Comandi | null {
   interface Nodo { c: Corsa; prova: number; fatta: Azione | '' }
-  const visti = new Set<string>(), capi = da.capi, ordine: readonly (Azione | '')[] = ['', ...AZIONI];
+  const visti = new Set<string>(), ordine: readonly (Azione | '')[] = ['', ...AZIONI];
   const pila: Nodo[] = [{ c: da.copia(), prova: 0, fatta: '' }];
   let conti = 0;
   while (pila.length) {
@@ -21,7 +21,8 @@ export function cerca(da: Corsa, finoA: number, limite = 400_000): Comandi | nul
     if (++conti > limite) return null;
     const a = ordine[n.prova++], c = n.c.copia();
     for (let i = 0; i < TACCA && c.stato === 'corre'; i++) c.passa(i === 0 && a ? [a] : undefined);
-    if (c.capi < capi) continue;
+    // un urto resta un urto anche se poco prima si è raccolto un vestito
+    if (c.capi < n.c.capi) continue;
     const ch = `${c.k}/${c.chiave()}`;
     if (visti.has(ch)) continue;
     visti.add(ch);
