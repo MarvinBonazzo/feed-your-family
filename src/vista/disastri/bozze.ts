@@ -61,7 +61,7 @@ export class Bozze {
     for (let y = 0; y < N; y++) for (let q = 0; q < N; q++) { const k = y * (N + 1) + q; ii.push(k, k + 1, k + N + 1, k + 1, k + N + 2, k + N + 1); }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); g.setIndex(ii);
     ['ea', 'eb', 'ec', 'ed'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'bozze', forceSinglePass: true, transparent: true, depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide });
     const P0 = attribute('position', 'vec3') as any, A = attribute('ea', 'vec4') as any, B = attribute('eb', 'vec4') as any, C = attribute('ec', 'vec4') as any, D = attribute('ed', 'vec4') as any, U = varying(vec4(0)) as any, V = varying(vec4(0)) as any, F = varying(vec3(0)) as any;
     // A: x base d larga | B: alta, vita, seme, inclina | C: ritaglio | D: come finisce, specchio, -, -
     m.positionNode = Fn(() => {

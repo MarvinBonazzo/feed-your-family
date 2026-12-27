@@ -21,6 +21,7 @@ import { Vermi, VERMI } from './vermi';
 import { Avvisi } from './avvisi';
 import { Attori } from './cose/attori';
 import { Compagnia } from './cose/compagnia';
+import { impasta } from './cose/grana';
 import { COSE_CAL, Disastri } from './disastri/regia';
 import { BUIO, Gigante } from './gigante';
 import { Festa } from './festa';
@@ -127,12 +128,17 @@ export class VistaVolo {
     this.terreno.tema(t); this.cielo.tema(t); this.quinte.prepara(t);
   }
   private caldi = new WeakSet<THREE.Object3D>();
+  /** gli effetti di un ambiente, senza le cose che pesano da scaricare: si fa prima del menu, così il menu non va a scatti */
+  async effetti(tipi: Iterable<TipoId>): Promise<void> { await this.palco.sali(impasta()); await this.disastri.carica(); this.disastri.prepara(new Set(tipi));
+    const una = async (o: THREE.Object3D): Promise<void> => { if (!this.caldi.has(o)) { this.caldi.add(o); await this.palco.compila(o).catch(() => undefined); } }, tutti = [...this.disastri.gruppo.children];
+    if (this.palco.fretta) await Promise.all(tutti.map(una)); else for (const o of tutti) await una(o);
+  }
   /** carica tutto quello che si incontrerà */
   async prepara(tipi: Iterable<TipoId>, passo?: (fatti: number, tutti: number) => void, inVolo = false): Promise<void> {
     const tt = new Set(tipi), ids = Compagnia.cose(tt); let n = 0;
     for (const t of tt) for (const c of COSE_CAL[t] ?? []) ids.add(c);
-    const compila = (o: THREE.Object3D): Promise<void> => this.palco.compila(o);
-    const disastri = async (): Promise<void> => { await this.disastri.carica(); this.disastri.prepara(tt); for (const o of [...this.disastri.gruppo.children]) if (!this.caldi.has(o)) { this.caldi.add(o); await compila(o).catch(() => undefined); } };
+    const compila = (o: THREE.Object3D, immagini?: readonly (THREE.Texture | null)[]): Promise<void> => this.palco.compila(o, immagini);
+    const disastri = (): Promise<void> => this.effetti(tt);
     const cose = (): Promise<void> => this.compagnia.prepara(ids, () => passo?.(++n, ids.size), compila, inVolo);
     // in volo una cosa alla volta, perché non se ne accorga nessuno; all'inizio tutte insieme, perché si aspetti meno
     if (inVolo) { await cose(); await disastri(); } else await Promise.all([cose(), disastri()]);

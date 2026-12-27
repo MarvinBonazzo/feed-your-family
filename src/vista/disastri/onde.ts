@@ -21,7 +21,7 @@ export class Onde {
     for (let u = 0; u < NU; u++) for (let v = 0; v < NV; v++) { const k = u * (NV + 1) + v; ii.push(k, k + 1, k + NV + 1, k + 1, k + NV + 2, k + NV + 1); }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); g.setAttribute('prof', new THREE.BufferAttribute(new Float32Array(nn), 3)); g.setIndex(ii);
     ['oa', 'ob', 'oc'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide, alphaTest: 0.05 });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'onde', forceSinglePass: true, transparent: true, depthWrite: true, fog: false, toneMapped: false, side: THREE.DoubleSide, alphaTest: 0.05 });
     const P = attribute('position', 'vec3') as any, N0 = attribute('prof', 'vec3') as any, A = attribute('oa', 'vec4') as any, B = attribute('ob', 'vec4') as any, C = attribute('oc', 'vec4') as any, L = varying(vec4(0)) as any, D = varying(float(0)) as any, N = varying(vec3(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any;
     // A: x del bordo, verso (+1 il muro sta a destra), da, db | B: alta, vita, seme | C: lontano (1 = non può coprire chi vola)
     m.positionNode = Fn(() => {

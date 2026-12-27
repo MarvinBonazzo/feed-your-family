@@ -46,7 +46,7 @@ export class Sbuffi {
     const { g } = this, b = (this.b = new THREE.InstancedInterleavedBuffer(this.o, K, 1)); b.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, -0.5, 1, 0, 0.5, 1, 0]), 3)); g.setIndex([0, 1, 2, 1, 3, 2]);
     ['sa', 'sb', 'sc', 'sd', 'se'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'sbuffi', forceSinglePass: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
     m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
     const P = attribute('position', 'vec3') as any, A = attribute('sa', 'vec4') as any, B = attribute('sb', 'vec4') as any, C = attribute('sc', 'vec4') as any, D = attribute('sd', 'vec4') as any, E = attribute('se', 'vec4') as any;
     const vU = varying(vec4(0)) as any, vC = varying(vec4(0)) as any, vE = varying(vec4(0)) as any, vL = varying(vec3(0)) as any, vQ = varying(vec4(0)) as any, vH = varying(float(0)) as any, vB = varying(float(0)) as any;

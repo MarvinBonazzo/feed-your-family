@@ -1,6 +1,8 @@
 /** Il direttore: carica, mette in scena, fa volare, ascolta quello che succede e decide cosa si vede e cosa si sente. */
 import { Palco, qualitaIniziale, type Livello } from '../vista/scena';
 import { VistaVolo } from '../vista/gioco';
+import { Compagnia } from '../vista/cose/compagnia';
+import { scorta } from '../vista/disastri/regia';
 import { TEMI } from '../vista/temi';
 import { TIPI, VOLO, type Azione, type TipoId } from '../gioco/regole';
 import { AMBIENTI, LIVELLI, ROBA, TAPPA, ambienteDi, type Ambiente, type CorsaId } from '../gioco/livelli';
@@ -67,12 +69,16 @@ export class App implements Palcoscenico {
   // ---------------------------------------------------------------- partenza
   async parti(): Promise<void> {
     parla(dati.lingua ?? linguaDelBrowser());
+    const primo = Schermi.tocca(), casa: Ambiente = primo === 'infinita' ? AMBIENTI[0] : primo;
     await Promise.all(['20px Pennarello', '20px Mano'].map((f) => document.fonts.load(f)));
     this.dici(t().carico, 0);
     await fotogramma();
     try {
       const q = this.q.get('q'), v = (['bassa', 'media', 'alta'] as const).find((x) => x === q);
-      this.palco = await Palco.crea(document.getElementById('tela') as HTMLCanvasElement, v ?? (dati.qualita === 'auto' ? (dati.autoQ ?? qualitaIniziale()) : dati.qualita));
+      const livello = v ?? (dati.qualita === 'auto' ? (dati.autoQ ?? qualitaIniziale()) : dati.qualita);
+      // si comincia a scaricare subito, mentre la scheda video si sveglia: prima gli effetti, poi le cose del primo livello
+      void scorta(livello).then(() => Compagnia.scorta(tipiDi(casa), livello !== 'bassa')).catch(() => undefined);
+      this.palco = await Palco.crea(document.getElementById('tela') as HTMLCanvasElement, livello);
     } catch (e) { console.warn(e); this.dici(t().errore); return; }
     this.chi = await archivio.chi();
     this.vista = new VistaVolo(this.palco, TEMI, lingua(), dati.addosso);
@@ -82,7 +88,9 @@ export class App implements Palcoscenico {
     this.hud.mostra(false);
     this.opzioni();
     this.ascolti();
-    await this.vista.prepara([]);
+    await this.vista.effetti(tipiDi(casa));
+    // quello che è già arrivato si prepara adesso, col foglio davanti, così il menu va liscio; se la rete è lenta non si aspetta: il resto arriva a poco a poco
+    await Promise.race([this.carica(primo, (u) => this.dici(t().carico, u)).catch(() => undefined), dorme(1800)]);
     this.dimostra();
     this.schermi.menu();
     if (this.richiama('ff-opzioni')) this.schermi.opzioni(() => this.schermi.menu());
@@ -91,8 +99,6 @@ export class App implements Palcoscenico {
     requestAnimationFrame((x) => { this.prima = x; this.giro(x); });
     for (let i = 0; i < 3; i++) await fotogramma();
     this.scopri();
-    // il primo livello si scarica mentre si guarda il menu
-    void this.carica(Schermi.tocca()).catch(() => undefined);
     void archivio.spedisci();
   }
   private ascolti(): void {
@@ -118,8 +124,8 @@ export class App implements Palcoscenico {
     b.style.visibility = u === undefined ? 'hidden' : '';
     if (u !== undefined) (b.firstElementChild as HTMLElement).style.transform = `scaleX(${u})`;
   }
-  private scopri(): void { this.velo.classList.add('via'); }
-  private async copri(): Promise<void> { this.velo.classList.remove('via'); suono.fai('foglio', 0.8); await dorme(300); }
+  private scopri(): void { this.velo.classList.add('via'); this.palco.fretta = false; }
+  private async copri(): Promise<void> { this.velo.classList.remove('via'); suono.fai('foglio', 0.8); await dorme(300); this.palco.fretta = true; }
 
   // ---------------------------------------------------------------- caricamenti
   private carica(id: CorsaId, fatto?: (u: number) => void, inVolo = false): Promise<void> {

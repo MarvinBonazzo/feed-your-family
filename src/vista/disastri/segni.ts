@@ -22,7 +22,7 @@ export class Segni {
     for (let y = 0; y < N; y++) for (let x = 0; x < 2; x++) { const k = y * 3 + x; ii.push(k, k + 1, k + 3, k + 1, k + 4, k + 3); }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); g.setIndex(ii);
     ['ka', 'kb', 'kc'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'segni', forceSinglePass: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
     const P = attribute('position', 'vec3') as any, A = attribute('ka', 'vec4') as any, B = attribute('kb', 'vec4') as any, U = varying(vec4(0)) as any, V = varying(vec4(0)) as any;
     m.positionNode = Fn(() => { U.assign(vec4(P.xy.mul(2), P.x.mul(A.w), P.y.mul(B.x))); V.assign(vec4(B.yzw, 0)); return piega(vec3(A.x.add(P.x.mul(A.w)), 0.035, A.z.add(P.y.mul(B.x)))); })();
     m.colorNode = Fn(() => {

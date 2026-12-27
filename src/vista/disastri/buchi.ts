@@ -7,7 +7,7 @@ import * as TSL from 'three/tsl';
 import { luceIn, luci } from '../luci';
 import { gira, piega, via } from '../via';
 import { trama, tramaA } from './trama';
-const { Fn, If, Loop, Break, abs, atan, attribute, cameraPosition, clamp, cos, dot, exp, float, floor, fract, length, max, min, mix, pow, sin, smoothstep, texture, time, uniform, varying, vec2, vec3, vec4 } = TSL as any;
+const { Fn, If, Loop, Break, abs, atan, attribute, cameraPosition, clamp, cos, dot, exp, float, floor, fract, int, length, max, min, mix, pow, sin, smoothstep, texture, time, uniform, varying, vec2, vec3, vec4 } = TSL as any;
 
 /** cosa c'è sotto */
 export type Fondo = 'roccia' | 'lava' | 'ghiaccio' | 'gorgo' | 'nero';
@@ -26,7 +26,7 @@ export class Buchi {
     for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) { const k = y * (NX + 1) + x; ii.push(k, k + 1, k + NX + 1, k + 1, k + NX + 2, k + NX + 1); }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); g.setIndex(ii);
     ['ba', 'bb', 'bc'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'buchi', forceSinglePass: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
     const P = attribute('position', 'vec3') as any, A = attribute('ba', 'vec4') as any, B = attribute('bb', 'vec4') as any, C = attribute('bc', 'vec4') as any, L = varying(vec4(0)) as any, V = varying(vec3(0)) as any, Q = varying(vec4(0)) as any, R = varying(vec4(0)) as any, W = varying(vec3(0)) as any;
     // A: xa xb da db (senza margine) | B: apertura, disegno, seme, profondità | C: lampo dal fondo, giro, -, -
     m.positionNode = Fn(() => {
@@ -36,6 +36,8 @@ export class Buchi {
       Q.assign(B); R.assign(vec4(C.xy, x, z.add(via.s))); W.assign(luceIn(q));
       return q;
     })();
+    // quanti passi si decide da fuori: se il numero è scritto nel programma, Windows lo srotola tutto e ci mette mezzo secondo a prepararlo
+    const quanti = uniform(passi, 'int') as any;
     const tondo = fondo === 'gorgo' || fondo === 'nero', lato = 3.4;
     /** distanza dal bordo del buco: negativa dentro */
     const forma = (p: any, q: any, h: any, liv: any): any => {
@@ -54,8 +56,8 @@ export class Buchi {
       const riga = tondo ? smoothstep(0.1, 0.05, abs(fract(length(p0.div(h)).mul(2.2).sub(atan(p0.y, p0.x).div(6.283)).add(this.quadro.mul(0.13))).sub(0.5)).sub(0.42).abs()).mul(smoothstep(1, 0.92, length(p0.div(h)).div(max(q.y, 0.05)))) : smoothstep(0.1, 0.055, ramo).mul(lungo);
       const col = vec3(0.05, 0.045, 0.06).toVar(), alfa = riga.mul(smoothstep(0, 0.05, q.y)).mul(q.x.mul(5).oneMinus().clamp(0, 1)).toVar();
       If(dentro.greaterThan(0.01), () => {
-        const prof = q.w, dir = V.negate().div(max(V.y, 0.05)).toVar(), y = float(0).toVar(), p = p0.toVar(), hit = float(-1).toVar(), passo = prof.div(passi), sp = s0.toVar(), yp = float(0).toVar();
-        if (!tondo) Loop(passi, () => {
+        const prof = q.w, dir = V.negate().div(max(V.y, 0.05)).toVar(), y = float(0).toVar(), p = p0.toVar(), hit = float(-1).toVar(), passo = prof.div(float(quanti)), sp = s0.toVar(), yp = float(0).toVar();
+        if (!tondo) Loop({ start: int(0), end: quanti, type: 'int', condition: '<' }, () => {
           yp.assign(y); y.addAssign(passo); p.assign(p0.add(dir.xz.mul(y)));
           const s = forma(p, q, h, 0).add(y.mul(0.07)).toVar();
           // le pareti hanno gradini di roccia

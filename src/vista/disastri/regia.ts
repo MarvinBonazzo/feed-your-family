@@ -7,7 +7,7 @@ import { ESITO } from '../../gioco/volo';
 import { CORSIE, LARGA, TIPI, lungaDi, xDi, type Ostacolo, type TipoId } from '../../gioco/regole';
 import { via } from '../via';
 import { luci } from '../luci';
-import type { Qualita } from '../scena';
+import type { Livello, Qualita } from '../scena';
 import type { Attore, Istante } from '../cose/attori';
 import type { Compagnia, Effetto } from '../cose/compagnia';
 import { Tratti, type V3 } from '../tratti';
@@ -35,6 +35,8 @@ const UMORE: Partial<Record<TipoId, Tinta>> = {
 };
 type Scena = (q: Istante, d: Disastri) => void;
 
+/** le immagini degli effetti: si possono chiedere prima ancora che ci sia dove disegnarle */
+export const scorta = (q: Livello): Promise<[THREE.Texture, THREE.Texture]> => Promise.all([immagine(q === 'alta' ? 'sbuffi.webp' : 'sbuffi_p.webp'), immagine('roccia.webp', { colore: true, gira: true })]);
 export class Disastri {
   readonly gruppo = new THREE.Group();
   sbuffi!: Sbuffi;
@@ -78,7 +80,7 @@ export class Disastri {
   /** carica le sequenze; il resto si costruisce al bisogno */
   async carica(): Promise<void> {
     if (this.sbuffi) return;
-    const [a, r] = await Promise.all([immagine(this.q.id === 'alta' ? 'sbuffi.webp' : 'sbuffi_p.webp'), immagine('roccia.webp', { colore: true, gira: true })]);
+    const [a, r] = await scorta(this.q.id);
     this.roccia = r; this.sbuffi = new Sbuffi(a, Math.round(340 * this.k), this.q.id !== 'bassa'); this.nuvole = new Nuvole(this.sbuffi, Math.round(110 * this.k)); this.gruppo.add(this.sbuffi.mesh);
   }
   prepara(tipi: Iterable<TipoId>): void {

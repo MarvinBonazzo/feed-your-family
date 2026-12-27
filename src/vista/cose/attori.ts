@@ -35,7 +35,7 @@ const scatola = new THREE.BoxGeometry(1, 1, 1);
 export class Grezzo implements Attore {
   readonly gruppo = new THREE.Group();
   private m: THREE.Mesh;
-  constructor(tipo: TipoId) { this.m = new THREE.Mesh(scatola, new THREE.MeshBasicNodeMaterial({ color: COLORI[TIPI[tipo].fam], transparent: true })); this.gruppo.add(this.m, new THREE.LineSegments(new THREE.EdgesGeometry(scatola), new THREE.LineBasicNodeMaterial({ color: '#17151a' }))); }
+  constructor(tipo: TipoId) { this.m = new THREE.Mesh(scatola, new THREE.MeshBasicNodeMaterial({ name: 'attori', color: COLORI[TIPI[tipo].fam], transparent: true })); this.gruppo.add(this.m, new THREE.LineSegments(new THREE.EdgesGeometry(scatola), new THREE.LineBasicNodeMaterial({ color: '#17151a' }))); }
   metti(o: Ostacolo): void { this.gruppo.scale.set(quante(o.corsie) * LARGA * 0.86, alteDi(o), Math.min(12, lungaDi(o))); }
   aggiorna(q: Istante): void { via.matrice(q.m + Math.min(12, lungaDi(q.o)) / 2, q.x, alteDi(q.o) / 2, this.gruppo.matrix); this.gruppo.matrix.scale(new THREE.Vector3(quante(q.o.corsie) * LARGA * 0.86, alteDi(q.o), Math.min(12, lungaDi(q.o)) * (0.04 + q.vita * 0.96))); this.gruppo.matrixAutoUpdate = false; (this.m.material as THREE.Material).opacity = q.esito > ESITO.passato ? 0.15 : 0.35 + q.vita * 0.65; }
   togli(): void {}

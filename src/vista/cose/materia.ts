@@ -10,7 +10,7 @@ export const esposizione = uniform(1.12);
 /** La stanza bianca che si riflette sulle cose: pannelli luminosi in alto, bandiere nere ai lati per dare forma. */
 function studio(): THREE.Scene {
   const s = new THREE.Scene(), g = new THREE.BoxGeometry(1, 1, 1);
-  const metti = (c: number, f: number, p: [number, number, number], d: [number, number, number]): void => { const m = new THREE.Mesh(g, new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })); (m.material as THREE.MeshBasicNodeMaterial).colorNode = color(c).mul(f); m.position.set(...p); m.scale.set(...d); s.add(m); };
+  const metti = (c: number, f: number, p: [number, number, number], d: [number, number, number]): void => { const m = new THREE.Mesh(g, new THREE.MeshBasicNodeMaterial({ name: 'materia', side: THREE.DoubleSide })); (m.material as THREE.MeshBasicNodeMaterial).colorNode = color(c).mul(f); m.position.set(...p); m.scale.set(...d); s.add(m); };
   metti(0xf3f0ea, 0.62, [0, 0, 0], [40, 24, 40]);
   metti(0xefe6da, 0.55, [0, -9, 0], [39, 0.2, 39]);
   metti(0xeaf2ff, 3.4, [0, 11.4, 0], [26, 0.2, 26]);

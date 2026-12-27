@@ -18,7 +18,7 @@ export class Stuolo {
     g.setIndex([0, 1, 2, 2, 1, 3]);
     ['ia', 'ib', 'ic', 'id'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
     g.instanceCount = 0;
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: !!o.scrive, depthTest: o.profondita !== false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'stuolo', forceSinglePass: true, transparent: true, depthWrite: !!o.scrive, depthTest: o.profondita !== false, fog: false, toneMapped: false, side: THREE.DoubleSide });
     // colore già moltiplicato: la stessa passata fa figurine coprenti e scintille che sommano luce
     m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
     const p = attribute('position', 'vec3') as any, A = attribute('ia', 'vec4') as any, B = attribute('ib', 'vec4') as any, C = attribute('ic', 'vec4') as any, D = attribute('id', 'vec4') as any;

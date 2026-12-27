@@ -98,10 +98,23 @@ export class Palco {
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
+  /** vero quando davanti c'è il foglio del caricamento: nessuno vede gli scatti, quindi si fa tutto subito */
+  fretta = true;
+  private coda: Promise<void> = Promise.resolve();
+  /** I lavori pesanti si mettono in fila, uno per fotogramma, così il menu e il volo restano fluidi. */
+  turno(): Promise<void> {
+    if (this.fretta) return Promise.resolve();
+    return (this.coda = this.coda.then(() => (this.fretta ? undefined : new Promise<void>((o) => requestAnimationFrame(() => o())))));
+  }
+  private salite = new WeakSet<THREE.Texture>();
+  /** porta le immagini alla scheda video, una per volta: tutte insieme fermerebbero il gioco per un secondo */
+  async sali(tt: readonly (THREE.Texture | null)[]): Promise<void> { for (const t of tt) if (t && !this.salite.has(t)) { this.salite.add(t); await this.turno(); this.renderer.initTexture(t); } }
   /** aspetta che la scheda video abbia finito quello che le si è chiesto */
   async finito(): Promise<void> { const d = (this.renderer.backend as { device?: GPUDevice }).device; if (d) await d.queue.onSubmittedWorkDone(); }
   /** Fa preparare alla scheda video i programmi di una cosa nuova, un poco per fotogramma, mentre si continua a volare: quando comparirà sarà pronta. */
-  async compila(o: THREE.Object3D): Promise<void> {
+  async compila(o: THREE.Object3D, immagini: readonly (THREE.Texture | null)[] = []): Promise<void> {
+    await this.sali(immagini);
+    await this.turno();
     const r = this.renderer as unknown as { _callDepth: number; getRenderTarget(): THREE.RenderTarget | null; setRenderTarget(t: THREE.RenderTarget | null): void; compileAsync(o: THREE.Object3D, c: THREE.Camera, s: THREE.Scene): Promise<void> }, giu = r.getRenderTarget(), vede = o.visible;
     // le stesse condizioni del disegno vero, altrimenti il programma pronto sarebbe un altro
     if (this.passata) { r.setRenderTarget(this.passata.renderTarget); r._callDepth++; }

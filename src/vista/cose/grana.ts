@@ -40,6 +40,8 @@ function finisci(t: THREE.Data3DTexture, f: THREE.PixelFormat): THREE.Data3DText
   return t;
 }
 let N: THREE.Data3DTexture | null = null, W: THREE.Data3DTexture | null = null;
+/** i due cubetti si fanno mentre c'è ancora il foglio davanti */
+export const impasta = (): readonly THREE.Texture[] => [(N ??= nuvole()), (W ??= crepe())];
 /** tre rumori diversi nello stesso punto; `p` in celle */
 export const grane = (p: any): any => (texture3D((N ??= nuvole()), p.add(0.125).div(CELLE)) as any).level(0).xyz;
 export const grana = (p: any): any => grane(p).x;

@@ -110,7 +110,7 @@ class Ombre {
     const { g, b } = this; b.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.5, 0, -0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, 0.5]), 3)); g.setIndex([0, 2, 1, 1, 2, 3]);
     ['ma', 'mb', 'mc', 'md'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }), P = attribute('position', 'vec3') as any, D = attribute('md', 'vec4') as any, V = varying(vec4(0)) as any, U = varying(vec2(0)) as any;
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'compagnia', forceSinglePass: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }), P = attribute('position', 'vec3') as any, D = attribute('md', 'vec4') as any, V = varying(vec4(0)) as any, U = varying(vec2(0)) as any;
     m.positionNode = Fn(() => { const h = vec4(P, 1), A = attribute('ma', 'vec4') as any, B = attribute('mb', 'vec4') as any, C = attribute('mc', 'vec4') as any; V.assign(D); U.assign(P.xz); return (TSL as any).vec3(A.dot(h), B.dot(h), C.dot(h)); })();
     m.colorNode = Fn(() => {
       const r = length(U).mul(2), morbida = smoothstep(1, 0.15, r).mul(0.62), righe = smoothstep(0.62, 0.72, fract(U.x.mul(V.z).add(U.y.mul(V.w)).mul(2.3).add(sin(U.y.mul(9)).mul(0.08)))).mul(smoothstep(1, 0.93, r.add(sin(U.x.mul(31)).mul(0.03)))).mul(0.8);
@@ -144,13 +144,15 @@ export class Compagnia {
   private S = new THREE.Vector3();
   constructor(readonly q: Qualita) { this.gruppo.add(this.ombre.mesh); }
   static cose(tipi: Iterable<TipoId>): Set<string> { const s = new Set<string>(); for (const t of tipi) for (const c of COSE_DI[t]?.cose ?? []) s.add(c); return s; }
+  /** scarica e basta, prima ancora che ci sia dove disegnare */
+  static async scorta(tipi: Iterable<TipoId>, piena: boolean): Promise<void> { await Promise.all([...Compagnia.cose(tipi)].map((id) => cosa(PELLI[id]?.da ?? id, piena))); }
   /** carica quello che serve e costruisce le schiere; chiama `passo` a ogni cosa pronta */
-  async prepara(ids: ReadonlySet<string>, passo: (() => void) | undefined, compila: (o: THREE.Object3D) => Promise<void>, inVolo: boolean): Promise<void> {
+  async prepara(ids: ReadonlySet<string>, passo: (() => void) | undefined, compila: (o: THREE.Object3D, immagini?: readonly (THREE.Texture | null)[]) => Promise<void>, inVolo: boolean): Promise<void> {
     const piena = this.q.id !== 'bassa', una = async (id: string): Promise<void> => {
       const gia = this.schiere.get(id);
-      if (gia) { if (!gia.calda) { gia.calda = true; await compila(gia.gruppo).catch(() => undefined); if (inVolo) this.nuove.push(gia); } return passo?.(); }
+      if (gia) { if (!gia.calda) { gia.calda = true; await compila(gia.gruppo, gia.immagini).catch(() => undefined); if (inVolo) this.nuove.push(gia); } return passo?.(); }
       const pelle = PELLI[id] ?? { asse: 'lato' as const }, c = await cosa(pelle.da ?? id, piena);
-      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, /^(sasso|grandine|lastrone|lapillo)$/.test(id) ? 72 : 24, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); s.calda = true; await compila(s.gruppo).catch(() => undefined); this.schiere.set(id, s); this.gruppo.add(s.gruppo); if (inVolo) this.nuove.push(s); }
+      if (!this.schiere.has(id)) { const s = new Schiera(c, pelle, /^(sasso|grandine|lastrone|lapillo)$/.test(id) ? 72 : 24, { gusci: { bassa: 4, media: 8, alta: 12 }[this.q.id], ombre: this.q.id === 'alta', fini: piena }); s.calda = true; await compila(s.gruppo, s.immagini).catch(() => undefined); this.schiere.set(id, s); this.gruppo.add(s.gruppo); if (inVolo) this.nuove.push(s); }
       passo?.();
     };
     // all'inizio tutte insieme; in volo una alla volta

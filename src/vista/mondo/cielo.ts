@@ -32,7 +32,7 @@ export class Cielo {
       tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
       return { tela, tex };
     });
-    const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'cielo', side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false });
     m.colorNode = Fn(() => {
       const d = normalize(positionLocal).toVar(), Q = floor(this.quadro);
       // fascia di cinquanta gradi attorno all'orizzonte; sopra e sotto è carta

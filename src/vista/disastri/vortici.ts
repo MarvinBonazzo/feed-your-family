@@ -17,7 +17,7 @@ export class Vortici {
     for (let q = 0; q < gusci; q++) { const k0 = pp.length / 3; for (let h = 0; h <= NH; h++) for (let a = 0; a <= NA; a++) pp.push(a / NA, h / NH, gusci > 1 ? q / (gusci - 1) : 1); for (let h = 0; h < NH; h++) for (let a = 0; a < NA; a++) { const k = k0 + h * (NA + 1) + a; ii.push(k, k + 1, k + NA + 1, k + 1, k + NA + 2, k + NA + 1); } }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); g.setIndex(ii);
     ['va', 'vb', 'vc'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'vortici', forceSinglePass: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
     const P = attribute('position', 'vec3') as any, A = attribute('va', 'vec4') as any, B = attribute('vb', 'vec4') as any, C = attribute('vc', 'vec4') as any, U = varying(vec4(0)) as any, V = varying(vec4(0)) as any, N = varying(vec3(0)) as any, W = varying(vec3(0)) as any, Q = varying(vec3(0)) as any;
     // A: x d alta raggio | B: forza seme giro svaso | C: colore, bagnato
     m.positionNode = Fn(() => {

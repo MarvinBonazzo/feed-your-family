@@ -12,7 +12,7 @@ export class Nero {
   private vita = uniform(0);
   private usato = false;
   constructor() {
-    const g = new THREE.PlaneGeometry(2, 2), m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }), P = attribute('position', 'vec3') as any, U = varying(vec2(0)) as any, D = this.dove as any, k = this.vita as any;
+    const g = new THREE.PlaneGeometry(2, 2), m = new THREE.MeshBasicNodeMaterial({ name: 'nero', forceSinglePass: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }), P = attribute('position', 'vec3') as any, U = varying(vec2(0)) as any, D = this.dove as any, k = this.vita as any;
     m.positionNode = Fn(() => {
       const c = piega(D.xyz).toVar(), su = gira(vec3(0, 1, 0), D.z), qui = normalize(cameraPosition.sub(c)).toVar(), dx = normalize(cross(su, qui)).toVar(), alto = cross(qui, dx), R = D.w.mul(4.4);
       U.assign(P.xy.mul(4.4)); return c.add(dx.mul(P.x.mul(R))).add(alto.mul(P.y.mul(R)));

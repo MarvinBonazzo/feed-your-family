@@ -25,7 +25,7 @@ export class Tratti {
     const { geo } = this;
     for (const [n, a, k] of [['position', this.pos, 3], ['tinta', this.col, 4]] as const) { const b = new THREE.BufferAttribute(a, k); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n, b); }
     const i = new THREE.BufferAttribute(this.idx, 1); i.setUsage(THREE.DynamicDrawUsage); geo.setIndex(i);
-    const mat = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: true, fog: false, toneMapped: false });
+    const mat = new THREE.MeshBasicNodeMaterial({ name: 'tratti', forceSinglePass: true, side: THREE.DoubleSide, transparent: true, depthWrite: true, fog: false, toneMapped: false });
     const c = varying(attribute('tinta', 'vec4')) as any;
     mat.colorNode = Fn(() => vec4(luce ? illumina(c.rgb, positionWorld) : c.rgb, c.a))();
     this.mesh = new THREE.Mesh(geo, mat);

@@ -21,7 +21,7 @@ export class Avvisi {
     for (let r = 0; r < R; r++) { const k = r * 2; ii.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pp), 3)); g.setIndex(ii);
     for (const [n, v] of [['ia', this.a], ['ib', this.b]] as const) { const q = new THREE.InstancedBufferAttribute(v, 4); q.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, q); }
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'avvisi', forceSinglePass: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
     const p = attribute('position', 'vec3') as any, A = attribute('ia', 'vec4') as any, B = attribute('ib', 'vec4') as any, L = varying(vec4(0)) as any, V = varying(vec4(0)) as any, U = varying(vec2(0)) as any;
     m.positionNode = Fn(() => {
       const w = A.y.sub(A.x), h = A.w.sub(A.z);

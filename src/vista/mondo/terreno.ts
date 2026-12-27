@@ -6,8 +6,9 @@ import { Penna, CARTA } from '../penna';
 import { luceIn, luci } from '../luci';
 import { LONTANO_V, DIETRO_V, gira, piega, stretta, via } from '../via';
 import { tramaA } from '../disastri/trama';
+import { grana } from '../cose/grana';
 import type { Tema } from './tipi';
-const { Discard, Fn, If, abs, attribute, clamp, color, cross, dot, exp, float, floor, fract, fwidth, max, min, mix, mx_noise_float, normalize, positionWorld, sin, smoothstep, step, texture, time, uniform, varying, vec2, vec3, vec4 } = TSL as any;
+const { Discard, Fn, If, abs, attribute, clamp, color, cross, dot, exp, float, floor, fract, fwidth, max, min, mix, normalize, positionWorld, sin, smoothstep, step, texture, time, uniform, varying, vec2, vec3, vec4 } = TSL as any;
 
 /** ogni quanti metri si ripete il disegno */
 const PIASTRA = 24;
@@ -26,7 +27,7 @@ const misto = (u: any, g: any): any => mix(u.x, u.y, g);
 /** quanto è alto il terreno a `x` metri di lato e `s` metri di percorso, sopra al piano delle corsie */
 export const alteSuolo = Fn(([x, s, st]: any) => {
   const l = max(abs(x).sub(CORSIE * LARGA * 0.5 + 1.6), 0).toVar(), k = suoloU;
-  const n = mx_noise_float(vec3(x.mul(0.07), s.mul(0.052), 3.1)).add(mx_noise_float(vec3(x.mul(0.19), s.mul(0.15), 7.7)).mul(0.45));
+  const n = grana(vec3(x.mul(0.07), s.mul(0.052), 3.1)).add(grana(vec3(x.mul(0.19), s.mul(0.15), 7.7)).mul(0.45));
   const riva = smoothstep(0, 9, l), g = secondo(s, 45).toVar(), sponde = misto(k.sponde, g).toVar(), sale = l.mul(sponde).add(l.mul(l).mul(0.006).mul(sponde.mul(3)));
   const gola = st.mul(smoothstep(0.5, 6, l)).mul(15);
   const onda = sin(s.mul(0.42).add(time.mul(1.7)).add(x.mul(0.21))).mul(0.32).add(sin(s.mul(0.93).sub(time.mul(2.3)).add(x.mul(0.6))).mul(0.13)).mul(misto(k.onde, g)).mul(l.mul(0.22).add(0.35));
@@ -108,7 +109,7 @@ export class Terreno {
     return mix(vec3(1), di(quale), forza.mul(smoothstep(0, 0.02, fract(u))).mul(smoothstep(1, 0.98, fract(u))));
   });
   private materiale(): THREE.MeshBasicNodeMaterial {
-    const m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: true });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'terreno', forceSinglePass: true, fog: false, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: true });
     const p = attribute('position', 'vec3') as any, loc = varying(vec3(0)) as any, nor = varying(vec3(0, 1, 0)) as any;
     m.positionNode = Fn(() => {
       const s = p.z.add(via.s).toVar(), st = stretta(p.z).toVar(), h = alteSuolo(p.x, s, st).toVar();
@@ -146,7 +147,7 @@ export class Terreno {
     return m;
   }
   private materialeGuide(): THREE.MeshBasicNodeMaterial {
-    const m = new THREE.MeshBasicNodeMaterial({ fog: false, transparent: true, depthWrite: true, side: THREE.DoubleSide, toneMapped: false });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'terreno2', forceSinglePass: true, fog: false, transparent: true, depthWrite: true, side: THREE.DoubleSide, toneMapped: false });
     const p = attribute('position', 'vec3') as any, loc = varying(vec3(0)) as any;
     m.positionNode = Fn(() => { loc.assign(p); return piega(vec3(p.x, 0, p.z)); })();
     m.colorNode = Fn(() => { const [A, B] = this.fogli as any[], g2 = secondo(loc.z.add(via.s), float(8)).toVar(), c = misto(this.sospese, g2).toVar(), k = this.corsie(loc.x, loc.z.add(via.s), loc.z).mul(c).toVar();

@@ -119,7 +119,7 @@ const colOrlo = (): any => K.orlo.mul(mix(luci.giorno as any, vec3(1), K.orloSi)
 
 // ------------------------------------------------------------------ cartoncino
 function cartoncino(c: Cosa): THREE.Material {
-  const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false, toneMapped: false }), N = nodi(c, false), R = varying(vec3(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any, U = attribute('uv', 'vec2') as any;
+  const m = new THREE.MeshBasicNodeMaterial({ name: 'schiera', side: THREE.DoubleSide, fog: false, toneMapped: false }), N = nodi(c, false), R = varying(vec3(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any, U = attribute('uv', 'vec2') as any;
   m.positionNode = Fn(() => { const { P, vita, seme, E } = N; R.assign(P); V.assign(vec4(vita, seme, E.x, 0)); const o = posto(N, P).toVar(); W.assign(o); return o; })();
   m.fragmentNode = Fn(() => {
     const f = fronte(R, V.y), s = soglia(V.x), dd = s.sub(f), t = foto(c, 'disegno', U);
@@ -131,7 +131,7 @@ function cartoncino(c: Cosa): THREE.Material {
 }
 // ------------------------------------------------------------------ contorno
 function contorno(c: Cosa): THREE.Material {
-  const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false, toneMapped: false }), N = nodi(c, false), R = varying(vec3(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any;
+  const m = new THREE.MeshBasicNodeMaterial({ name: 'schiera2', side: THREE.BackSide, fog: false, toneMapped: false }), N = nodi(c, false), R = varying(vec3(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any;
   m.positionNode = Fn(() => {
     const { P, p, n, vita, seme, schiaccia, E } = N;
     const w = grana(P.mul(4.5).add(vec3(quadroU.mul(3.7).add(seme)))).mul(0.45).add(1).mul(K.spessore).mul(smoothstep(1, 0.62, vita)), f = mix(vec3(1, 1, schiaccia), vec3(schiaccia, 1, 1), K.lato);
@@ -267,6 +267,8 @@ export class Schiera {
     const n = p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(u), 2)); g.setAttribute('vid', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setIndex(ix);
     return g;
   }
+
+  get immagini(): readonly THREE.Texture[] { const { colore, rilievo, disegno, pose, norme } = this.c; return [colore, rilievo, disegno!, pose, norme]; }
 
   // ------------------------------------------------------------------ copie
   inizia(): void { this.n = 0; }

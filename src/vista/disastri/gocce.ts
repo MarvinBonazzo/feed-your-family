@@ -25,7 +25,7 @@ export class Gocce {
     const { g } = this, b = (this.b = new THREE.InstancedInterleavedBuffer(this.d, K, 1)); b.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 1, 3, 2]);
     ['ga', 'gb', 'gc'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4)));
-    const m = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
+    const m = new THREE.MeshBasicNodeMaterial({ name: 'gocce', forceSinglePass: true, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide });
     m.blending = THREE.CustomBlending; m.blendSrc = THREE.OneFactor; m.blendDst = THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha = THREE.OneFactor; m.blendDstAlpha = THREE.OneMinusSrcAlphaFactor;
     const P = attribute('position', 'vec3') as any, A = attribute('ga', 'vec4') as any, B = attribute('gb', 'vec4') as any, C = attribute('gc', 'vec4') as any, U = varying(vec4(0)) as any, V = varying(vec4(0)) as any, W = varying(vec3(0)) as any;
     // A: x y d grossa | B: scia (tre metri) e tipo | C: colore e vita (1 appena nata, 0 finita)
