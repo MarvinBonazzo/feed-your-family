@@ -1,5 +1,5 @@
 /** Dove sta l'obiettivo, in numeri: serve a chi disegna e alle prove che controllano che un pericolo si veda in tempo. */
-import { relativa, type Terna, type Tracciato } from './tracciato';
+import { relativa, type Tracciato } from './tracciato';
 
 export interface Occhio { x: number; y: number; z: number; /** punto guardato */ gx: number; gy: number; gz: number; rollio: number; campo: number }
 /** metri: quanto si sta dietro e sopra a chi vola, e quanto avanti si guarda */

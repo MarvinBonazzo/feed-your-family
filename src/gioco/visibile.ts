@@ -1,7 +1,7 @@
 /** Con quanto anticipo si vede un pericolo: si ripercorre il volo all'indietro e si guarda se la cosa sta nel quadro e se il terreno o le pareti la coprono. */
 import { CORSIE, LARGA, alteDi, spostoDi, xDi, type Ostacolo } from './regole';
 import { occhio, type Occhio } from './occhio';
-import { relativa, type Tracciato } from './tracciato';
+import { relativa, Tracciato } from './tracciato';
 import type { Percorso } from './volo';
 
 const E: Occhio = { x: 0, y: 0, z: 0, gx: 0, gy: 0, gz: 0, rollio: 0, campo: 60 }, A = new Float32Array(12), B = new Float32Array(12), R = new Float32Array(12);
