@@ -52,7 +52,17 @@ export function miniatura(c: CapoVestito, s: Sesso, L = 144): HTMLCanvasElement 
   else if (c.disegno) { t.scale(L / 128, L / 128); schizzo(c.disegno, new Penna(t, 3, 7, N, 1.6)); }
   else if (c.festa) {
     const p = new Penna(t, 3, L * 0.05, N, 1), k = L / 100, m = (...q: number[]): P[] => { const o: P[] = []; for (let i = 0; i < q.length; i += 2) o.push([q[i] * k, q[i + 1] * k]); return o; };
-    if (c.festa === 'robot') { p.linea(m(50, 40, 50, 66)).linea(m(38, 92, 40, 78, 50, 66, 60, 78, 62, 92)).linea(m(30, 26, 30, 46, 50, 44, 70, 44, 70, 64)); p.tondo(50 * k, 26 * k, 12 * k); } else { p.linea(m(50, 62, 52, 40)).linea(m(38, 88, 42, 74, 50, 62, 62, 74, 66, 88).map(([x, y]) => [x, L - y] as P)).linea(m(34, 86, 44, 66, 50, 62, 60, 68, 68, 84)); p.tondo(50 * k, 76 * k, 11 * k); p.arco(50 * k, 52 * k, 40 * k, 40 * k, 3.6, 5.6, { w: L * 0.03, c: '#e2334a' }).linea([[84 * k, 22 * k], [85 * k, 34 * k], [73 * k, 33 * k]], { w: L * 0.03, c: '#e2334a' }); }
+const r = L * 0.022;
+    if (c.festa === 'robot') {
+      // braccia ad angolo retto, scatti ai gomiti, antenna
+      p.linea(m(50, 36, 50, 62)).linea(m(34, 94, 38, 78, 50, 62, 62, 78, 66, 94)).linea(m(24, 18, 24, 42, 50, 42, 76, 42, 76, 66)); p.pieno(m(38, 10, 62, 10, 62, 34, 38, 34), '#cfd6de'); p.linea(m(38, 10, 62, 10, 62, 34, 38, 34), { chiuso: true }); p.pieno(p.giro(45 * k, 21 * k, 2.6 * k), '#e2334a'); p.pieno(p.giro(55 * k, 21 * k, 2.6 * k), '#e2334a'); p.linea(m(44, 29, 56, 29), { w: r });
+      p.linea(m(50, 10, 50, 3), { w: r }); for (const q of [m(12, 14, 17, 20), m(10, 28, 17, 28), m(83, 70, 90, 74), m(83, 58, 91, 55)]) p.linea(q, { w: r, c: '#e2334a' });
+    } else {
+      // tre momenti dello stesso salto, uno dopo l'altro
+      const om = (x: number, y: number, a: number, g: number, c: string, w: number): void => { const R = (u: number, v: number): P => [(x + (u * Math.cos(a) - v * Math.sin(a)) * g) * k, (y + (u * Math.sin(a) + v * Math.cos(a)) * g) * k]; p.linea([R(0, -4), R(0, 10)], { c, w }).linea([R(-7, 20), R(-6, 14), R(0, 10), R(7, 13), R(5, 21)], { c, w }).linea([R(-9, -6), R(-5, 0), R(0, -2), R(5, 0), R(9, -6)], { c, w }); const h = R(0, -10); p.pieno(p.giro(h[0], h[1], 5.6 * g * k), '#ffffff'); p.tondo(h[0], h[1], 5.6 * g * k, 5.6 * g * k, { c, w }); };
+      om(18, 70, 0.25, 0.95, '#b9b4c0', L * 0.035); om(80, 70, -0.2 + Math.PI * 2, 0.95, '#b9b4c0', L * 0.035); om(49, 40, Math.PI, 1.1, N, L * 0.045);
+      p.arco(49 * k, 58 * k, 38 * k, 50 * k, 3.5, 5.8, { w: r * 1.2, c: '#e2334a' }).linea(m(72, 12, 81, 32, 68, 27), { w: r * 1.2, c: '#e2334a' });
+    }
   } else if (c.schiena) {
     // la stoffa vera dentro alla sua sagoma
     let tela: HTMLCanvasElement | null = null; const vuole = c.schiena === 'mantello' ? 'mantello' : 'extra', W = 256, H = vuole === 'mantello' ? 288 : 256, d: Dipinge = (z, come) => { if (z !== vuole) return; tela = document.createElement('canvas'); tela.width = W; tela.height = H; come(new Penna(tela.getContext('2d')!, 9, 6), W, H); };

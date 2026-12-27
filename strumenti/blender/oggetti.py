@@ -150,7 +150,7 @@ def betoniera():
     for x in (-.5, .5): o += [tubo([(x, .16, .1), (x * .98, .45, .62), (x * .98, .72, .98)], .026, z), tubo([(x, 1.32, .2), (x * .98, 1.0, .62), (x * .98, .72, .98)], .026, z), cil((x * 1.12, .72, .98), (x * .8, .72, .98), .05, z), tornio([(.05, -.05), (.12, -.055), (.13, -.05), (.17, -.06), (.2, -.045), (.21, 0), (.2, .045), (.17, .06), (.13, .05), (.12, .055), (.05, .05)], g, 32, (1, 0, 0), (x * 1.18, 1.3, .21)), tornio([(0, -.03), (.12, -.04), (.13, 0), (.12, .04), (0, .03)], a, 24, (1, 0, 0), (x * 1.18, 1.3, .21))]
     o += [cil((-.6, 1.3, .21), (.6, 1.3, .21), .022, z), cil((-.5, .16, .1), (.5, .16, .1), .024, z), cil((-.5, .3, .35), (.5, .3, .35), .02, z), scatola(-.62, .16, 0, .16, .2, .03, z, .008), scatola(.62, .16, 0, .16, .2, .03, z, .008), scatola(.58, .78, .5, .2, .42, .34, n, .03), scatola(.58, .565, .6, .12, .01, .12, z, .004), tornio([(.02, -.012), (.17, -.014), (.185, 0), (.17, .014), (.02, .012)], z, 30, (1, 0, 0), (-.62, .72, .98))]
     for i in range(6): t = i / 6 * 2 * math.pi; o.append(cil((-.62, .72, .98), (-.62, .72 + math.cos(t) * .27, .98 + math.sin(t) * .27), .011, z))
-    o.append(tubo([(-.62, .72 + math.cos(i / 16 * 2 * math.pi) * .27, .98 + math.sin(i / 16 * 2 * math.pi) * .27) for i in range(16)], .017, a, True)); o.append(tornio([(0, 0), (.3, 0), (.26, .04), (.12, .07), (0, .075)], c, 20, None, (.1, .06, 0)))
+    o.append(tubo([(-.62, .72 + math.cos(i / 16 * 2 * math.pi) * .27, .98 + math.sin(i / 16 * 2 * math.pi) * .27) for i in range(16)], .017, a, True))
     return o, 1024, 8000
 def frigorifero():
     s, n, g = acciaio('acciaio_usato', (.52, .535, .55)), nodi('plastica', (.03, .03, .032), .4)[0], nodi('guarnizione', (.06, .06, .065), .7)[0]; ditate(s); v = vernice('lato', (.17, .17, .18), usura=.25, sporco=.3)
@@ -175,7 +175,13 @@ def materasso():
         bm.to_mesh(me); bm.free(); x = morbido(ogg('m', me, m), 1); x.data.transform(Matrix.Translation((dx, .95, z)) @ Matrix.Rotation(rz, 4, 'Z')); o.append(x)
         for zz in (.012, .18): o.append(tubo([Matrix.Rotation(rz, 3, 'Z') @ Vector((math.copysign(.745, a) , math.copysign(.925, b), 0)) + Vector((dx, .95, z + zz)) for a, b in ((-1, -1), (-1, 1), (1, 1), (1, -1))], .008, m, True, 8, 1)) if False else None
     uno(.02, r2, .02, .02); uno(.235, r1, -.02, -.03)
-    c = stoffa('cuscino', (.84, .83, .8), 380, .5); me = bpy.data.meshes.new('p'); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, vec=(.62, .4, .17), verts=bm.verts); bm.to_mesh(me); bm.free(); p = morbido(ogg('p', me, c), 3); p.data.transform(Matrix.Translation((.2, 1.62, .5)) @ Euler((.1, .06, .3)).to_matrix().to_4x4()); o.append(p)
+    c = stoffa('cuscino', (.62, .7, .8), 380, .4, (11, (.86, .87, .86), 'X')); me = bpy.data.meshes.new('p'); bm = bmesh.new(); bmesh.ops.create_grid(bm, x_segments=18, y_segments=12, size=.5); sotto = bmesh.ops.duplicate(bm, geom=list(bm.faces))
+    # un guanciale vero: rettangolo con gli angoli a punta, gonfio al centro e con due pieghe
+    giu = {v for v in sotto['geom'] if isinstance(v, bmesh.types.BMVert)}
+    for v in bm.verts:
+        x, y = v.co.x * 2, v.co.y * 2; g = (max(0, 1 - x ** 4) * max(0, 1 - y ** 4)) ** .5; pz = .012 * math.sin(x * 9 + y * 4) * g
+        v.co = Vector((x * .37 * (1 - .07 * (1 - y * y)), y * .235 * (1 - .09 * (1 - x * x)), (-.045 if v in giu else .1) * g + pz))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0008); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); p = morbido(ogg('p', me, c), 1); p.data.transform(Matrix.Translation((.12, 1.5, .5)) @ Euler((.05, .04, .22)).to_matrix().to_4x4()); o.append(p)
     return [x for x in o if x], 1024, 3400
 def tovaglia(w, l, h, m, onde=9):
     me = bpy.data.meshes.new('t'); bm = bmesh.new(); nx, ny = 18, 84; giro = []
@@ -248,7 +254,7 @@ COSE = dict(pianoforte=pianoforte, betoniera=betoniera, frigorifero=frigorifero,
     tavolo_a=D('painted_wooden_table', w=1.56, d=.98, h=.78), tavolo_b=D('dining_table', w=1.56, d=.98, h=.78), tavolo_c=D('metal_office_desk', w=1.56, d=.92, h=.78), divano_a=D('Sofa_01', w=1.6, d=.86, h=.86, rot=0), divano_b=D('sofa_02', w=1.62, d=.9, h=.8), divano_c=D('painted_wooden_sofa', w=1.62, d=.86, h=.92), divano_d=D('sofa_03', w=1.66, d=.95, h=.82),
     auto=D('covered_car', w=1.78, d=4.3, h=1.4), bancone_a=D('GothicCommode_01', w=1.5, d=.72, h=1.05), bancone_b=D('industrial_storage_cart', w=1.45, d=.8, h=1.05), bancone_c=D('metal_tool_chest', w=1.4, d=.74, h=1.05), barriera_a=D('concrete_road_barrier', w=1.6, d=.62, h=.85), barriera_b=D('concrete_road_barrier_02', w=1.6, d=.5, h=.85),
     armadio_a=D('vintage_cabinet_01', w=1.6, d=.68, h=2.1), armadio_b=D('GothicCabinet_01', w=1.56, d=.72, h=2.1), armadio_c=D('chinese_cabinet', w=1.3, d=.62, h=2.1), scatola=D('cardboard_box_01', w=.5, d=.4, h=.36, fronte=False),
-    l_stivale=D('rubber_boots', h=.36, fronte=False), l_torta=D('carrot_cake', w=.34, fronte=False), l_faldone=D('binder_notebook', w=.5, fronte=False), l_vaso=D('ceramic_vase_01', h=.42, fronte=False), l_melagrana=D('food_pomegranate_01', w=.2, fronte=False), l_sveglia=D('alarm_clock_01', h=.28, fronte=False), l_pianta=D('potted_plant_02', h=.62, fronte=False), l_sturalavandini=D('plunger', h=.52, fronte=False), l_valigia=D('vintage_suitcase', w=.62, fronte=False))
+    l_stivale=D('rubber_boots', h=.36, fronte=False), l_torta=D('strawberry_chocolate_cake', w=.36, fronte=False), l_faldone=D('binder_notebook', w=.5, fronte=False), l_vaso=D('ceramic_vase_01', h=.42, fronte=False), l_melagrana=D('food_pomegranate_01', w=.2, fronte=False), l_sveglia=D('alarm_clock_01', h=.28, fronte=False), l_pianta=D('potted_plant_02', h=.62, fronte=False), l_sturalavandini=D('plunger', h=.52, fronte=False), l_valigia=D('vintage_suitcase', w=.62, fronte=False))
 TRI = dict(auto=9000, armadio_a=6500, l_stivale=1500, l_torta=2600, l_faldone=900, l_vaso=900, l_melagrana=500, l_sveglia=1500, l_pianta=3500, l_sturalavandini=700, l_valigia=2200, scatola=700, telefono=160, calice=420)
 
 # ------------------------------------------------------------ cottura: dal modello fitto a uno leggero, con tutto dentro a tre fogli

@@ -25,7 +25,7 @@ export function schizzo(d: Disegno, p: Penna): void {
     moneta: (p) => { p.forma(p.giro(64, 64, 44).slice(0, -1), '#ffcf3d', { piatto: true, w: 7 }); p.scritta('K', 64, 84, 54, { centro: true }); },
     zampa: (p) => { p.pieno([[64, 58], [94, 82], [84, 108], [64, 102], [44, 108], [34, 82]], N, { morbido: true }); for (const [x, y] of [[30, 54], [50, 30], [78, 30], [98, 54]]) p.pieno(p.giro(x, y, 12, 15), N); },
     bacio: (p) => { p.forma([[14, 62], [42, 34], [64, 46], [86, 34], [114, 62], [88, 90], [64, 96], [40, 90]], '#e2334a', { morbido: true, piatto: true, w: 6 }); p.morbida([[14, 62], [44, 66], [64, 60], [84, 66], [114, 62]], { w: 6 }); },
-    stellina: (p) => p.linea([[64, 20], [64, 108]], { w: 9 }).linea([[20, 64], [108, 64]], { w: 9 }).linea([[36, 36], [92, 92]], { w: 6 }).linea([[92, 36], [36, 92]], { w: 6 }),
+    stellina: (p) => { p.forma([[56, 8], [68, 42], [104, 52], [68, 64], [56, 100], [44, 64], [8, 52], [44, 42]], '#ffe14d', { piatto: true, w: 6 }); p.forma([[100, 76], [106, 92], [122, 98], [106, 104], [100, 120], [94, 104], [78, 98], [94, 92]], '#ffffff', { piatto: true, w: 5 }); },
     riga: (p) => p.linea([[64, 6], [66, 122]], { w: 12 }),
     fiamma: (p) => { p.forma([[64, 10], [92, 52], [100, 88], [64, 116], [28, 88], [38, 56], [54, 66]], '#ff7a2f', { morbido: true, piatto: true, w: 6 }); p.pieno([[64, 62], [80, 90], [64, 108], [48, 90]], '#ffd23f', { morbido: true }); },
   };

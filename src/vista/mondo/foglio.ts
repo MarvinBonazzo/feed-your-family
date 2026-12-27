@@ -39,10 +39,26 @@ export class Foglio {
   /** occhi: due tondi che non guardano mai dalla stessa parte */
   occhi(x: number, y: number, r: number, d = r * 2.4): this {
     for (const l of [0, 1]) { this.o(x + l * d, y + (l ? r * 0.3 : 0), r, r * (l ? 1.15 : 1), '#ffffff', { piatto: true }); this.x(x + l * d + (this.p.caso.n() - 0.5) * r, y + (this.p.caso.n() - 0.3) * r * 0.9, r * 0.36); }
+    // le sopracciglia: preoccupate, arrabbiate, una su e una giù, o niente
+    const s = Math.abs(Math.floor(Math.sin(x * 41.3 + y * 17.9) * 9431)) % 4, a = [0, 0.55, -0.55, 0.3][s], z = y - r * 1.75;
+    if (s) this.l([x - r * 0.8, z + a * r, x + r * 0.8, z - a * r * (s === 3 ? -1 : 1)]).l([x + d - r * 0.8, z - a * r, x + d + r * 0.8, z + a * r]);
     return this;
   }
   /** bocca: su = contento */
-  bocca(x: number, y: number, l: number, su = 1): this { return this.m([x - l, y - su * l * 0.4, x, y + su * l * 0.45, x + l, y - su * l * 0.5]); }
+  bocca(x: number, y: number, l: number, su = 1): this {
+    // ognuno ha la sua faccia, sempre la stessa: dipende da dove sta la bocca, non dal caso
+    const h = Math.abs(Math.floor(Math.sin(x * 12.9 + y * 78.2 + l * 37.7) * 43758)) % 5;
+    if (su < 0) {
+      if (h === 1) return this.m([x - l * 1.1, y + l * 0.1, x - l * 0.55, y - l * 0.25, x, y + l * 0.15, x + l * 0.55, y - l * 0.25, x + l * 1.1, y + l * 0.1]); // tremolina
+      if (h === 2) return this.o(x, y + l * 0.1, l * 0.42, l * 0.6, INK, { piatto: true }); // oh
+      if (h === 3) { this.r(x - l, y - l * 0.38, l * 2, l * 0.8, '#ffffff', { piatto: true }); return this.l([x - l, y, x + l, y], { w: 0.6 }).l([x - l * 0.35, y - l * 0.36, x - l * 0.35, y + l * 0.4], { w: 0.6 }).l([x + l * 0.35, y - l * 0.36, x + l * 0.35, y + l * 0.4], { w: 0.6 }); } // denti stretti
+      if (h === 4) return this.m([x - l, y + l * 0.35, x - l * 0.2, y - l * 0.2, x + l, y - l * 0.1]); // storta
+    } else {
+      if (h === 1 || h === 3) { this.fm([x - l, y - l * 0.35, x, y - l * 0.2, x + l, y - l * 0.4, x + l * 0.5, y + l * 0.6, x - l * 0.45, y + l * 0.6], '#8f3038', { piatto: true }); return this; } // risata
+      if (h === 2) return this.m([x - l, y + l * 0.1, x, y + l * 0.2, x + l * 1.05, y - l * 0.6]); // furbetta
+    }
+    return this.m([x - l, y - su * l * 0.4, x, y + su * l * 0.45, x + l, y - su * l * 0.5]);
+  }
   /** testo di un cartello, preso dalle parole nella lingua scelta; va a capo dove c'è | e si stringe se non ci sta in `largo` */
   t(id: string, x: number, y: number, alta: number, c = INK, largo = 0): this {
     const righe = this.parole(id).split('|');

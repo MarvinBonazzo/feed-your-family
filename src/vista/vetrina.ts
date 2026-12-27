@@ -16,6 +16,7 @@ import { livello } from '../gioco/livelli';
 const { mix, smoothstep, positionWorld, cameraPosition, length, vec3 } = TSL as any;
 
 const TELEFONO = posa({ omeroD: [0.2, -0.75, 0.55], avamD: [-0.2, 0.92, 0.35], omeroS: [-0.25, -0.95, 0.12], avamS: [0.05, -0.98, 0.15], collo: [0.1, 0.99, 0.08], vita: [0.05, 1, 0] });
+const IN_POSA = posa({ omeroS: [-0.55, -0.82, 0.06], avamS: [-0.36, -0.92, 0.2], omeroD: [0.55, -0.82, 0.06], avamD: [0.36, -0.92, 0.2], cosciaS: [-0.16, -0.98, 0.03], cosciaD: [0.16, -0.98, 0.03] });
 const MANI_FIANCHI = posa({ omeroS: [-0.72, -0.66, -0.12], avamS: [0.7, -0.62, 0.3], omeroD: [0.72, -0.66, -0.12], avamD: [-0.7, -0.62, 0.3], cosciaS: [-0.16, -0.98, 0], cosciaD: [0.16, -0.98, 0] });
 export type Quadro = 'menu' | 'scelta' | 'io' | 'amata';
 const v = new THREE.Vector3(), tmp = new Posa();
@@ -34,6 +35,8 @@ export class Vetrina {
   private q = 0;
   private fase = 0;
   private gira = 0;
+  /** da quanto si sta nel camerino */
+  private tp = 0;
   /** giro dato col dito */
   mano = 0;
   /** il dito lo sta tenendo: smette di girare da solo */
@@ -79,18 +82,21 @@ export class Vetrina {
     this.cartelli.aggiorna(0, 0, cam.position.x, this.q, dt);
     this.segni.via();
     this.fase = (this.fase + dt * 1.55) % 1;
-    if (!this.tenuto) this.gira += dt * 0.9;
+    this.tp = prova ? this.tp + dt : 0;
+    if (!prova) this.gira = 2.6;
+    if (!this.tenuto) this.gira += dt * 0.75;
     this.omini.forEach((w, i) => {
       const a = w.a, lato = i ? 1 : -1;
       a.x += ((prova ? (i === chi ? 0 : lato * 4.2) : lato * 0.62) - a.x) * k;
       w.o.mesh.visible = w.o.visibile = !prova || i === chi || Math.abs(a.x) < 3.6;
       if (prova && i === chi) {
-        // corre sul posto e gira, così si vede tutto
+        // in posa a braccia larghe mentre gira, così si vede tutto; ogni tanto una corsetta, sempre se c'è una scia da mostrare
         const festa = w.festa && this.t % 9 > 6.6;
         if (festa) { a.imba += (Math.PI - a.imba) * k * 2; esulta(a, w.festa!, this.t % 9 - 6.6, dt); }
         else {
-          a.imba = this.gira + this.mano; a.y = 0; a.becco = 0; a.terra = 1; a.affanno = 0.6;
-          a.passo(ripresa('corsa').a(this.fase, tmp), dt, 30);
+          a.imba = this.gira + this.mano; a.y = 0; a.becco = 0; a.terra = 1; a.affanno = 0.4;
+          if (w.scia || w.passi || this.tp % 10 > 7.4) a.passo(ripresa('corsa').a(this.fase, tmp), dt, 30);
+          else { tmp.copia(IN_POSA); const m = Math.sin(this.tp * 2.2); tmp.metti('vita', m * 0.05, 1, 0.02).metti('omeroS', -0.55 - m * 0.06, -0.82, 0.06).metti('omeroD', 0.55 - m * 0.06, -0.82, 0.06); a.passo(tmp, dt, 9); }
           const dz = Math.cos(a.imba), dx = -Math.sin(a.imba);
           if (w.scia && Math.random() < dt * 14) this.schizzi.fai(w.scia, 1, a.x + dx * 0.35, 0.95, a.z + dz * 0.35, { v: new THREE.Vector3(dx * 1.6, 0.4, dz * 1.6), sparso: 0.3, lato: 0.24, vita: 0.9 });
           if (w.passi && Math.floor((t0 * 3.1)) !== Math.floor(this.t * 3.1)) this.schizzi.fai(w.passi, 2, a.x, 0.1, a.z, { sparso: 0.7, lato: 0.2, vita: 0.7 });

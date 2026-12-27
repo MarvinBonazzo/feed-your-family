@@ -89,9 +89,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .schede { display: flex; gap: 6px; overflow-x: auto; flex: none; padding: 2px 2px 8px; scrollbar-width: none; touch-action: pan-x; }
 .schede::-webkit-scrollbar { display: none; }
 .schede button { font: 400 16px/1 Pennarello, cursive; padding: 9px 12px; border-radius: var(--storto); border: 2.5px solid transparent; white-space: nowrap; min-height: 38px; }
+@media (orientation: portrait) { .armadio .schede { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px 4px; overflow: visible; padding-bottom: 6px; } .armadio .schede button { font-size: 14.5px; padding: 6px 2px; min-height: 34px; } #hud .addosso span { width: min(6.6vw, 28px); } }
 .schede button[aria-selected=true] { background: var(--giallo); border-color: var(--nero); }
 .capi { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); align-content: start; }
-.capo { position: relative; background: #fff; border: 2.5px solid #bdb8c4; border-radius: var(--storto); padding: 6px 4px 7px; display: grid; justify-items: center; gap: 2px; font-size: 15px; line-height: 1.05; min-height: 118px; }
+.capo .pr { margin-top: auto; padding-top: 5px; }
+.capo { position: relative; background: #fff; border: 2.5px solid #bdb8c4; border-radius: var(--storto); padding: 6px 4px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: 15px; line-height: 1.05; min-height: 118px; }
 .capo canvas { width: 72px; height: 72px; }
 .capo .pr { font: 400 14px/1 Pennarello, cursive; color: var(--grigio); }
 .capo.ho .pr { color: var(--verde); }

@@ -21,7 +21,28 @@ const SCARPE: Record<Modello | 'normale', (alta: number) => number[]> = {
   stivale: () => [-0.13, -0.5, 0.05, -0.5, 0.03, -0.12, 0.13, -0.07, 0.19, 0.0, 0.17, 0.02, 0.02, 0.015, -0.05, -0.02, -0.06, 0.07, -0.11, 0.07],
   anfibio: () => [-0.13, -0.31, 0.03, -0.31, 0.06, -0.13, 0.15, -0.11, 0.2, -0.04, 0.2, 0.0, -0.13, 0.0],
 };
+/** quelli che stesi non si capirebbero: hanno un disegno tutto loro, su un foglio da cento */
+const APPOSTA: Record<string, (p: Penna, w: number) => void> = {
+  // il pallone a spicchi, le corde e la cesta: ci si infila dentro
+  f_m_mongolfiera: (p, w) => {
+    const C = ['#e2334a', '#ffd23f', '#3b7dd8', '#ffd23f', '#e2334a'], su = 6, giu = 66, largo = (u: number, k: number): P => { const a = Math.sin(Math.PI * Math.min(1, 0.14 + u * 0.72)) ** 0.75; return [50 + k * 40 * a, su + (giu - su) * u]; };
+    C.forEach((c, i) => { const l: P[] = [], r: P[] = []; for (let j = 0; j <= 10; j++) { l.push(largo(j / 10, (i / 5) * 2 - 1)); r.push(largo(j / 10, ((i + 1) / 5) * 2 - 1)); } p.pieno([...l, ...r.reverse()], c); });
+    const orlo: P[] = []; for (let j = 0; j <= 12; j++) orlo.push(largo(j / 12, -1)); for (let j = 12; j >= 0; j--) orlo.push(largo(j / 12, 1)); p.linea(orlo, { w, chiuso: true });
+    for (const k of [-0.6, -0.2, 0.2, 0.6]) p.linea(Array.from({ length: 9 }, (_, j) => largo(j / 8, k)), { w: w * 0.4 });
+    p.linea([[33, 66], [38, 79]], { w: w * 0.5 }).linea([[67, 66], [62, 79]], { w: w * 0.5 }).linea([[50, 67], [50, 79]], { w: w * 0.4 });
+    p.pieno([[34, 78], [66, 78], [62, 97], [38, 97]], '#c08a4e'); for (const y of [84, 90]) p.linea([[36, y], [64, y]], { w: w * 0.35, c: '#7a5228' }); for (const x of [44, 50, 56]) p.linea([[x, 80], [x, 96]], { w: w * 0.35, c: '#7a5228' }); p.linea([[34, 78], [66, 78], [62, 97], [38, 97]], { w, chiuso: true });
+  },
+  // uno scatolone col buco per la testa, due tubi per le braccia e il cuore dipinto a mano
+  m_m_armatura: (p, w) => {
+    const K = '#c99a63', S = '#a87c48', T = '#e8d9b0';
+    for (const d of [-1, 1]) { const q: P[] = [[50 + d * 26, 36], [50 + d * 40, 38], [50 + d * 46, 66], [50 + d * 33, 68]]; p.pieno(q, S); for (const y of [46, 55]) p.linea([[50 + d * 28, y], [50 + d * 43, y + 1]], { w: w * 0.4, c: '#7a5228' }); p.linea(q, { w, chiuso: true }); }
+    p.pieno([[22, 28], [36, 16], [64, 16], [78, 28]], S); p.linea([[22, 28], [36, 16], [64, 16], [78, 28]], { w, chiuso: true }); p.pieno(p.giro(50, 22, 11, 4.5), '#3a2a1c'); p.tondo(50, 22, 11, 4.5, { w: w * 0.8 });
+    const q: P[] = [[22, 28], [78, 28], [75, 90], [25, 90]]; p.pieno(q, K); p.pieno([[45, 28], [55, 28], [54, 90], [46, 90]], T); p.linea(q, { w, chiuso: true });
+    p.pieno([[50, 62], [37, 49], [38, 40], [45, 39], [50, 45], [55, 39], [62, 40], [63, 49]], '#d8372f', { morbido: true }); p.scritta('FRAGILE', 50, 79, 9.6, { c: '#17151a', centro: true }); p.linea([[28, 34], [34, 34]], { w: w * 0.5, c: '#7a5228' }).linea([[66, 86], [72, 86]], { w: w * 0.5, c: '#7a5228' });
+  },
+};
 export function figurina(c: CapoVestito, lato = N): HTMLCanvasElement {
+  if (APPOSTA[c.id]) { const o = document.createElement('canvas'), t = o.getContext('2d')!; o.width = o.height = lato; t.scale(lato / 100, lato / 100); APPOSTA[c.id](new Penna(t, 5, 3, NERO, 0.7), 3); return o; }
   const out = document.createElement('canvas'), zone = new Map<ZonaId, HTMLCanvasElement>();
   out.width = out.height = lato;
   let n = 1;
