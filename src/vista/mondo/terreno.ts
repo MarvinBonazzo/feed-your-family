@@ -80,7 +80,7 @@ export class Terreno {
     return max(riga.mul(0.92), righe.mul(0.55)).mul(smoothstep(170, 90, d));
   });
   private materiale(): THREE.MeshBasicNodeMaterial {
-    const m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide, toneMapped: false });
+    const m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: true });
     const p = attribute('position', 'vec3') as any, loc = varying(vec3(0)) as any, nor = varying(vec3(0, 1, 0)) as any;
     m.positionNode = Fn(() => {
       const s = p.z.add(via.s).toVar(), st = stretta(p.z).toVar(), h = alteSuolo(p.x, s, st).toVar();
@@ -98,10 +98,10 @@ export class Terreno {
       dis.mulAssign(ombra.mul(-0.22).add(1));
       const c = mix(dis, this.inchiostro as any, this.corsie(x, s, d)).toVar();
       // lontano sbiadisce nella carta
-      const f = smoothstep(150, 235, d.add(abs(x).mul(0.6)));
-      c.assign(mix(c, this.carta as any, f));
+      const f = smoothstep(125, 225, d.add(abs(x).mul(0.8))).toVar();
+      c.assign(mix(c, this.carta as any, f.mul(0.6)));
       const l = luceIn(positionWorld).toVar(), lum = (luci.giorno as any).add(l.mul(0.9)).add(luci.lampo), r = c.mul(lum).toVar();
-      return vec4(clamp(mix(r, r.div(max(max(r.r, r.g), max(r.b, float(1)))), 0.7), 0, 1), 1);
+      return vec4(clamp(mix(r, r.div(max(max(r.r, r.g), max(r.b, float(1)))), 0.7), 0, 1), f.oneMinus());
     })();
     return m;
   }

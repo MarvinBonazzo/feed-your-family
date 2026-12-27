@@ -38,7 +38,8 @@ export class Tracciato {
   private capriola = 0;
   private ultima: Mossa = 'dritto';
   private latoCurva = 1;
-  constructor(readonly p: Percorso, readonly calmo = false) { this.caso = new Caso(p.seme ^ 0x2c1b3c6d); this.pos.push(0, 0, 0); this.ang.push(0, 0, 0, 0, 0); this.finoA(400); }
+  /** `morbido` < 1: stesse mosse, più dolci */
+  constructor(readonly p: Percorso, readonly calmo = false, readonly morbido = 1) { this.caso = new Caso(p.seme ^ 0x2c1b3c6d); this.pos.push(0, 0, 0); this.ang.push(0, 0, 0, 0, 0); this.finoA(400); }
 
   private pezzo(): void {
     const { caso, p } = this, da = this.fatto, v = p.velocita(da), arrivo = p.lungo - da < v * 9;
@@ -53,7 +54,7 @@ export class Tracciato {
     }
     const sec = da === 0 ? 2.2 : arrivo ? 12 : caso.fra(2.6, 4.4), a = Math.round((da + v * sec) / PASSO) * PASSO, L = a - da, k = this.calmo ? 0.55 : 1;
     // più si va forte più i dossi e le torsioni si allargano: davanti si deve vedere lontano uguale
-    const lento = Math.min(1, (20.5 / v) ** 2), DOSSO = DOSSO_MAX * lento, TORSIONE = TORSIONE_MAX * lento;
+    const lento = Math.min(1, (20.5 / v) ** 2.3), DOSSO = DOSSO_MAX * lento * this.morbido, TORSIONE = TORSIONE_MAX * lento * this.morbido;
     const q: Pezzo = { mossa, da, a, giro: 0, pend: -this.pend * 0.6, rollio: 0, capriola: 0, stretto: 0 };
     // con una rampa morbida la curvatura massima è una volta e mezza quella media
     const pieno = L / 1.5, segno = caso.si(0.5) ? 1 : -1;
@@ -66,7 +67,7 @@ export class Tracciato {
       case 'picchiata': q.pend = -Math.min(this.pend + 0.85, pieno * DOSSO) * (this.calmo ? 0.6 : 1); q.giro = segno * pieno * 0.004; q.rollio = verso(segno * 0.12); break;
       case 'risalita': q.pend = Math.min(0.7 - this.pend, pieno * CONCA_MAX * 0.8) * (this.calmo ? 0.6 : 1); q.giro = segno * pieno * 0.004; q.rollio = verso(0); break;
       case 'avvitamento': if (this.calmo) q.rollio = verso(segno * 0.4); else gira(this.capriola + this.rollio + segno * Math.PI * 2); q.giro = segno * pieno * 0.005; break;
-      case 'spirale': q.giro = segno * pieno * CURVA_MAX * 0.75; q.pend = Math.max(-pieno * DOSSO * 0.7, -0.6 - this.pend); q.rollio = verso(segno * 0.5); break;
+      case 'spirale': q.giro = segno * pieno * CURVA_MAX * 0.72; q.pend = Math.max(-pieno * DOSSO * 0.5, -0.6 - this.pend); q.rollio = verso(segno * 0.42); break;
       case 'dorso': if (this.calmo) q.rollio = verso(segno * 0.35); else gira(this.capriola + this.rollio + segno * Math.PI * caso.fra(0.8, 1.05)); q.giro = -segno * pieno * 0.006; break;
       case 'gola': q.stretto = 1; q.giro = segno * pieno * 0.0075; q.rollio = verso(-segno * 0.3); break;
       case 'onde': q.giro = segno * pieno * 0.006; q.rollio = verso(segno * 0.22); break;

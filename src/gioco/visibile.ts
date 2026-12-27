@@ -49,3 +49,13 @@ export function preavviso(tr: Tracciato, p: Percorso, o: Ostacolo, aspetto: numb
   }
   return t;
 }
+
+/** Il percorso di un volo, controllato: se una curva nasconde qualcosa per troppo tempo si rifà più dolce. Il volo infinito si controlla per il primo tratto; oltre, le mosse sono già ridotte dalla velocità. */
+export function tracciatoPer(p: Percorso, calmo = false): Tracciato {
+  let t = new Tracciato(p, calmo);
+  for (const m of [0.85, 0.7, 0.55]) {
+    if (p.ostacoli.every((o) => o.m > 6000 || (preavviso(t, p, o, 1.78) >= 1.99 && preavviso(t, p, o, 0.46) >= 1.99))) break;
+    t = new Tracciato(p, calmo, m);
+  }
+  return t;
+}

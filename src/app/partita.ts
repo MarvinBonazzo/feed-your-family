@@ -3,7 +3,9 @@ import { AZIONI, DT, type Azione } from '../gioco/regole';
 import { Volo, type Evento } from '../gioco/volo';
 import { genera } from '../gioco/genera';
 import { livello, type CorsaId } from '../gioco/livelli';
-import { Tracciato } from '../gioco/tracciato';
+import type { Tracciato } from '../gioco/tracciato';
+import { tracciatoPer } from '../gioco/visibile';
+import type { Pilota } from '../gioco/pilota';
 
 export class Partita {
   readonly volo: Volo;
@@ -13,6 +15,8 @@ export class Partita {
   /** comandi già decisi, da eseguire al metro esatto: per il giocatore finto e le dimostrazioni */
   programma: readonly (readonly [number, Azione])[] | null = null;
   private pi = 0;
+  /** chi vola al posto del giocatore */
+  pilota: Pilota | null = null;
   /** successi in questo fotogramma */
   eventi: Evento[] = [];
   /** 1 = tempo vero; meno per il rallentatore */
@@ -25,7 +29,7 @@ export class Partita {
   private sp = 0;
   private resto = 0;
   private coda: Azione[] = [];
-  constructor(readonly id: CorsaId, readonly seme: number, calmo = false) { this.volo = new Volo(genera(livello(id), seme)); this.tracciato = new Tracciato(this.volo.p, calmo); }
+  constructor(readonly id: CorsaId, readonly seme: number, calmo = false) { this.volo = new Volo(genera(livello(id), seme)); this.tracciato = tracciatoPer(this.volo.p, calmo); }
   premi(a: Azione): void { if (!this.volo.finito) this.coda.push(a); }
   avanza(dt: number): void {
     const c = this.volo;
@@ -38,6 +42,7 @@ export class Partita {
       if (c.finito) { this.coda.length = 0; continue; }
       const az = this.coda.splice(0, 2);
       if (this.programma) while (this.pi < this.programma.length && this.programma[this.pi][0] <= c.s) az.push(this.programma[this.pi++][1]);
+      if (this.pilota) az.push(...this.pilota.decide(c));
       for (const a of az) this.comandi.push([c.k + 1, AZIONI.indexOf(a)]);
       c.passa(az);
     }

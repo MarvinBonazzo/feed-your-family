@@ -4,7 +4,7 @@ import type { Palco } from './scena';
 import type { Partita } from '../app/partita';
 import type { Ambiente } from '../gioco/livelli';
 import { COMPAGNI } from '../gioco/volo';
-import { LARGA } from '../gioco/regole';
+import { LARGA, lungaDi } from '../gioco/regole';
 import { EFFETTI } from '../gioco/poteri';
 import { QUOTA } from '../gioco/occhio';
 import { luci } from './luci';
@@ -17,6 +17,8 @@ import type { Lingua, Tema } from './mondo/tipi';
 import { Tratti } from './tratti';
 import { Uccello, type Aspetto } from './uccello';
 import { Vermi } from './vermi';
+import { Avvisi } from './avvisi';
+import { Attori, type Fabbrica } from './cose/attori';
 
 export class VistaVolo {
   readonly radice = new THREE.Group();
@@ -28,20 +30,23 @@ export class VistaVolo {
   readonly eroe: Uccello;
   readonly compagni = [0, 1, 2].map(() => new Uccello({ spessore: 0.1, colore: '#4a4560' }));
   readonly vermi = new Vermi();
+  readonly avvisi = new Avvisi();
+  readonly attori: Attori;
   private temaOra: Ambiente | '' = '';
   private quadro = 0;
   private tq = 0;
   t = 0;
   calmo = false;
   private M = new THREE.Matrix4();
-  constructor(readonly palco: Palco, readonly temi: Partial<Record<Ambiente, Tema>>, lingua: Lingua, aspetto: Partial<Aspetto> = {}) {
+  constructor(readonly palco: Palco, readonly temi: Partial<Record<Ambiente, Tema>>, lingua: Lingua, aspetto: Partial<Aspetto> = {}, fabbrica: Fabbrica = () => null) {
+    this.attori = new Attori(fabbrica);
     const { q } = palco, fini = q.id !== 'bassa';
     this.occhio = new Telecamera(palco.camera);
     this.terreno = new Terreno(q.id === 'alta' ? 2048 : 1024, q.anisotropia, fini);
     this.cielo = new Cielo(fini ? 4096 : 2048);
     this.quinte = new Quinte(q.gag, lingua, q.id === 'bassa' ? 1.5 : 1);
     this.eroe = new Uccello(aspetto);
-    this.radice.add(this.cielo.mesh, this.terreno.gruppo, this.quinte.gruppo, this.vermi.stuolo.mesh, this.tratti.mesh);
+    this.radice.add(this.cielo.mesh, this.terreno.gruppo, this.quinte.gruppo, this.avvisi.mesh, this.attori.gruppo, this.vermi.stuolo.mesh, this.tratti.mesh);
     palco.scena.add(this.radice);
   }
   private indossa(a: Ambiente): void {
@@ -50,7 +55,7 @@ export class VistaVolo {
     this.temaOra = a;
     this.terreno.tema(t); this.cielo.tema(t); this.quinte.prepara(t);
   }
-  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); }
+  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); }
 
   aggiorna(p: Partita, dt: number): void {
     const c = p.volo, { palco, eroe } = this, s = p.s;
@@ -74,6 +79,9 @@ export class VistaVolo {
     this.cielo.aggiorna(palco.camera, this.quadro, dt);
     this.corsie(p, s);
     this.quinte.aggiorna(c.p, s, palco.camera, this.t, this.quadro, dt, palco.q.lontano);
+    this.avvisi.inizia(this.quadro % 5);
+    this.attori.aggiorna(c, s, this.t, ora, this.quadro, palco.q.lontano * 0.8, (q) => { if (q.esito < 2 && q.manca > -0.6 - lungaDi(q.o) / q.v) this.avvisi.segna(q.o, s, q.v); });
+    this.avvisi.fine();
     // chi vola
     const { tratti } = this, becchi: [number, number, number][] = [];
     tratti.quadro = this.quadro % 6; tratti.inizia(palco.camera);
@@ -91,5 +99,5 @@ export class VistaVolo {
     for (let q = -6; q < 200; q += 3) { const a = f.aperte(s + q); if (a[0] !== qui[0] || a[1] !== qui[1]) { poi = a; d = q; break; } }
     this.terreno.aggiorna(this.quadro % 5, qui, poi, d);
   }
-  libera(): void { this.palco.scena.remove(this.radice); this.terreno.libera(); this.cielo.libera(); this.quinte.libera(); this.vermi.libera(); this.tratti.libera(); }
+  libera(): void { this.palco.scena.remove(this.radice); this.terreno.libera(); this.cielo.libera(); this.quinte.libera(); this.vermi.libera(); this.tratti.libera(); this.avvisi.libera(); this.attori.libera(); }
 }
