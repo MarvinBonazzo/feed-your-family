@@ -1,0 +1,2606 @@
+{
+"en/f/aer_1": {
+"t": "No luggage. I dropped it all on the way, and it’s easier to run.",
+"sentito": "no luggage. I dropped it all on the way and it's easier to run.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 3.5
+},
+"en/f/aer_2": {
+"t": "People used to die for love. Now they ask for a refund.",
+"sentito": "people used to die for love now they ask for a refund",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.45
+},
+"en/f/aer_3": {
+"t": "I’ve kept you waiting so long that sorry won’t cover it. That’s why I’m running.",
+"sentito": "I've kept you waiting so long that sorry won't cover it. That's why I'm running.",
+"sbagliate": 0,
+"parole": 19,
+"secondi": 4.62
+},
+"en/f/aer_4": {
+"t": "If you go, I’ll follow. If you stay, I’m staying.",
+"sentito": "If you go, I'll follow. If you stay, I'm staying.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.64
+},
+"en/f/aer_5": {
+"t": "They called my name. I didn’t get up.",
+"sentito": "They called my name. I didn't get up.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.28
+},
+"en/f/aer_i1": {
+"t": "My flight’s at six.",
+"sentito": "My flight's at six.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.35
+},
+"en/f/aer_i2": {
+"t": "Then I’ll be there at five fifty-nine.",
+"sentito": "Then I'll be there at 5.59.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.49
+},
+"en/f/aer_i3": {
+"t": "Don’t board. That’s all I’m asking. Don’t board.",
+"sentito": "Don't board. That's all I'm asking. Don't board.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 2.69
+},
+"en/f/bac_aer1": {
+"t": "It’s five fifty-nine.",
+"sentito": "It's 5.59.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.95
+},
+"en/f/bac_aer2": {
+"t": "The plane’s gone. I haven’t.",
+"sentito": "The plane's gone. I haven't.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.88
+},
+"en/f/bac_con1": {
+"t": "You’re burning up.",
+"sentito": "you're burning up.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.46
+},
+"en/f/bac_con2": {
+"t": "Ever since I met you.",
+"sentito": "Ever since I met you.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.12
+},
+"en/f/bac_fat1": {
+"t": "Shall we?",
+"sentito": "Shall we?",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.66
+},
+"en/f/bac_fat2": {
+"t": "I’ve been waiting since the first song.",
+"sentito": "I've been waiting since the first song.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 1.97
+},
+"en/f/bac_inf1": {
+"t": "Here I am.",
+"sentito": "Here I am.",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.98
+},
+"en/f/bac_inf2": {
+"t": "I knew it was you.",
+"sentito": "I knew it was you.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.52
+},
+"en/f/bac_mat1": {
+"t": "You made it.",
+"sentito": "You made it.",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.9
+},
+"en/f/bac_mat2": {
+"t": "It only took my whole life.",
+"sentito": "It only took my whole life.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.51
+},
+"en/f/bac_sup1": {
+"t": "I forgot the milk.",
+"sentito": "I forgot the milk.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.33
+},
+"en/f/bac_sup2": {
+"t": "I know.",
+"sentito": "I know.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.87
+},
+"en/f/bac_uff1": {
+"t": "I’m not going back to the office.",
+"sentito": "I'm not going back to the office.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 1.82
+},
+"en/f/bac_uff2": {
+"t": "Then stay.",
+"sentito": "Then stay.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.86
+},
+"en/f/con_1": {
+"t": "They’re fighting about the stairs. We used to fight about the silence.",
+"sentito": "They're fighting about the stairs. We used to fight about the silence.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.05
+},
+"en/f/con_2": {
+"t": "Everything’s burning underneath me. Inside too, but that started earlier.",
+"sentito": "everything's burning underneath me inside too but that started earlier",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 4.92
+},
+"en/f/con_3": {
+"t": "I’ve voted against everything, just so I’d never have to say yes.",
+"sentito": "I've voted against everything, just so I'd never have to say yes.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.67
+},
+"en/f/con_4": {
+"t": "If it all comes down, I want to be on your side of the wall.",
+"sentito": "If it all comes down, I want to be on your side of the wall.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 3.4
+},
+"en/f/con_5": {
+"t": "I’ll leave the door open.",
+"sentito": "I'll leave the door open.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.34
+},
+"en/f/con_i1": {
+"t": "There’s a residents’ meeting on. I’m not stopping.",
+"sentito": "There's a residence meeting on. I'm not stopping.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.17
+},
+"en/f/con_i2": {
+"t": "You could at least say hello.",
+"sentito": "You could at least say hello.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.07
+},
+"en/f/con_i3": {
+"t": "Things are heating up in here. Don’t you worry.",
+"sentito": "Things are heating up in here. Don't you worry.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 2.38
+},
+"en/f/fat_1": {
+"t": "Remember how I couldn’t dance? I still can’t.",
+"sentito": "Remember how I couldn't dance? I still can't.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.11
+},
+"en/f/fat_2": {
+"t": "I’ve seen too many sunrises with the wrong people.",
+"sentito": "I've seen too many sunrises with the wrong people.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 2.8
+},
+"en/f/fat_3": {
+"t": "Some people fill the night with a crowd. I’m only missing one.",
+"sentito": "Some people fill the night with a crowd. I'm only missing one.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.8
+},
+"en/f/fat_4": {
+"t": "When I was small, I thought hearts beat loudly so that somebody would hear.",
+"sentito": "when i was small i thought hearts beat loudly so that somebody would hear",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.04
+},
+"en/f/fat_5": {
+"t": "When you get here, we’ll dance slowly.",
+"sentito": "When you get here, we'll dance slowly.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.46
+},
+"en/f/fat_i1": {
+"t": "Hear that music? It isn’t for us. Let’s pretend it is.",
+"sentito": "Hear that music. It isn't for us. Let's pretend it is.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.25
+},
+"en/f/fat_i2": {
+"t": "I can hear it from here.",
+"sentito": "I can hear it from here.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.41
+},
+"en/f/fat_i3": {
+"t": "It’s late. I know it’s late. Wait for me anyway.",
+"sentito": "It's late. I know it's late. Wait for me anyway.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.13
+},
+"en/f/inf_1": {
+"t": "It doesn’t matter how far it is. It matters that it’s you.",
+"sentito": "It doesn't matter how far it is. It matters that it's you.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.51
+},
+"en/f/inf_2": {
+"t": "Every time my voice reaches you, you’re already one step further on.",
+"sentito": "Every time my voice reaches you, you're already one step further on.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.06
+},
+"en/f/inf_3": {
+"t": "Maybe love is only keeping the same pace.",
+"sentito": "Maybe love is only keeping the same pace.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.19
+},
+"en/f/inf_4": {
+"t": "I’ve stopped counting the metres. I count the times you look back.",
+"sentito": "I've stopped counting the metres. I count the times you look back.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.74
+},
+"en/f/inf_5": {
+"t": "I could stop. I did think about it. For about a second.",
+"sentito": "i could stop i did think about it for about a second",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.74
+},
+"en/f/inf_6": {
+"t": "A little further. We’re nearly there.",
+"sentito": "a little further. We're nearly there.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.29
+},
+"en/f/inf_i1": {
+"t": "I can see you. You’re right there. Don’t run.",
+"sentito": "I can see you. You're right there. Don't run.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.0
+},
+"en/f/inf_i2": {
+"t": "I’m not running. You’re just slow.",
+"sentito": "I'm not running. You're just slow.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.24
+},
+"en/f/inf_i3": {
+"t": "All right. We run, then.",
+"sentito": "All right, we run then.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.54
+},
+"en/f/mat_1": {
+"t": "I used to be scared of turning up late. Turns out I was just scared of turning up.",
+"sentito": "I used to be scared of turning up late. Turns out I was just scared of turning up.",
+"sbagliate": 0,
+"parole": 18,
+"secondi": 5.43
+},
+"en/f/mat_2": {
+"t": "Everyone here has promised somebody something. All I ever promised was to call.",
+"sentito": "Everyone here has promised somebody something. All I ever promised was to call.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.96
+},
+"en/f/mat_3": {
+"t": "Maybe people get married so they won’t be alone. I don’t know. I’m running.",
+"sentito": "Maybe people get married so they won't be alone. I don't know. I'm running.",
+"sbagliate": 0,
+"parole": 17,
+"secondi": 4.32
+},
+"en/f/mat_4": {
+"t": "My mother used to say love is a road. She never mentioned lanes.",
+"sentito": "My mother used to say love is a road. She never mentioned lanes.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.75
+},
+"en/f/mat_5": {
+"t": "I’ve put the kettle on. I’m not even sure why.",
+"sentito": "I've put the kettle on. I'm not even sure why.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 2.49
+},
+"en/f/mat_i1": {
+"t": "Hello? Yeah, I’m on my way. Properly, this time.",
+"sentito": "Hello? Yeah, I'm on my way. Properly this time.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.58
+},
+"en/f/mat_i2": {
+"t": "You said that at Christmas.",
+"sentito": "You said that at Christmas.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.46
+},
+"en/f/mat_i3": {
+"t": "Stay there. There’s something I need to say, and not over the phone.",
+"sentito": "stay there there's something i need to say and not over the phone",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.78
+},
+"en/f/mat_i4": {
+"t": "Where are you?",
+"sentito": "Where are you?",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.94
+},
+"en/f/mat_i5": {
+"t": "In the middle of a wedding. Not ours.",
+"sentito": "in the middle of a wedding, not ours.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.21
+},
+"en/f/nud_1": {
+"t": "Not like this. I didn’t want you to see me like this.",
+"sentito": "Not like this. I didn't want you to see me like this.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.1
+},
+"en/f/nud_2": {
+"t": "Give me a minute. I’ll start again.",
+"sentito": "Give me a minute. I'll start again.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.08
+},
+"en/f/nud_3": {
+"t": "I’ve lost everything. Except the way.",
+"sentito": "I've lost everything, except the way.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.59
+},
+"en/f/nud_4": {
+"t": "Put something on and try again. I’m not going anywhere.",
+"sentito": "Put something on and try again. I'm not going anywhere.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.2
+},
+"en/f/qua_1": {
+"t": "I’ve got nothing left to hide.",
+"sentito": "I've got nothing left to hide.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.62
+},
+"en/f/qua_2": {
+"t": "If you love me now, you really love me.",
+"sentito": "If you love me now, you really love me.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.58
+},
+"en/f/sti_1": {
+"t": "When I think of you, my body just goes.",
+"sentito": "When I think of you, my body just goes.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.15
+},
+"en/f/sti_2": {
+"t": "I don’t know how I did that. I know who for.",
+"sentito": "I don't know how I did that. I know who for.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 2.74
+},
+"en/f/sti_3": {
+"t": "I only got scared afterwards.",
+"sentito": "I only got scared afterwards.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.7
+},
+"en/f/sup_1": {
+"t": "From up here I could cover your house with my thumb. I didn’t.",
+"sentito": "From up here, I could cover your house with my thumb. I didn't.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.47
+},
+"en/f/sup_2": {
+"t": "I’ve spent my life choosing between two identical yoghurts. With you, there was nothing to choose.",
+"sentito": "I've spent my life choosing between two identical yogurts. With you, there was nothing to choose.",
+"sbagliate": 0,
+"parole": 17,
+"secondi": 5.73
+},
+"en/f/sup_3": {
+"t": "Everything weighs a sixth up here. Except the things I never told you.",
+"sentito": "Everything weighs a sixth up here, except the things I never told you.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.93
+},
+"en/f/sup_4": {
+"t": "There’s a queue here that never ends. I’ve already done mine, for you.",
+"sentito": "There's a queue here that never ends. I've already done mine for you.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 4.17
+},
+"en/f/sup_5": {
+"t": "It was never about the milk. I just wanted you to come back.",
+"sentito": "It was never about the milk. I just wanted you to come back.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.11
+},
+"en/f/sup_i1": {
+"t": "If you’re passing the shops, get some milk.",
+"sentito": "If you're passing the shops, get some milk.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.69
+},
+"en/f/sup_i2": {
+"t": "I’m bringing me. Will that do?",
+"sentito": "I'm bringing me, will that do?",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.78
+},
+"en/f/sup_i3": {
+"t": "I’ve never been this far from home. Right direction, though.",
+"sentito": "I've never been this far from home. Right direction, though.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.26
+},
+"en/f/tor_1": {
+"t": "Some things do come back, if you keep going.",
+"sentito": "Some things do come back if you keep going.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.74
+},
+"en/f/tor_2": {
+"t": "Bit by bit, I’m putting myself back together.",
+"sentito": "Bit by bit, I'm putting myself back together.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.84
+},
+"en/f/uff_1": {
+"t": "All those years clocking in, when I could have told you I missed you.",
+"sentito": "all those years clocking in when I could have told you I missed you.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.68
+},
+"en/f/uff_2": {
+"t": "Time weighs more down here. I can feel it on my shoulders.",
+"sentito": "Time weighs more down here. I can feel it on my shoulders.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.34
+},
+"en/f/uff_3": {
+"t": "I’ve written eight thousand emails. Not one of them was to you.",
+"sentito": "I've written 8,000 emails. Not one of them was to you.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.51
+},
+"en/f/uff_4": {
+"t": "If I hold my breath long enough, your voice comes back to me.",
+"sentito": "If I hold my breath long enough, your voice comes back to me.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.33
+},
+"en/f/uff_5": {
+"t": "They offered me a promotion. I asked if it came with someone to hold.",
+"sentito": "They offered me a promotion. I asked if it came with someone to hold.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.13
+},
+"en/f/uff_6": {
+"t": "Breathe. Slow down. I’m here.",
+"sentito": "Breathe, slow down, I'm here.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.7
+},
+"en/f/uff_i1": {
+"t": "I’ve quit my job. Just now, I think.",
+"sentito": "I've quit my job. Just now, I think.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.25
+},
+"en/f/uff_i2": {
+"t": "And the rent?",
+"sentito": "and the rent?",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.86
+},
+"en/f/uff_i3": {
+"t": "I’m leaving early today. About thirty years early.",
+"sentito": "I'm leaving early today, about 30 years early.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.75
+},
+"en/f/via_giacca1": {
+"t": "That was my first-date jacket.",
+"sentito": "That was my first date jacket.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.08
+},
+"en/f/via_giacca2": {
+"t": "It was too warm for it anyway.",
+"sentito": "It was too warm for it anyway.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.8
+},
+"en/f/via_maglia1": {
+"t": "One layer less, between my heart and yours.",
+"sentito": "one layer less, between my heart and yours.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.91
+},
+"en/f/via_maglia2": {
+"t": "You gave me that one. I’m sorry.",
+"sentito": "You gave me that one. I'm sorry.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.17
+},
+"en/f/via_pantaloni1": {
+"t": "Don’t look. No, do look. This is me.",
+"sentito": "don't look no do look this is me",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.26
+},
+"en/f/via_pantaloni2": {
+"t": "I’ll pick up my dignity tomorrow.",
+"sentito": "I'll pick up my dignity tomorrow.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 3.28
+},
+"en/f/via_scarpe1": {
+"t": "I’ll get there barefoot. But I’ll get there.",
+"sentito": "I'll get there barefoot, but I'll get there.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 2.37
+},
+"en/f/via_scarpe2": {
+"t": "Those shoes only ever took me to the wrong places.",
+"sentito": "Those shoes only ever took me to the wrong places.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.28
+},
+"en/m/aer_1": {
+"t": "No luggage. I dropped it all on the way, and it’s easier to run.",
+"sentito": "No luggage. I dropped it all on the way, and it's easier to run.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 4.28
+},
+"en/m/aer_2": {
+"t": "People used to die for love. Now they ask for a refund.",
+"sentito": "People used to die for love. Now they ask for a refund.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.84
+},
+"en/m/aer_3": {
+"t": "I’ve kept you waiting so long that sorry won’t cover it. That’s why I’m running.",
+"sentito": "I've kept you waiting so long that sorry won't cover it. That's why I'm running.",
+"sbagliate": 0,
+"parole": 19,
+"secondi": 4.87
+},
+"en/m/aer_4": {
+"t": "If you go, I’ll follow. If you stay, I’m staying.",
+"sentito": "If you go, I'll follow. If you stay, I'm staying.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.37
+},
+"en/m/aer_5": {
+"t": "They called my name. I didn’t get up.",
+"sentito": "They called my name. I didn't get up.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.04
+},
+"en/m/aer_i1": {
+"t": "My flight’s at six.",
+"sentito": "My flight's at 6.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.2
+},
+"en/m/aer_i2": {
+"t": "Then I’ll be there at five fifty-nine.",
+"sentito": "Then I'll be there at 5.59.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.34
+},
+"en/m/aer_i3": {
+"t": "Don’t board. That’s all I’m asking. Don’t board.",
+"sentito": "Don't board. That's all I'm asking. Don't board.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 2.92
+},
+"en/m/bac_aer1": {
+"t": "It’s five fifty-nine.",
+"sentito": "It's 5.59.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.41
+},
+"en/m/bac_aer2": {
+"t": "The plane’s gone. I haven’t.",
+"sentito": "The plane's gone, I haven't.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.72
+},
+"en/m/bac_con1": {
+"t": "You’re burning up.",
+"sentito": "You're burning up.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 0.97
+},
+"en/m/bac_con2": {
+"t": "Ever since I met you.",
+"sentito": "ever since I met you.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.57
+},
+"en/m/bac_fat1": {
+"t": "Shall we?",
+"sentito": "Shall we?",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 1.64
+},
+"en/m/bac_fat2": {
+"t": "I’ve been waiting since the first song.",
+"sentito": "I've been waiting since the first song.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.14
+},
+"en/m/bac_inf1": {
+"t": "Here I am.",
+"sentito": "Here I am.",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.76
+},
+"en/m/bac_inf2": {
+"t": "I knew it was you.",
+"sentito": "I knew it was you.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.07
+},
+"en/m/bac_mat1": {
+"t": "You made it.",
+"sentito": "You made it.",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.65
+},
+"en/m/bac_mat2": {
+"t": "It only took my whole life.",
+"sentito": "It only took my whole life.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.63
+},
+"en/m/bac_sup1": {
+"t": "I forgot the milk.",
+"sentito": "I forgot the milk.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.01
+},
+"en/m/bac_sup2": {
+"t": "I know.",
+"sentito": "I know.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.83
+},
+"en/m/bac_uff1": {
+"t": "I’m not going back to the office.",
+"sentito": "I'm not going back to the office.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.86
+},
+"en/m/bac_uff2": {
+"t": "Then stay.",
+"sentito": "Then stay.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.65
+},
+"en/m/con_1": {
+"t": "They’re fighting about the stairs. We used to fight about the silence.",
+"sentito": "They're fighting about the stairs. We used to fight about the silence.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.4
+},
+"en/m/con_2": {
+"t": "Everything’s burning underneath me. Inside too, but that started earlier.",
+"sentito": "Everything's burning underneath me. Inside too, but that started earlier.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 4.62
+},
+"en/m/con_3": {
+"t": "I’ve voted against everything, just so I’d never have to say yes.",
+"sentito": "I've voted against everything, just so I'd never have to say yes.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.62
+},
+"en/m/con_4": {
+"t": "If it all comes down, I want to be on your side of the wall.",
+"sentito": "If it all comes down, I want to be on your side of the wall.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 3.75
+},
+"en/m/con_5": {
+"t": "I’ll leave the door open.",
+"sentito": "I'll leave the door open.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.69
+},
+"en/m/con_i1": {
+"t": "There’s a residents’ meeting on. I’m not stopping.",
+"sentito": "There's a residence meeting on. I'm not stopping.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 2.75
+},
+"en/m/con_i2": {
+"t": "You could at least say hello.",
+"sentito": "you could at least say hello.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.52
+},
+"en/m/con_i3": {
+"t": "Things are heating up in here. Don’t you worry.",
+"sentito": "Things are heating up in here, don't you worry.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 2.38
+},
+"en/m/fat_1": {
+"t": "Remember how I couldn’t dance? I still can’t.",
+"sentito": "remember how i couldn't dance i still can't",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.12
+},
+"en/m/fat_2": {
+"t": "I’ve seen too many sunrises with the wrong people.",
+"sentito": "I've seen too many sunrises with the wrong people.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 2.93
+},
+"en/m/fat_3": {
+"t": "Some people fill the night with a crowd. I’m only missing one.",
+"sentito": "Some people fill the night with a crowd. I'm only missing one.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.38
+},
+"en/m/fat_4": {
+"t": "When I was small, I thought hearts beat loudly so that somebody would hear.",
+"sentito": "When I was small, I thought hearts beat loudly so that somebody would hear.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.37
+},
+"en/m/fat_5": {
+"t": "When you get here, we’ll dance slowly.",
+"sentito": "When you get here, we'll dance slowly.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.01
+},
+"en/m/fat_i1": {
+"t": "Hear that music? It isn’t for us. Let’s pretend it is.",
+"sentito": "Hear that music. It isn't for us. Let's pretend it is.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.1
+},
+"en/m/fat_i2": {
+"t": "I can hear it from here.",
+"sentito": "I can hear it from here.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.22
+},
+"en/m/fat_i3": {
+"t": "It’s late. I know it’s late. Wait for me anyway.",
+"sentito": "It's late. I know it's late. Wait for me anyway.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.12
+},
+"en/m/inf_1": {
+"t": "It doesn’t matter how far it is. It matters that it’s you.",
+"sentito": "It doesn't matter how far it is. It matters that it's you.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.26
+},
+"en/m/inf_2": {
+"t": "Every time my voice reaches you, you’re already one step further on.",
+"sentito": "Every time my voice reaches you, you're already one step further on.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.34
+},
+"en/m/inf_3": {
+"t": "Maybe love is only keeping the same pace.",
+"sentito": "Maybe love is only keeping the same pace.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.36
+},
+"en/m/inf_4": {
+"t": "I’ve stopped counting the metres. I count the times you look back.",
+"sentito": "I've stopped counting the meters. I count the times you look back.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.98
+},
+"en/m/inf_5": {
+"t": "I could stop. I did think about it. For about a second.",
+"sentito": "I could stop. I did think about it for about a second.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.12
+},
+"en/m/inf_6": {
+"t": "A little further. We’re nearly there.",
+"sentito": "a little further. We're nearly there.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.06
+},
+"en/m/inf_i1": {
+"t": "I can see you. You’re right there. Don’t run.",
+"sentito": "I can see you. You're right there. Don't run.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.33
+},
+"en/m/inf_i2": {
+"t": "I’m not running. You’re just slow.",
+"sentito": "I'm not running, you're just slow.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 1.78
+},
+"en/m/inf_i3": {
+"t": "All right. We run, then.",
+"sentito": "All right, we run then.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.94
+},
+"en/m/mat_1": {
+"t": "I used to be scared of turning up late. Turns out I was just scared of turning up.",
+"sentito": "I used to be scared of turning up late. Turns out I was just scared of turning up.",
+"sbagliate": 0,
+"parole": 18,
+"secondi": 4.75
+},
+"en/m/mat_2": {
+"t": "Everyone here has promised somebody something. All I ever promised was to call.",
+"sentito": "everyone here has promised somebody something all i ever promised was to call",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 5.62
+},
+"en/m/mat_3": {
+"t": "Maybe people get married so they won’t be alone. I don’t know. I’m running.",
+"sentito": "maybe people get married so they won't be alone i don't know i'm running",
+"sbagliate": 0,
+"parole": 17,
+"secondi": 3.81
+},
+"en/m/mat_4": {
+"t": "My mother used to say love is a road. She never mentioned lanes.",
+"sentito": "My mother used to say, love is a road, she never mentioned lanes.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.38
+},
+"en/m/mat_5": {
+"t": "I’ve put the kettle on. I’m not even sure why.",
+"sentito": "I've put the kettle on. I'm not even sure why.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 2.47
+},
+"en/m/mat_i1": {
+"t": "Hello? Yeah, I’m on my way. Properly, this time.",
+"sentito": "Hello? Yeah, I'm on my way. Properly this time.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.06
+},
+"en/m/mat_i2": {
+"t": "You said that at Christmas.",
+"sentito": "You said that at Christmas.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.46
+},
+"en/m/mat_i3": {
+"t": "Stay there. There’s something I need to say, and not over the phone.",
+"sentito": "Stay there. There's something I need to say and not over the phone.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.72
+},
+"en/m/mat_i4": {
+"t": "Where are you?",
+"sentito": "Where are you?",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 1.01
+},
+"en/m/mat_i5": {
+"t": "In the middle of a wedding. Not ours.",
+"sentito": "in the middle of a wedding, not ours.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.58
+},
+"en/m/nud_1": {
+"t": "Not like this. I didn’t want you to see me like this.",
+"sentito": "not like this i didn't want you to see me like this",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.38
+},
+"en/m/nud_2": {
+"t": "Give me a minute. I’ll start again.",
+"sentito": "Give me a minute. I'll start again.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 1.92
+},
+"en/m/nud_3": {
+"t": "I’ve lost everything. Except the way.",
+"sentito": "I've lost everything, except the way.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.33
+},
+"en/m/nud_4": {
+"t": "Put something on and try again. I’m not going anywhere.",
+"sentito": "Put something on and try again, I'm not going anywhere.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.04
+},
+"en/m/qua_1": {
+"t": "I’ve got nothing left to hide.",
+"sentito": "I've got nothing left to hide.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.57
+},
+"en/m/qua_2": {
+"t": "If you love me now, you really love me.",
+"sentito": "If you love me now, you really love me.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.66
+},
+"en/m/sti_1": {
+"t": "When I think of you, my body just goes.",
+"sentito": "When I think of you, my body just goes.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.43
+},
+"en/m/sti_2": {
+"t": "I don’t know how I did that. I know who for.",
+"sentito": "I don't know how I did that. I know who for.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 2.4
+},
+"en/m/sti_3": {
+"t": "I only got scared afterwards.",
+"sentito": "I only got scared afterwards.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.86
+},
+"en/m/sup_1": {
+"t": "From up here I could cover your house with my thumb. I didn’t.",
+"sentito": "From up here I could cover your house with my thumb. I didn't.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.51
+},
+"en/m/sup_2": {
+"t": "I’ve spent my life choosing between two identical yoghurts. With you, there was nothing to choose.",
+"sentito": "I've spent my life choosing between two identical yogurts. With you, there was nothing to choose.",
+"sbagliate": 0,
+"parole": 17,
+"secondi": 6.05
+},
+"en/m/sup_3": {
+"t": "Everything weighs a sixth up here. Except the things I never told you.",
+"sentito": "Everything weighs a sixth up here, except the things I never told you.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.24
+},
+"en/m/sup_4": {
+"t": "There’s a queue here that never ends. I’ve already done mine, for you.",
+"sentito": "there's a queue here that never ends i've already done mine for you",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 3.97
+},
+"en/m/sup_5": {
+"t": "It was never about the milk. I just wanted you to come back.",
+"sentito": "It was never about the milk. I just wanted you to come back.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.19
+},
+"en/m/sup_i1": {
+"t": "If you’re passing the shops, get some milk.",
+"sentito": "If you're passing the shops, get some milk.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.2
+},
+"en/m/sup_i2": {
+"t": "I’m bringing me. Will that do?",
+"sentito": "I'm bringing me. Will that do?",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.59
+},
+"en/m/sup_i3": {
+"t": "I’ve never been this far from home. Right direction, though.",
+"sentito": "I've never been this far from home. Right direction, though.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.45
+},
+"en/m/tor_1": {
+"t": "Some things do come back, if you keep going.",
+"sentito": "Some things do come back if you keep going.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.46
+},
+"en/m/tor_2": {
+"t": "Bit by bit, I’m putting myself back together.",
+"sentito": "Bit by bit, I'm putting myself back together.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.48
+},
+"en/m/uff_1": {
+"t": "All those years clocking in, when I could have told you I missed you.",
+"sentito": "all those years clocking in when i could have told you i missed you",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 3.87
+},
+"en/m/uff_2": {
+"t": "Time weighs more down here. I can feel it on my shoulders.",
+"sentito": "Time weighs more down here. I can feel it on my shoulders.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.81
+},
+"en/m/uff_3": {
+"t": "I’ve written eight thousand emails. Not one of them was to you.",
+"sentito": "I've written 8,000 emails. Not one of them was to you.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.59
+},
+"en/m/uff_4": {
+"t": "If I hold my breath long enough, your voice comes back to me.",
+"sentito": "If I hold my breath long enough, your voice comes back to me.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.36
+},
+"en/m/uff_5": {
+"t": "They offered me a promotion. I asked if it came with someone to hold.",
+"sentito": "they offered me a promotion. I asked if it came with someone to hold.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.66
+},
+"en/m/uff_6": {
+"t": "Breathe. Slow down. I’m here.",
+"sentito": "Breathe. Slow down. I'm here.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.19
+},
+"en/m/uff_i1": {
+"t": "I’ve quit my job. Just now, I think.",
+"sentito": "I've quit my job. Just now, I think.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.2
+},
+"en/m/uff_i2": {
+"t": "And the rent?",
+"sentito": "And the rent?",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.78
+},
+"en/m/uff_i3": {
+"t": "I’m leaving early today. About thirty years early.",
+"sentito": "I'm leaving early today, about 30 years early.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.26
+},
+"en/m/via_giacca1": {
+"t": "That was my first-date jacket.",
+"sentito": "That was my first date jacket.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.74
+},
+"en/m/via_giacca2": {
+"t": "It was too warm for it anyway.",
+"sentito": "It was too warm for it anyway.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.67
+},
+"en/m/via_maglia1": {
+"t": "One layer less, between my heart and yours.",
+"sentito": "one layer less between my heart and yours.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.3
+},
+"en/m/via_maglia2": {
+"t": "You gave me that one. I’m sorry.",
+"sentito": "You gave me that one. I'm sorry.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.2
+},
+"en/m/via_pantaloni1": {
+"t": "Don’t look. No, do look. This is me.",
+"sentito": "Don't look. No, do look. This is me.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.88
+},
+"en/m/via_pantaloni2": {
+"t": "I’ll pick up my dignity tomorrow.",
+"sentito": "I'll pick up my dignity tomorrow.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.92
+},
+"en/m/via_scarpe1": {
+"t": "I’ll get there barefoot. But I’ll get there.",
+"sentito": "I'll get there barefoot, but I'll get there.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 2.69
+},
+"en/m/via_scarpe2": {
+"t": "Those shoes only ever took me to the wrong places.",
+"sentito": "Those shoes only ever took me to the wrong places.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.03
+},
+"it/f/aer_1": {
+"t": "Non ho bagagli. Ho lasciato tutto per strada, e si corre meglio.",
+"sentito": "Non ho bagagli. Ho lasciato tutto per strada e si corre meglio.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 4.41
+},
+"it/f/aer_2": {
+"t": "Una volta per amore si moriva. Adesso si chiede il rimborso.",
+"sentito": "Una volta per amore si moriva. Adesso si chiede il rimborso.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 5.2
+},
+"it/f/aer_3": {
+"t": "Ti ho fatto aspettare così tanto che le scuse non bastano. Per questo corro.",
+"sentito": "Ti ho fatto aspettare così tanto che le scuse non bastano per questo corro.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.9
+},
+"it/f/aer_4": {
+"t": "Se parti, ti seguo. Se resti, resto.",
+"sentito": "Se parti, ti seguo. Se resti, resto.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 3.37
+},
+"it/f/aer_5": {
+"t": "Hanno chiamato il mio nome. Non mi sono alzata.",
+"sentito": "Hanno chiamato il mio nome. Non mi sono alzata.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 4.47
+},
+"it/f/aer_i1": {
+"t": "Il mio volo è alle sei.",
+"sentito": "Il mio volo è alle 6.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.98
+},
+"it/f/aer_i2": {
+"t": "Allora arrivo alle cinque e cinquantanove.",
+"sentito": "Allora arrivo alle 5 e 59.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 4.39
+},
+"it/f/aer_i3": {
+"t": "Non salire. Ti chiedo solo questo. Non salire.",
+"sentito": "Non salire. Ti chiedo solo questo. Non salire.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 5.35
+},
+"it/f/bac_aer1": {
+"t": "Sono le cinque e cinquantanove.",
+"sentito": "Sono le 5 e 59.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 2.94
+},
+"it/f/bac_aer2": {
+"t": "Il volo è partito. Io no.",
+"sentito": "il volo è partito io no",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.26
+},
+"it/f/bac_con1": {
+"t": "Scotti.",
+"sentito": "Scotti.",
+"sbagliate": 0,
+"parole": 1,
+"secondi": 0.83
+},
+"it/f/bac_con2": {
+"t": "Da quando ti conosco.",
+"sentito": "Da quando ti conosco?",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 2.46
+},
+"it/f/bac_fat1": {
+"t": "Balli?",
+"sentito": "Balli?",
+"sbagliate": 0,
+"parole": 1,
+"secondi": 1.42
+},
+"it/f/bac_fat2": {
+"t": "Ti aspetto dalla prima canzone.",
+"sentito": "Ti aspetto dalla prima canzone.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.96
+},
+"it/f/bac_inf1": {
+"t": "Eccomi.",
+"sentito": "eccomi",
+"sbagliate": 0,
+"parole": 1,
+"secondi": 0.7
+},
+"it/f/bac_inf2": {
+"t": "Lo sapevo che eri tu.",
+"sentito": "Lo sapevo che eri tu.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 2.6
+},
+"it/f/bac_mat1": {
+"t": "Ce l’hai fatta.",
+"sentito": "Ce l'hai fatta.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.03
+},
+"it/f/bac_mat2": {
+"t": "Ci ho messo solo tutta la vita.",
+"sentito": "Ci ho messo solo tutta la vita.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 1.78
+},
+"it/f/bac_sup1": {
+"t": "Ho dimenticato il latte.",
+"sentito": "Ho dimenticato il latte.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.62
+},
+"it/f/bac_sup2": {
+"t": "Lo so.",
+"sentito": "Lo so.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 1.17
+},
+"it/f/bac_uff1": {
+"t": "In ufficio non ci torno più.",
+"sentito": "In ufficio non ci torno più.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.9
+},
+"it/f/bac_uff2": {
+"t": "Allora resta.",
+"sentito": "Allora resta.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 1.56
+},
+"it/f/con_1": {
+"t": "Loro litigano per le scale. Noi litigavamo per il silenzio.",
+"sentito": "loro litigano per le scale noi litigavamo per il silenzio",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 4.18
+},
+"it/f/con_2": {
+"t": "Sotto di me brucia tutto. Dentro anche, ma da più tempo.",
+"sentito": "Sotto di me brucia tutto, dentro anche, ma da più tempo.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 4.59
+},
+"it/f/con_3": {
+"t": "Ho votato contro ogni cosa, per paura di dire un solo sì.",
+"sentito": "Ho votato contro ogni cosa, per paura di dire un solo sì.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 5.08
+},
+"it/f/con_4": {
+"t": "Se crolla tutto, voglio essere dalla tua parte del muro.",
+"sentito": "Se crolla tutto, voglio essere dalla tua parte del muro.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.69
+},
+"it/f/con_5": {
+"t": "Ti lascio la porta aperta.",
+"sentito": "Ti lascio la porta aperta.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.87
+},
+"it/f/con_i1": {
+"t": "C’è la riunione di condominio. Non mi fermo.",
+"sentito": "C'è la riunione di condominio. Non mi fermo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 4.5
+},
+"it/f/con_i2": {
+"t": "Almeno saluta.",
+"sentito": "Almeno saluta.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 1.17
+},
+"it/f/con_i3": {
+"t": "Qui si sta scaldando la situazione. Tu non preoccuparti.",
+"sentito": "Qui si sta scaldando la situazione. Tu non preoccuparti.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.77
+},
+"it/f/fat_1": {
+"t": "Ti ricordi che non sapevo ballare? Non so ancora ballare.",
+"sentito": "Ti ricordi che non sapevo ballare? Non so ancora ballare?",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.7
+},
+"it/f/fat_2": {
+"t": "Ho visto troppe albe con le persone sbagliate.",
+"sentito": "Ho visto troppe albe, con le persone sbagliate.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.86
+},
+"it/f/fat_3": {
+"t": "C’è chi riempie la notte di gente. A me ne manca una sola.",
+"sentito": "C'è chi riempie la notte di gente. A me ne manca una sola.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.84
+},
+"it/f/fat_4": {
+"t": "Da piccola pensavo che il cuore battesse forte per farsi sentire da qualcuno.",
+"sentito": "Da piccola pensavo che il cuore battesse forte per farsi sentire da qualcuno.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.43
+},
+"it/f/fat_5": {
+"t": "Quando arrivi balliamo piano.",
+"sentito": "Quando arrivi, balliamo piano.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.97
+},
+"it/f/fat_i1": {
+"t": "Senti la musica? Non è per noi. Facciamo finta di sì.",
+"sentito": "Senti la musica? Non è per noi. Facciamo finta di sì.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 4.04
+},
+"it/f/fat_i2": {
+"t": "Si sente fin qui.",
+"sentito": "Si sente fin qui.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.26
+},
+"it/f/fat_i3": {
+"t": "È tardi. Lo so che è tardi. Aspettami lo stesso.",
+"sentito": "È tardi. Lo so che è tardi. Aspettami lo stesso.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 4.53
+},
+"it/f/inf_1": {
+"t": "Non importa quanto manca. Importa che manchi tu.",
+"sentito": "Non importa quanto manca, importa che manchi tu.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 4.58
+},
+"it/f/inf_2": {
+"t": "Ogni volta che la mia voce ti raggiunge, sei già un passo più in là.",
+"sentito": "Ogni volta che la mia voce ti raggiunge, sei già un passo più in là.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 4.29
+},
+"it/f/inf_3": {
+"t": "Forse l’amore è soltanto tenere lo stesso passo.",
+"sentito": "Forse l'amore è soltanto tenere lo stesso passo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.2
+},
+"it/f/inf_4": {
+"t": "Ho smesso di contare i metri. Conto le volte che ti volti.",
+"sentito": "Ho smesso di contare i metri. Conto le volte che ti volti.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 3.57
+},
+"it/f/inf_5": {
+"t": "Potrei fermarmi. Ci ho pensato. È durato un secondo.",
+"sentito": "Potrei fermarmi, ci ho pensato. È durato un secondo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 4.68
+},
+"it/f/inf_6": {
+"t": "Ancora un po’. Ci siamo quasi.",
+"sentito": "Ancora un po', ci siamo quasi.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.17
+},
+"it/f/inf_i1": {
+"t": "Ti vedo. Sei lì davanti. Non correre.",
+"sentito": "Ti vedo. Sei lì davanti. Non correre.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.85
+},
+"it/f/inf_i2": {
+"t": "Non corro. Sei tu che vai piano.",
+"sentito": "Non corro. Sei tu che vai piano.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.43
+},
+"it/f/inf_i3": {
+"t": "Va bene. Allora corriamo.",
+"sentito": "Va bene, allora corriamo!",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 3.11
+},
+"it/f/mat_1": {
+"t": "Avevo paura di arrivare tardi. Poi ho capito che avevo paura di arrivare.",
+"sentito": "Avevo paura di arrivare tardi. Poi ho capito che avevo paura di arrivare.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.83
+},
+"it/f/mat_2": {
+"t": "Qui tutti hanno promesso qualcosa a qualcuno. Io avevo promesso solo di chiamare.",
+"sentito": "qui tutti hanno promesso qualcosa a qualcuno io avevo promesso solo di chiamare",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 5.39
+},
+"it/f/mat_3": {
+"t": "Non so se ci si sposa per non restare soli. Io intanto corro.",
+"sentito": "Non so se ci si sposa per non restare soli. Io intanto corro.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.74
+},
+"it/f/mat_4": {
+"t": "Mia madre diceva che l’amore è una strada. Non aveva mai parlato di corsie.",
+"sentito": "Mia madre diceva che l'amore è una strada. Non aveva mai parlato di corsie.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 4.83
+},
+"it/f/mat_5": {
+"t": "Ho messo su il caffè. Non so nemmeno perché.",
+"sentito": "Ho messo su il caffè. Non so nemmeno perché.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.58
+},
+"it/f/mat_i1": {
+"t": "Pronto? Sì, sto arrivando. Stavolta arrivo davvero.",
+"sentito": "pronto sì sto arrivando sta volta arrivo davvero",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 4.81
+},
+"it/f/mat_i2": {
+"t": "L’hai detto anche a Natale.",
+"sentito": "L'hai detto anche a Natale.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.84
+},
+"it/f/mat_i3": {
+"t": "Non ti muovere. Ho una cosa da dirti, e la voglio dire da vicino.",
+"sentito": "Non ti muovere, ho una cosa da dirti e la voglio dire da vicino.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.12
+},
+"it/f/mat_i4": {
+"t": "Dove sei?",
+"sentito": "Dove sei?",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.91
+},
+"it/f/mat_i5": {
+"t": "In mezzo a un matrimonio. Non il nostro.",
+"sentito": "in mezzo a un matrimonio, non il nostro.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.65
+},
+"it/f/nud_1": {
+"t": "Non così. Non volevo che mi vedessi così.",
+"sentito": "Non così. Non volevo che mi vedessi così.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 4.35
+},
+"it/f/nud_2": {
+"t": "Dammi un minuto. Ricomincio da capo.",
+"sentito": "Dammi un minuto. Ricomincio da capo.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.72
+},
+"it/f/nud_3": {
+"t": "Ho perso tutto. Tranne la strada.",
+"sentito": "Ho perso tutto, tranne la strada.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.28
+},
+"it/f/nud_4": {
+"t": "Mettiti qualcosa e riprova. Io resto qui.",
+"sentito": "Mettiti qualcosa e riprova. Io resto qui.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.92
+},
+"it/f/qua_1": {
+"t": "Non mi è rimasto niente da nascondere.",
+"sentito": "Non mi è rimasto niente da nascondere.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.36
+},
+"it/f/qua_2": {
+"t": "Se mi ami adesso, mi ami davvero.",
+"sentito": "Se mi ami adesso, mi ami davvero.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.49
+},
+"it/f/sti_1": {
+"t": "Quando penso a te, il corpo va da solo.",
+"sentito": "Quando penso a te, il corpo va da solo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 4.26
+},
+"it/f/sti_2": {
+"t": "Non so come ho fatto. So per chi.",
+"sentito": "Non so come ho fatto. So per chi.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.83
+},
+"it/f/sti_3": {
+"t": "La paura mi è venuta dopo.",
+"sentito": "La paura mi è venuta dopo.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.65
+},
+"it/f/sup_1": {
+"t": "Da quassù casa tua si copre con un pollice. Non l’ho fatto.",
+"sentito": "da quassù casa tua si copre con un pollice non l'ho fatto",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 3.92
+},
+"it/f/sup_2": {
+"t": "Ho passato la vita a scegliere fra due yogurt uguali. Con te non ho dovuto scegliere.",
+"sentito": "Ho passato la vita a scegliere fra due yogurt uguali. Con te non ho dovuto scegliere.",
+"sbagliate": 0,
+"parole": 16,
+"secondi": 6.02
+},
+"it/f/sup_3": {
+"t": "Qui ogni cosa pesa un sesto. Tranne quello che non ti ho detto.",
+"sentito": "Qui ogni cosa pesa un sesto, tranne quello che non ti ho detto.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 5.56
+},
+"it/f/sup_4": {
+"t": "C’è una fila che non finisce mai. Io per te l’ho già fatta.",
+"sentito": "C'è una fila che non finisce mai. Io per te l'ho già fatta.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 3.64
+},
+"it/f/sup_5": {
+"t": "Non era per il latte. Era per farti tornare.",
+"sentito": "non era per il latte era per farti tornare",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.18
+},
+"it/f/sup_i1": {
+"t": "Se passi dal supermercato, prendi il latte.",
+"sentito": "Se passi dal supermercato, prendi il latte.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.95
+},
+"it/f/sup_i2": {
+"t": "Ti porto me. Può bastare?",
+"sentito": "Ti porto me. Può bastare.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.78
+},
+"it/f/sup_i3": {
+"t": "Non sono mai stata così lontano da casa. Però la direzione è giusta.",
+"sentito": "Non sono mai stata così lontano da casa, però la direzione è giusta.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 5.53
+},
+"it/f/tor_1": {
+"t": "Certe cose tornano, se non ti fermi.",
+"sentito": "certe cose tornano se non ti fermi.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.49
+},
+"it/f/tor_2": {
+"t": "Piano piano mi rimetto insieme.",
+"sentito": "Piano piano mi rimetto insieme.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 2.23
+},
+"it/f/uff_1": {
+"t": "Ho timbrato il cartellino per anni, invece di dirti che mi mancavi.",
+"sentito": "Ho timbrato il cartellino per anni, invece di dirti che mi mancavi.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 5.37
+},
+"it/f/uff_2": {
+"t": "Quaggiù il tempo pesa di più. Me lo sento sulle spalle.",
+"sentito": "Quaggiù il tempo pesa di più. Me lo sento sulle spalle.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 4.23
+},
+"it/f/uff_3": {
+"t": "Ho scritto ottomila mail. Nessuna era per te.",
+"sentito": "Ho scritto 8000 mail. Nessuna era per te.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.09
+},
+"it/f/uff_4": {
+"t": "Se trattengo il fiato abbastanza a lungo, mi torna in mente la tua voce.",
+"sentito": "Se trattengo il fiato abbastanza a lungo, mi torna in mente la tua voce.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.71
+},
+"it/f/uff_5": {
+"t": "Mi hanno offerto una promozione. Ho chiesto se si poteva abbracciare qualcuno.",
+"sentito": "Mi hanno offerto una promozione. Ho chiesto se si poteva abbracciare qualcuno.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 4.69
+},
+"it/f/uff_6": {
+"t": "Respira. Parla piano. Io ci sono.",
+"sentito": "Respira, parla piano, io ci sono.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 4.14
+},
+"it/f/uff_i1": {
+"t": "Ho lasciato il lavoro. Adesso, credo.",
+"sentito": "Ho lasciato il lavoro. Adesso, credo.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.95
+},
+"it/f/uff_i2": {
+"t": "E l’affitto?",
+"sentito": "e l'affitto",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 1.0
+},
+"it/f/uff_i3": {
+"t": "Sto uscendo prima, oggi. Molto prima della pensione.",
+"sentito": "Sto uscendo prima, oggi, molto prima della pensione.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.71
+},
+"it/f/via_giacca1": {
+"t": "Era la giacca del primo appuntamento.",
+"sentito": "Era la giacca del primo appuntamento.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.14
+},
+"it/f/via_giacca2": {
+"t": "Tanto faceva caldo.",
+"sentito": "Tanto faceva caldo.",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 1.43
+},
+"it/f/via_maglia1": {
+"t": "Uno strato in meno, fra il mio cuore e il tuo.",
+"sentito": "Uno strato in meno fra il mio cuore e il tuo.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 2.86
+},
+"it/f/via_maglia2": {
+"t": "Me l’avevi regalata tu. Scusa.",
+"sentito": "Me l'avevi regalata tu, scusa.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.08
+},
+"it/f/via_pantaloni1": {
+"t": "Non guardare. Anzi, guarda. Sono io.",
+"sentito": "Non guardare. Anzi, guarda, sono io.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.39
+},
+"it/f/via_pantaloni2": {
+"t": "La dignità la recupero domani.",
+"sentito": "La dignità la recupero domani.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 3.66
+},
+"it/f/via_scarpe1": {
+"t": "Arriverò scalza. Ma arriverò.",
+"sentito": "Arriverò scalza, ma arriverò.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 3.51
+},
+"it/f/via_scarpe2": {
+"t": "Quelle scarpe mi portavano sempre nel posto sbagliato.",
+"sentito": "Quelle scarpe mi portavano sempre nel posto sbagliato.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.33
+},
+"it/m/aer_1": {
+"t": "Non ho bagagli. Ho lasciato tutto per strada, e si corre meglio.",
+"sentito": "Non ho bagagli. Ho lasciato tutto per strada e si corre meglio.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 4.49
+},
+"it/m/aer_2": {
+"t": "Una volta per amore si moriva. Adesso si chiede il rimborso.",
+"sentito": "Una volta per amore si moriva, adesso si chiede il rimborso.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 5.62
+},
+"it/m/aer_3": {
+"t": "Ti ho fatto aspettare così tanto che le scuse non bastano. Per questo corro.",
+"sentito": "Ti ho fatto aspettare così tanto che le scuse non bastano, per questo corro.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 5.62
+},
+"it/m/aer_4": {
+"t": "Se parti, ti seguo. Se resti, resto.",
+"sentito": "Se parti ti seguo, se resti, resto.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 3.3
+},
+"it/m/aer_5": {
+"t": "Hanno chiamato il mio nome. Non mi sono alzato.",
+"sentito": "Hanno chiamato il mio nome. Non mi sono alzato.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 5.02
+},
+"it/m/aer_i1": {
+"t": "Il mio volo è alle sei.",
+"sentito": "Il mio volo è alle sei.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.78
+},
+"it/m/aer_i2": {
+"t": "Allora arrivo alle cinque e cinquantanove.",
+"sentito": "Allora arrivo alle 5 e 59.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.17
+},
+"it/m/aer_i3": {
+"t": "Non salire. Ti chiedo solo questo. Non salire.",
+"sentito": "Non salire, ti chiedo solo questo, non salire.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.68
+},
+"it/m/bac_aer1": {
+"t": "Sono le cinque e cinquantanove.",
+"sentito": "Sono le 5 e 59.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 2.69
+},
+"it/m/bac_aer2": {
+"t": "Il volo è partito. Io no.",
+"sentito": "Il volo è partito, io no.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.16
+},
+"it/m/bac_con1": {
+"t": "Scotti.",
+"sentito": "Scotti",
+"sbagliate": 0,
+"parole": 1,
+"secondi": 0.89
+},
+"it/m/bac_con2": {
+"t": "Da quando ti conosco.",
+"sentito": "da quando ti conosco.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.47
+},
+"it/m/bac_fat1": {
+"t": "Balli?",
+"sentito": "Balli.",
+"sbagliate": 0,
+"parole": 1,
+"secondi": 0.73
+},
+"it/m/bac_fat2": {
+"t": "Ti aspetto dalla prima canzone.",
+"sentito": "Ti aspetto dalla prima canzone.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.86
+},
+"it/m/bac_inf1": {
+"t": "Eccomi.",
+"sentito": "Eccomi.",
+"sbagliate": 0,
+"parole": 1,
+"secondi": 0.77
+},
+"it/m/bac_inf2": {
+"t": "Lo sapevo che eri tu.",
+"sentito": "Lo sapevo che eri tu.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.43
+},
+"it/m/bac_mat1": {
+"t": "Ce l’hai fatta.",
+"sentito": "Ce l'hai fatta.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.01
+},
+"it/m/bac_mat2": {
+"t": "Ci ho messo solo tutta la vita.",
+"sentito": "Ci ho messo solo tutta la vita.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.19
+},
+"it/m/bac_sup1": {
+"t": "Ho dimenticato il latte.",
+"sentito": "Ho dimenticato il latte.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.64
+},
+"it/m/bac_sup2": {
+"t": "Lo so.",
+"sentito": "Lo so.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.64
+},
+"it/m/bac_uff1": {
+"t": "In ufficio non ci torno più.",
+"sentito": "In ufficio non ci torno più.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.85
+},
+"it/m/bac_uff2": {
+"t": "Allora resta.",
+"sentito": "Allora resta.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 2.86
+},
+"it/m/con_1": {
+"t": "Loro litigano per le scale. Noi litigavamo per il silenzio.",
+"sentito": "Loro litigano per le scale, noi litigavamo per il silenzio.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 4.52
+},
+"it/m/con_2": {
+"t": "Sotto di me brucia tutto. Dentro anche, ma da più tempo.",
+"sentito": "Sotto di me brucia tutto, dentro anche, ma da più tempo.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 4.23
+},
+"it/m/con_3": {
+"t": "Ho votato contro ogni cosa, per paura di dire un solo sì.",
+"sentito": "Ho votato contro ogni cosa, per paura di dire un solo sì.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 5.37
+},
+"it/m/con_4": {
+"t": "Se crolla tutto, voglio essere dalla tua parte del muro.",
+"sentito": "Se crolla tutto, voglio essere dalla tua parte del muro.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 5.31
+},
+"it/m/con_5": {
+"t": "Ti lascio la porta aperta.",
+"sentito": "Ti lascio la porta aperta.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.53
+},
+"it/m/con_i1": {
+"t": "C’è la riunione di condominio. Non mi fermo.",
+"sentito": "C'è la riunione di condominio. Non mi fermo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.23
+},
+"it/m/con_i2": {
+"t": "Almeno saluta.",
+"sentito": "Almeno saluta.",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 1.76
+},
+"it/m/con_i3": {
+"t": "Qui si sta scaldando la situazione. Tu non preoccuparti.",
+"sentito": "Qui si sta scaldando la situazione. Tu non preoccuparti.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.86
+},
+"it/m/fat_1": {
+"t": "Ti ricordi che non sapevo ballare? Non so ancora ballare.",
+"sentito": "Ti ricordi che non sapevo ballare? Non so ancora ballare.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 4.02
+},
+"it/m/fat_2": {
+"t": "Ho visto troppe albe con le persone sbagliate.",
+"sentito": "Ho visto troppe albe con le persone sbagliate.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.1
+},
+"it/m/fat_3": {
+"t": "C’è chi riempie la notte di gente. A me ne manca una sola.",
+"sentito": "C'è chi riempie la notte di gente, a me ne manca una sola.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.0
+},
+"it/m/fat_4": {
+"t": "Da piccolo pensavo che il cuore battesse forte per farsi sentire da qualcuno.",
+"sentito": "Da piccolo pensavo che il cuore battesse forte per farsi sentire da qualcuno.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.96
+},
+"it/m/fat_5": {
+"t": "Quando arrivi balliamo piano.",
+"sentito": "Quando arrivi, balliamo piano.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.97
+},
+"it/m/fat_i1": {
+"t": "Senti la musica? Non è per noi. Facciamo finta di sì.",
+"sentito": "Senti la musica, non è per noi, facciamo finta di sì.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 4.0
+},
+"it/m/fat_i2": {
+"t": "Si sente fin qui.",
+"sentito": "si sente fin qui.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 1.43
+},
+"it/m/fat_i3": {
+"t": "È tardi. Lo so che è tardi. Aspettami lo stesso.",
+"sentito": "È tardi, lo so che è tardi, aspettami lo stesso.",
+"sbagliate": 0,
+"parole": 10,
+"secondi": 3.68
+},
+"it/m/inf_1": {
+"t": "Non importa quanto manca. Importa che manchi tu.",
+"sentito": "Non importa quanto manca, importa che manchi tu.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.45
+},
+"it/m/inf_2": {
+"t": "Ogni volta che la mia voce ti raggiunge, sei già un passo più in là.",
+"sentito": "Ogni volta che la mia voce ti raggiunge, sei già un passo più in là.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 4.23
+},
+"it/m/inf_3": {
+"t": "Forse l’amore è soltanto tenere lo stesso passo.",
+"sentito": "Forse l'amore è soltanto tenere lo stesso passo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.37
+},
+"it/m/inf_4": {
+"t": "Ho smesso di contare i metri. Conto le volte che ti volti.",
+"sentito": "Ho smesso di contare i metri. Conto le volte che ti volti.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 4.17
+},
+"it/m/inf_5": {
+"t": "Potrei fermarmi. Ci ho pensato. È durato un secondo.",
+"sentito": "Potrei fermarmi, ci ho pensato, è durato un secondo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.52
+},
+"it/m/inf_6": {
+"t": "Ancora un po’. Ci siamo quasi.",
+"sentito": "Ancora un po', ci siamo quasi.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.09
+},
+"it/m/inf_i1": {
+"t": "Ti vedo. Sei lì davanti. Non correre.",
+"sentito": "Ti vedo, sei lì davanti, non correre.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.86
+},
+"it/m/inf_i2": {
+"t": "Non corro. Sei tu che vai piano.",
+"sentito": "Non corro. Sei tu che vai piano.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.66
+},
+"it/m/inf_i3": {
+"t": "Va bene. Allora corriamo.",
+"sentito": "Va bene, allora corriamo.",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 2.1
+},
+"it/m/mat_1": {
+"t": "Avevo paura di arrivare tardi. Poi ho capito che avevo paura di arrivare.",
+"sentito": "Avevo paura di arrivare tardi, poi ho capito che avevo paura di arrivare.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.63
+},
+"it/m/mat_2": {
+"t": "Qui tutti hanno promesso qualcosa a qualcuno. Io avevo promesso solo di chiamare.",
+"sentito": "Qui tutti hanno promesso qualcosa a qualcuno. Io avevo promesso solo di chiamare.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.74
+},
+"it/m/mat_3": {
+"t": "Non so se ci si sposa per non restare soli. Io intanto corro.",
+"sentito": "Non so se ci si sposa per non restare soli. Io intanto corro.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 5.46
+},
+"it/m/mat_4": {
+"t": "Mia madre diceva che l’amore è una strada. Non aveva mai parlato di corsie.",
+"sentito": "Mia madre diceva che l'amore è una strada. Non aveva mai parlato di corsie.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 5.39
+},
+"it/m/mat_5": {
+"t": "Ho messo su il caffè. Non so nemmeno perché.",
+"sentito": "Ho messo su il caffè, non so nemmeno perché.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 2.62
+},
+"it/m/mat_i1": {
+"t": "Pronto? Sì, sto arrivando. Stavolta arrivo davvero.",
+"sentito": "Pronto. Sì, sto arrivando. Stavolta arrivo davvero.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 4.31
+},
+"it/m/mat_i2": {
+"t": "L’hai detto anche a Natale.",
+"sentito": "L'hai detto anche a Natale.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.71
+},
+"it/m/mat_i3": {
+"t": "Non ti muovere. Ho una cosa da dirti, e la voglio dire da vicino.",
+"sentito": "Non ti muovere. Ho una cosa da dirti e la voglio dire da vicino.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 6.0
+},
+"it/m/mat_i4": {
+"t": "Dove sei?",
+"sentito": "Dove sei?",
+"sbagliate": 0,
+"parole": 2,
+"secondi": 0.81
+},
+"it/m/mat_i5": {
+"t": "In mezzo a un matrimonio. Non il nostro.",
+"sentito": "in mezzo a un matrimonio, non il nostro.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 4.53
+},
+"it/m/nud_1": {
+"t": "Non così. Non volevo che mi vedessi così.",
+"sentito": "Non così. Non volevo che mi vedessi così.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.24
+},
+"it/m/nud_2": {
+"t": "Dammi un minuto. Ricomincio da capo.",
+"sentito": "Dammi un minuto. Ricomincio da capo.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.17
+},
+"it/m/nud_3": {
+"t": "Ho perso tutto. Tranne la strada.",
+"sentito": "Ho perso tutto, tranne la strada.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.27
+},
+"it/m/nud_4": {
+"t": "Mettiti qualcosa e riprova. Io resto qui.",
+"sentito": "Mettiti qualcosa e riprova, io resto qui.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 3.11
+},
+"it/m/qua_1": {
+"t": "Non mi è rimasto niente da nascondere.",
+"sentito": "Non mi è rimasto niente da nascondere.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.52
+},
+"it/m/qua_2": {
+"t": "Se mi ami adesso, mi ami davvero.",
+"sentito": "Se mi ami adesso, mi ami davvero.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 4.24
+},
+"it/m/sti_1": {
+"t": "Quando penso a te, il corpo va da solo.",
+"sentito": "Quando penso a te il corpo va da solo.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.08
+},
+"it/m/sti_2": {
+"t": "Non so come ho fatto. So per chi.",
+"sentito": "Non so come ho fatto, so per chi.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 2.85
+},
+"it/m/sti_3": {
+"t": "La paura mi è venuta dopo.",
+"sentito": "La paura mi è venuta dopo.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 1.86
+},
+"it/m/sup_1": {
+"t": "Da quassù casa tua si copre con un pollice. Non l’ho fatto.",
+"sentito": "Da quassù casa tua si copre con un pollice. Non l'ho fatto.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.03
+},
+"it/m/sup_2": {
+"t": "Ho passato la vita a scegliere fra due yogurt uguali. Con te non ho dovuto scegliere.",
+"sentito": "Ho passato la vita a scegliere fra due yogurt uguali. Con te non ho dovuto scegliere.",
+"sbagliate": 0,
+"parole": 16,
+"secondi": 5.32
+},
+"it/m/sup_3": {
+"t": "Qui ogni cosa pesa un sesto. Tranne quello che non ti ho detto.",
+"sentito": "Qui ogni cosa pesa un sesto, tranne quello che non ti ho detto.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.19
+},
+"it/m/sup_4": {
+"t": "C’è una fila che non finisce mai. Io per te l’ho già fatta.",
+"sentito": "C'è una fila che non finisce mai. Io per te l'ho già fatta.",
+"sbagliate": 0,
+"parole": 15,
+"secondi": 4.1
+},
+"it/m/sup_5": {
+"t": "Non era per il latte. Era per farti tornare.",
+"sentito": "Non era per il latte, era per farti tornare.",
+"sbagliate": 0,
+"parole": 9,
+"secondi": 3.18
+},
+"it/m/sup_i1": {
+"t": "Se passi dal supermercato, prendi il latte.",
+"sentito": "Se passi dal supermercato, prendi il latte.",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 3.18
+},
+"it/m/sup_i2": {
+"t": "Ti porto me. Può bastare?",
+"sentito": "Ti porto me. Può bastare?",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 1.66
+},
+"it/m/sup_i3": {
+"t": "Non sono mai stato così lontano da casa. Però la direzione è giusta.",
+"sentito": "Non sono mai stato così lontano da casa, però la direzione è giusta.",
+"sbagliate": 0,
+"parole": 13,
+"secondi": 4.78
+},
+"it/m/tor_1": {
+"t": "Certe cose tornano, se non ti fermi.",
+"sentito": "certe cose tornano se non ti fermi",
+"sbagliate": 0,
+"parole": 7,
+"secondi": 2.81
+},
+"it/m/tor_2": {
+"t": "Piano piano mi rimetto insieme.",
+"sentito": "Piano piano mi rimetto insieme.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 2.32
+},
+"it/m/uff_1": {
+"t": "Ho timbrato il cartellino per anni, invece di dirti che mi mancavi.",
+"sentito": "Ho timbrato il cartellino per anni invece di dirti che mi mancavi.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 4.28
+},
+"it/m/uff_2": {
+"t": "Quaggiù il tempo pesa di più. Me lo sento sulle spalle.",
+"sentito": "Quaggiù il tempo pesa di più. Me lo sento sulle spalle.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.63
+},
+"it/m/uff_3": {
+"t": "Ho scritto ottomila mail. Nessuna era per te.",
+"sentito": "Ho scritto 8000 mail, nessuna era per te.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.12
+},
+"it/m/uff_4": {
+"t": "Se trattengo il fiato abbastanza a lungo, mi torna in mente la tua voce.",
+"sentito": "Se trattengo il fiato abbastanza a lungo, mi torna in mente la tua voce.",
+"sbagliate": 0,
+"parole": 14,
+"secondi": 4.65
+},
+"it/m/uff_5": {
+"t": "Mi hanno offerto una promozione. Ho chiesto se si poteva abbracciare qualcuno.",
+"sentito": "Mi hanno offerto una promozione. Ho chiesto se si poteva abbracciare qualcuno.",
+"sbagliate": 0,
+"parole": 12,
+"secondi": 5.02
+},
+"it/m/uff_6": {
+"t": "Respira. Parla piano. Io ci sono.",
+"sentito": "respira parla piano io ci sono",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.41
+},
+"it/m/uff_i1": {
+"t": "Ho lasciato il lavoro. Adesso, credo.",
+"sentito": "Ho lasciato il lavoro, adesso credo.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.56
+},
+"it/m/uff_i2": {
+"t": "E l’affitto?",
+"sentito": "E l'affitto?",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 0.97
+},
+"it/m/uff_i3": {
+"t": "Sto uscendo prima, oggi. Molto prima della pensione.",
+"sentito": "Sto uscendo prima, oggi, molto prima della pensione.",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.87
+},
+"it/m/via_giacca1": {
+"t": "Era la giacca del primo appuntamento.",
+"sentito": "Era la giacca del primo appuntamento.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.42
+},
+"it/m/via_giacca2": {
+"t": "Tanto faceva caldo.",
+"sentito": "Tanto faceva caldo.",
+"sbagliate": 0,
+"parole": 3,
+"secondi": 1.54
+},
+"it/m/via_maglia1": {
+"t": "Uno strato in meno, fra il mio cuore e il tuo.",
+"sentito": "uno strato in meno fra il mio cuore e il tuo.",
+"sbagliate": 0,
+"parole": 11,
+"secondi": 3.42
+},
+"it/m/via_maglia2": {
+"t": "Me l’avevi regalata tu. Scusa.",
+"sentito": "Me l'avevi regalata tu, scusa.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 2.53
+},
+"it/m/via_pantaloni1": {
+"t": "Non guardare. Anzi, guarda. Sono io.",
+"sentito": "Non guardare, anzi guarda, sono io.",
+"sbagliate": 0,
+"parole": 6,
+"secondi": 3.29
+},
+"it/m/via_pantaloni2": {
+"t": "La dignità la recupero domani.",
+"sentito": "La dignità. La recupero domani.",
+"sbagliate": 0,
+"parole": 5,
+"secondi": 2.65
+},
+"it/m/via_scarpe1": {
+"t": "Arriverò scalzo. Ma arriverò.",
+"sentito": "arriverò scalzo ma arriverò",
+"sbagliate": 0,
+"parole": 4,
+"secondi": 3.67
+},
+"it/m/via_scarpe2": {
+"t": "Quelle scarpe mi portavano sempre nel posto sbagliato.",
+"sentito": "quelle scarpe mi portavano sempre nel posto sbagliato",
+"sbagliate": 0,
+"parole": 8,
+"secondi": 3.49
+}
+}

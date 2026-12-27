@@ -69,6 +69,11 @@ def melodia(a, sr):
     import librosa
     f, si, _ = librosa.pyin(a.astype('float32'), fmin=65, fmax=420, sr=sr, frame_length=1024 if sr <= 24000 else 2048); f = f[si & ~np.isnan(f)]
     return (float(np.std(12 * np.log2(f / np.median(f)))), float(np.median(f))) if len(f) > 8 else (0.0, 0.0)
+def accorcia(a, sr, l, t):
+    """se dopo l'ultima parola giusta il modello ne inventa altre, taglia nel silenzio prima di quelle"""
+    sente(a, sr, l); s, _ = _w.transcribe(resample_poly(a, 16000, sr).astype('float32'), language=l, beam_size=5, condition_on_previous_text=False, word_timestamps=True); w = [x for y in s for x in y.words]; n = len(t.split())
+    if len(w) <= n or parole(' '.join(x.word for x in w[:n])) != parole(t): return a
+    i, j = int((w[n - 1].end - .04) * sr), int((w[n].start + .06) * sr); j = max(j, i + int(.08 * sr)); f = sr // 100; e = np.sqrt(np.convolve(a ** 2, np.ones(f) / f, 'same')); return rifila(a[:i + int(np.argmin(e[i:j]))], sr)
 def rilievi(a, sr, l, t):
     s = sente(a, sr, l); return dict(e=errori(parole(t), parole(s)), n=len(parole(t)), s=s, d=len(a) / sr, v=len(t) / (len(a) / sr))
 if __name__ == '__main__':
@@ -91,7 +96,7 @@ if __name__ == '__main__':
             if k not in sys.argv[2:]: continue
             meglio = None
             for giro in range(18):
-                a, sr = chatterbox(t['l'], t['t'], timbro(t['l'], t['x'], t['chi']), 5000 + giro * 91, enfasi=.4 + .06 * (giro % 4), cfg=.3 + .1 * (giro % 3), temp=.6 + .05 * (giro % 4)); a = rifila(a, sr); r = rilievi(a, sr, t['l'], t['t']); e = errori(voci(t['t'], t['l']), voci(r['s'], t['l']))
+                a, sr = chatterbox(t['l'], t['t'], timbro(t['l'], t['x'], t['chi']), 5000 + giro * 91, enfasi=.4 + .06 * (giro % 4), cfg=.3 + .1 * (giro % 3), temp=.6 + .05 * (giro % 4)); a = accorcia(rifila(a, sr), sr, t['l'], t['t']); r = rilievi(a, sr, t['l'], t['t']); e = errori(voci(t['t'], t['l']), voci(r['s'], t['l']))
                 voto = e * 10 + (max(0, r['v'] - 19) + max(0, 8.5 - r['v']) if r['n'] > 3 else max(0, 5 - r['v']))
                 if meglio is None or voto < meglio[0]: meglio = (voto, a, sr, r['s'], r['d'])
                 if voto < 1: break

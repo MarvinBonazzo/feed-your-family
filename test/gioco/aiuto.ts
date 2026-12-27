@@ -2,11 +2,10 @@ import { expect, test as base, type Page } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import type { App } from '../../src/app/app';
 declare global { interface Window { app: App & { passoProve: number }; giocaDaSolo(strappo?: number, come?: 'tasti' | 'dito'): Promise<void>; conto: { mosse: number; alzate: number } } }
-const VOCI = existsSync('dist/audio/voci/en/f');
 export interface Opz { dati?: object | null; prova?: boolean; archivio?: string; altro?: string }
 export const APERTI = ['matrimonio', 'ufficio', 'supermercato', 'condominio', 'fattoria', 'aeroporto'] as const;
 /** chi ha già giocato: niente scelta iniziale e niente lezione */
-export const PRONTO = { v: 1, lingua: 'it', io: 'm', amata: 'f', scelto: true, lezione: true, partite: 1, baciati: [...APERTI], volumi: { musica: 0.3, voci: VOCI ? 0.3 : 0, effetti: 0.3 } };
+export const PRONTO = { v: 1, lingua: 'it', io: 'm', amata: 'f', scelto: true, lezione: true, partite: 1, baciati: [...APERTI], volumi: { musica: 0.3, voci: 0.3, effetti: 0.3 } };
 /** apre il gioco; ogni errore in console fa fallire la prova */
 export const test = base.extend<{ apri: (o?: Opz) => Promise<Page>; errori: string[]; permessi: RegExp[] }>({
   permessi: async ({}, use) => { await use([]); },
