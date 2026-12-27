@@ -4,26 +4,21 @@
  * le risposte. Gli archivi sono scritti in `indirizzo.ts`.
  * La chiave nasce sul dispositivo la prima volta e resta lì: non dice niente di chi gioca. Ogni partita mandata è una scheda a sé.
  */
-import { schnorr, hashes } from '@noble/secp256k1';
-import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js';
+import { bytesToHex } from '@noble/hashes/utils.js';
 import type { CorsaId } from '../gioco/livelli';
 import { MOTORE } from '../arbitro/motore';
 import type { Esito } from '../arbitro/arbitro';
 import { giudica, segna, torna, verdetto } from './giudice';
-import { ARCHIVI, ESCLUSI, SERVER } from './indirizzo';
-import { NOSTRO, casella, etichetta, leggiVoce, ordina, scheda, scriviVoce, type Voce } from './regole';
+import { ARCHIVI, SERVER } from './indirizzo';
+import { TIPO, VIA, autentico, casellaDi, delGioco, dellaCorsa, firma, formaGiusta, pubblicaDi, type Messaggio } from './messaggio';
+import { CIMA, casella, etichetta, leggiVoce, ordina, scriviVoce, type Voce } from './regole';
 
-hashes.sha256 = sha256;
-
-const TIPO = 30078;
 /** Nelle prove si parla solo con un archivio finto, mai con quelli veri. */
 export const PROVE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('prova');
 /** Chi gioca dal proprio computer (GIOCA.bat, o il telefono in casa) parla solo con la classifica locale: quella vera non si sporca con le prove. */
 const INCASA = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
 const archivi = (): readonly string[] => (PROVE ? new URLSearchParams(location.search).getAll('archivio').filter((u) => /^(ws|http):\/\/127\.0\.0\.1:\d+(\/api)?$/.test(u)) : INCASA ? [`${location.origin}/api`] : SERVER ? [SERVER, ...ARCHIVI] : ARCHIVI);
 
-interface Messaggio { id: string; pubkey: string; created_at: number; kind: number; tags: string[][]; content: string; sig: string }
 /** questo dispositivo: la chiave e le schede firmate, casella per casella (per rimandarle dove mancano) */
 interface Io { chiave: string; dal: number; firmate: Record<string, Messaggio>; /** caselle che nessun archivio ha ancora preso */ attesa: string[] }
 
@@ -69,31 +64,12 @@ async function questo(): Promise<Io> {
   ricorda();
   return io;
 }
-const pubblicaDi = (i: Io): string => bytesToHex(schnorr.getPublicKey(hexToBytes(i.chiave)));
 /** la chiave pubblica di chi gioca qui: entra nel seme di ogni partita */
-export const chi = async (): Promise<string> => pubblicaDi(await questo());
-
-// ------------------------------------------------------------------ firme
-
-const impronta = (m: Omit<Messaggio, 'id' | 'sig'>): Uint8Array => sha256(utf8ToBytes(JSON.stringify([0, m.pubkey, m.created_at, m.kind, m.tags, m.content])));
-function firma(i: Io, kind: number, tags: string[][], content: string, dopo = 0): Messaggio {
-  const m = { pubkey: pubblicaDi(i), created_at: Math.max(Math.floor(Date.now() / 1000), dopo + 1), kind, tags, content }, id = impronta(m);
-  return { ...m, id: bytesToHex(id), sig: bytesToHex(schnorr.sign(id, hexToBytes(i.chiave))) };
-}
-const casellaDi = (m: Messaggio): string => String(m.tags.find((t) => t[0] === 'd')?.[1] ?? '');
-const delGioco = (m: Messaggio): boolean => casellaDi(m).startsWith(NOSTRO);
-const dellaCorsa = (m: Messaggio, c: CorsaId): boolean => casellaDi(m).startsWith(`${scheda(c)}/`);
-/** la firma torna? (un archivio potrebbe raccontare bugie) */
-export function autentico(m: Messaggio): boolean {
-  try { const id = impronta(m); return bytesToHex(id) === m.id && schnorr.verify(hexToBytes(m.sig), id, hexToBytes(m.pubkey)); } catch { return false; }
-}
-const formaGiusta = (m: Messaggio, c: CorsaId): boolean =>
-  !!m && m.kind === TIPO && /^[0-9a-f]{64}$/.test(m.pubkey) && /^[0-9a-f]{64}$/.test(m.id) && /^[0-9a-f]{128}$/.test(m.sig) && Number.isInteger(m.created_at) &&
-  m.created_at < Date.now() / 1000 + 900 && typeof m.content === 'string' && Array.isArray(m.tags) && dellaCorsa(m, c) && !ESCLUSI.has(m.pubkey);
+export const chi = async (): Promise<string> => pubblicaDi((await questo()).chiave);
 
 // ------------------------------------------------------------------ rete
 
-/** Il nostro server parla HTTP e tiene gli stessi messaggi firmati: `GET /voli?corsa=…` o `?chi=…`, `POST /voli`. */
+/** Il nostro server parla HTTP e tiene gli stessi messaggi firmati (`server/voli.ts`). */
 const nostro = (url: string): boolean => /^https?:/.test(url);
 async function http(url: string, o: RequestInit, attesa: number): Promise<unknown> {
   const r = await fetch(url, { ...o, signal: AbortSignal.timeout(attesa), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
@@ -150,8 +126,12 @@ function consegna(url: string, mm: readonly Messaggio[], attesa = 7000): Promise
   });
 }
 /** Tutte le schede di una corsa: gli archivi ne danno poche centinaia per volta, si va indietro finché ne arrivano di nuove. */
-async function tutte(url: string, filtro: { '#t'?: string[]; authors?: string[] }): Promise<Messaggio[]> {
-  if (nostro(url)) return ((await http(`${url}/voli?${filtro.authors ? `chi=${filtro.authors[0]}` : `t=${filtro['#t']![0]}`}`, {}, 6000)) as { voli?: Messaggio[] }).voli ?? [];
+async function tutte(url: string, filtro: { '#t'?: string[]; authors?: string[] }, io = '', sopra?: (n: number) => void): Promise<Messaggio[]> {
+  if (nostro(url)) {
+    const d = (await http(`${url}/voli?${filtro.authors ? `chi=${filtro.authors[0]}` : `t=${filtro['#t']![0]}${io ? `&io=${io}` : ''}`}`, {}, 6000)) as { voli?: Messaggio[]; sopra?: number };
+    sopra?.(Number(d.sopra) || 0);
+    return Array.isArray(d.voli) ? d.voli : [];
+  }
   const per = new Map<string, Messaggio>();
   let fino: number | undefined;
   for (let giro = 0; giro < 6; giro++) {
@@ -166,18 +146,18 @@ async function tutte(url: string, filtro: { '#t'?: string[]; authors?: string[] 
   return [...per.values()];
 }
 
-export interface Classifica { voci: Voce[]; /** quanti archivi hanno risposto */ risposte: number; /** i voli fatti da questo dispositivo */ mie: ReadonlySet<string>; /** nessuno ha risposto: si vede solo quello che c'è qui */ soloQui: boolean }
+export interface Classifica { voci: Voce[]; /** quanti archivi hanno risposto */ risposte: number; /** i voli fatti da questo dispositivo */ mie: ReadonlySet<string>; /** nessuno ha risposto: si vede solo quello che c'è qui */ soloQui: boolean; /** quanti voli, secondo il server, stanno sopra al mio migliore */ sopra: number }
 const controllate = new Map<string, boolean>();
 /** quante righe si controllano una per una, dalla prima in giù: sono quelle che si vedono */
-const CIMA = 100, FRESCA = 45_000;
+const FRESCA = 45_000;
 const viste = new Map<CorsaId, { c: Classifica; quando: number }>();
 /** Interroga gli archivi tutti insieme; `strada` riceve la classifica ogni volta che ne arriva un pezzo. Per poco tempo si riusa quella appena letta. */
 export async function scarica(corsa: CorsaId, strada?: (c: Classifica) => void, nuova = false): Promise<Classifica> {
   const gia = viste.get(corsa);
   if (gia && !nuova && Date.now() - gia.quando < FRESCA) return gia.c;
-  const me = await chiSono(), mia = me ? pubblicaDi(me) : '', mess = new Map<string, Messaggio>(), manca = new Map<string, Messaggio[]>();
-  let risposte = 0, dubbie: Voce[] = [], giro: Promise<void> | null = null, basta = Infinity;
-  const mieFirmate = Object.values(me?.firmate ?? {}).filter((m) => dellaCorsa(m, corsa)), posto = (m: Messaggio): string => `${m.pubkey}/${casellaDi(m)}`;
+  const me = await chiSono(), mia = me ? pubblicaDi(me.chiave) : '', mess = new Map<string, Messaggio>(), manca = new Map<string, Messaggio[]>();
+  let risposte = 0, sopra = 0, dubbie: Voce[] = [], giro: Promise<void> | null = null, basta = Infinity;
+  const mieFirmate = Object.values(me?.firmate ?? {}).filter((m) => dellaCorsa(m, corsa)), dove = (m: Messaggio): string => `${m.pubkey}/${casellaDi(m)}`;
   const fai = (): Classifica => {
     const lette: Voce[] = [], dette = new Map<string, Messaggio>();
     for (const m of mess.values()) { const v = leggiVoce(m.pubkey, m.created_at, m.content, corsa, m.id); if (v) { lette.push(v); dette.set(v.id, m); } }
@@ -196,21 +176,21 @@ export async function scarica(corsa: CorsaId, strada?: (c: Classifica) => void, 
       partite.add(quale);
       buone.push(v);
     }
-    return { voci: buone, risposte, soloQui: !risposte, mie: new Set(buone.filter((v) => v.chi === mia).map((v) => v.id)) };
+    return { voci: buone, risposte, soloQui: !risposte, sopra, mie: new Set(buone.filter((v) => v.chi === mia).map((v) => v.id)) };
   };
   /** una alla volta, dalla più alta in classifica: ognuna si rigioca dall'inizio */
   const vaglia = (): Promise<void> => (giro ??= (async () => { for (fai(); dubbie.length && Date.now() < basta;) { await giudica(dubbie[0], corsa); strada?.(fai()); } giro = null; })());
   await Promise.all(archivi().map(async (url) => {
     try {
-      const mm = await tutte(url, { '#t': [etichetta(corsa)] });
+      const mm = await tutte(url, { '#t': [etichetta(corsa)] }, mia, (n) => { sopra = Math.max(sopra, n); });
       risposte++;
-      for (const m of mm) { if (!formaGiusta(m, corsa)) continue; const c = mess.get(posto(m)); if (!c || m.created_at > c.created_at) mess.set(posto(m), m); }
+      for (const m of mm) { if (!formaGiusta(m, corsa)) continue; const c = mess.get(dove(m)); if (!c || m.created_at > c.created_at) mess.set(dove(m), m); }
       manca.set(url, mieFirmate.filter((x) => !mm.some((m) => m.id === x.id)));
       strada?.(fai());
       void vaglia();
     } catch { /* questo archivio oggi non risponde: ci sono gli altri */ }
   }));
-  for (const m of mieFirmate) { const c = mess.get(posto(m)); if (!c || c.created_at < m.created_at) mess.set(posto(m), m); }
+  for (const m of mieFirmate) { const c = mess.get(dove(m)); if (!c || c.created_at < m.created_at) mess.set(dove(m), m); }
   // le schede di questo dispositivo si rimettono dove mancano: gli archivi pubblici ogni tanto fanno pulizia
   for (const [url, mm] of manca) if (mm.length) void consegna(url, mm.slice(0, 30));
   basta = Date.now() + 12_000;
@@ -227,12 +207,12 @@ export type Mandata = { presa: true; id: string } | { presa: false; motivo: 'ret
 /** Firma la partita col nome scelto e la consegna a tutti gli archivi. Senza rete resta qui e parte da sola appena torna. */
 export async function pubblica(corsa: CorsaId, gettone: string, nome: string, v: Esito, traccia: string): Promise<Mandata> {
   const i = await questo();
-  if (!(await torna({ ...v, chi: pubblicaDi(i), corsa, gettone }, traccia))) return { presa: false, motivo: 'prova' };
+  if (!(await torna({ ...v, chi: pubblicaDi(i.chiave), corsa, gettone }, traccia))) return { presa: false, motivo: 'prova' };
   // si chiede al browser di non buttare via questi dati quando fa pulizia (Firefox farebbe comparire una domanda: lì si lascia stare)
   if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => undefined);
   const d = casella(corsa, gettone), gia = i.firmate[d], testo = scriviVoce(nome, v, { m: MOTORE, g: gettone, p: traccia });
   // la stessa partita con lo stesso nome non si rifirma: si riprova a consegnarla
-  const m = gia && gia.content === testo ? gia : firma(i, TIPO, [['d', d], ['t', etichetta(corsa)], ['alt', 'Punteggio di Feed your Family, un gioco da browser']], testo, gia?.created_at);
+  const m = gia && gia.content === testo ? gia : firma(i.chiave, TIPO, [['d', d], ['t', etichetta(corsa)], ['alt', 'Punteggio di Feed your Family, un gioco da browser']], testo, gia?.created_at);
   segna(m.id, true);
   i.firmate[d] = m;
   i.firmate = Object.fromEntries(Object.entries(i.firmate).sort((a, b) => b[1].created_at - a[1].created_at).slice(0, MIE));
@@ -259,12 +239,12 @@ export const inAttesa = async (): Promise<number> => (await chiSono())?.attesa.l
 export async function cancella(): Promise<boolean> {
   const i = await chiSono();
   if (!i) return true;
-  const me = pubblicaDi(i), tutto = new Map<string, Messaggio>(Object.entries(i.firmate));
+  const me = pubblicaDi(i.chiave), tutto = new Map<string, Messaggio>(Object.entries(i.firmate));
   const dette = await Promise.all(archivi().map((u) => tutte(u, { authors: [me] }).catch(() => null)));
   for (const mm of dette) for (const m of mm ?? []) if (m.pubkey === me && delGioco(m) && (tutto.get(casellaDi(m))?.created_at ?? 0) < m.created_at) tutto.set(casellaDi(m), m);
   if (!tutto.size) return dette.some(Boolean);
   // ogni scheda viene sostituita da una vuota, che il gioco non legge; poi si chiede agli archivi di buttare via anche le vecchie
-  const vuote = [...tutto].map(([d, m]) => (m.content ? firma(i, TIPO, [['d', d]], '', m.created_at) : m)), via = firma(i, 5, [...[...tutto.values()].filter((m) => m.content).map((m) => ['e', m.id]), ['k', String(TIPO)]], '');
+  const vuote = [...tutto].map(([d, m]) => (m.content ? firma(i.chiave, TIPO, [['d', d]], '', m.created_at) : m)), via = firma(i.chiave, VIA, [...[...tutto.values()].filter((m) => m.content).map((m) => ['e', m.id]), ['k', String(TIPO)]], '');
   i.firmate = Object.fromEntries(vuote.map((m) => [casellaDi(m), m]));
   i.attesa = Object.keys(i.firmate);
   ricorda();

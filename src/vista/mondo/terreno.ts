@@ -48,7 +48,7 @@ export class Terreno {
     this.tela.width = this.tela.height = lato;
     this.tela.getContext('2d');
     const x = (this.pianta = new THREE.CanvasTexture(this.tela));
-    x.wrapS = x.wrapT = THREE.RepeatWrapping; x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = anisotropia;
+    x.wrapS = THREE.RepeatWrapping; x.wrapT = THREE.MirroredRepeatWrapping; x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = anisotropia;
     // griglia: fitta vicino alle corsie, larga lontano
     const xs: number[] = [], ds: number[] = [];
     for (const l of fini ? [2, 4, 6, 7.6, 9, 10.5, 12.5, 15, 18, 22, 27, 33, 41, 52, 68, 90] : [3, 6, 7.6, 9.5, 12.5, 17, 24, 36, 56, 90]) xs.push(l, -l);
@@ -94,7 +94,7 @@ export class Terreno {
       const s = loc.z.add(via.s).toVar(), x = loc.x, d = loc.z;
       const q = floor(this.quadro).mul(0.0013);
       // sulle pareti il disegno segue la salita, così non si stira
-      const lungo = x.add(TSL.sign(x).mul(loc.y.add(suoloU.quota)).mul(0.92)).toVar(), uv = vec2(lungo.div(PIASTRA).add(q), s.div(PIASTRA).add(q));
+      const lungo = x.add(TSL.sign(x).mul(loc.y.add(suoloU.quota)).mul(0.92)).toVar(), uv = vec2(lungo.div(PIASTRA).add(s.mul(0.0137)).add(q), s.div(PIASTRA).add(q)); // di sbieco e a specchio: la ripetizione non si vede
       const dis = texture(this.pianta, uv).rgb.toVar();
       // ombreggiato a tratti dove la sponda è ripida: è il pennarello a dare il volume, non la luce
       const n = normalize(nor), ripido = clamp(float(1).sub(dot(n, normalize(vec3(-0.45, 0.8, 0.35)))), 0, 1).toVar();

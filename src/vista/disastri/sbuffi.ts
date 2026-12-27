@@ -69,13 +69,13 @@ export class Sbuffi {
       const t = mix(texture(tex, vC.xy.add(uv)), texture(tex, vC.zw.add(uv)), vU.z).toVar();
       const lum = t.rgb.mul(t.rgb).toVar(), a = t.a.toVar();
       if (fini) { const n = trama(vec2(vQ.y.mul(vQ.w.mul(0.2).add(1)), vQ.z.mul(vQ.w.mul(0.2).add(1))).add(vU.w)).a as any; a.assign(clamp(a.mul(1.22).sub(n.mul(a.oneMinus()).mul(0.34)), 0, 1)); }
-      a.mulAssign(smoothstep(0, 0.06, vQ.y).mul(smoothstep(1, 0.94, vQ.y)).mul(smoothstep(0, 0.05, vQ.z)));
+      const orlo = smoothstep(0, 0.06, vQ.y).mul(smoothstep(1, 0.94, vQ.y)).mul(smoothstep(0, 0.05, vQ.z)).toVar(); a.mulAssign(orlo);
       a.mulAssign(smoothstep(-0.12, 0.5, vH)); a.mulAssign(vE.w);
       const giorno = luci.giorno as any, arde = maggiore(TSL.fract(vQ.x.add(0.0005)).sub(0.001), 0).mul(10) as any, lume = TSL.floor(vQ.x.add(0.0005)).mul(0.1) as any;
       const luce = giorno.mul(lum.r.mul(1.15).add(lum.g.mul(0.62)).add(0.16)).add(vL.mul(lum.g.mul(0.5).add(lum.r.mul(0.5)).add(0.35))).add((luci.lampo as any).mul(0.6));
       const c = vE.rgb.mul(luce).toVar();
       // il calore: rosso cupo ai bordi, giallo quasi bianco dentro
-      const b = lum.b.mul(arde).div(3.2).toVar(), fiamma = mix(vec3(b.mul(3.4), pow(b, 1.4).mul(1.5), pow(b, 3).mul(0.28)), vec3(pow(b, 2.4).mul(0.6), pow(b, 1.5).mul(1.3), b.mul(3.2)), this.caldo);
+      const b = lum.b.mul(arde).div(3.2).mul(orlo).toVar(), fiamma = mix(vec3(b.mul(3.4), pow(b, 1.4).mul(1.5), pow(b, 3).mul(0.28)), vec3(pow(b, 2.4).mul(0.6), pow(b, 1.5).mul(1.3), b.mul(3.2)), this.caldo);
       const em = vec3(1).sub(exp(fiamma.negate())).toVar();
       c.addAssign(vE.rgb.mul(lume));
       const forte = clamp(maggiore(em.r, em.b).mul(1.25), 0, 1).mul(smoothstep(-0.12, 0.3, vH)), coperto = maggiore(a, forte.mul(0.92).mul(smoothstep(0.02, 0.3, vE.w)));

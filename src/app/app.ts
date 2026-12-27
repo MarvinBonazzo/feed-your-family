@@ -12,6 +12,7 @@ import { esitoDi } from '../arbitro/arbitro';
 import { gettone, semeDi } from '../arbitro/seme';
 import { codifica } from '../arbitro/traccia';
 import * as archivio from '../classifica/archivio';
+import { posto } from '../classifica/regole';
 import { suono, type Brano } from '../audio/suono';
 import { Hud, type Lezione } from '../ui/hud';
 import { Schermi, type Palcoscenico, type Quadro, type Risultato } from '../ui/schermi';
@@ -155,14 +156,14 @@ export class App implements Palcoscenico {
     if (c.s > 6500) this.dimostra();
     if (!fermo) p.avanza(dt); else p.eventi = [];
     c.barra = 0;
-    v.vermi.stuolo.mesh.visible = this.quadroOra !== 'negozio';
     if (this.quadroOra === 'negozio') p.eventi = p.eventi.filter((e) => e.t !== 'verme');
     c.vermi = Math.min(c.vermi, this.quadroOra === 'negozio' ? 0 : 14);
     p.eventi = p.eventi.filter((e) => e.t === 'cambio' || e.t === 'verme');
     v.aggiorna(p, dt);
+    if (this.quadroOra === 'negozio') v.vermi.stuolo.mesh.visible = false;
     // l'obiettivo si avvicina a chi vola, e gli lascia il pezzo di schermo libero dai menu
     const { largo, alto } = this.palco, [fx, fy, fw, fh] = this.libero, stretto = (fw * largo) / (fh * alto) < 0.75, q = this.quadroOra, g = Math.sin(v.t * 0.3), k = 1 - Math.exp(-dt * 4);
-    if (fermo) { const [ox, oy, oz] = v.nido.punto(g * 0.5, 2.1, 8.4), [mx, my, mz] = v.nido.punto(0, 1.2, 0); v.occhio.ferma(ox, oy, oz, mx, my, mz, stretto ? 62 : 44); }
+    if (fermo) { const campo = stretto ? 56 : 44, lontano = Math.max(8.4, 7.6 / (2 * Math.tan((campo * Math.PI) / 360) * ((fw * largo) / alto))), [ox, oy, oz] = v.nido.punto(g * 0.5, 2.1 + (lontano - 8.4) * 0.12, lontano), [mx, my, mz] = v.nido.punto(0, 1.5, 0); v.occhio.ferma(ox, oy, oz, mx, my, mz, campo); }
     else { const z = (q === 'negozio' ? 4.3 : 5.2) * (stretto ? 1.25 : 1); v.occhio.ferma(p.x * 0.9 + g * 0.5, QUOTA + (q === 'negozio' ? 0.75 : 1.5), z, p.x, QUOTA + (q === 'negozio' ? 0.12 : 0.35), -4, q === 'negozio' ? 44 : 52, g * 0.02); }
     this.spostaX += ((0.5 - fx - fw / 2) * largo - this.spostaX) * k; this.spostaY += ((0.5 - fy - fh / 2) * alto - this.spostaY) * k;
     this.palco.camera.setViewOffset(largo, alto, this.spostaX, this.spostaY, largo, alto);
@@ -388,7 +389,7 @@ export class App implements Palcoscenico {
     if (!m.presa) return m.motivo === 'rete' ? { ok: true, testo: I.dopo } : { ok: false, testo: I.errore };
     suono.fai('sblocca', 0.8);
     const l = await archivio.scarica(corsa, undefined, true).catch(() => null), n = l ? l.voci.findIndex((x) => x.id === m.id) : -1;
-    return { ok: true, testo: n >= 0 ? con(I.posto, { n: n + 1 }) : I.fatto };
+    return { ok: true, testo: n >= 0 ? con(I.posto, { n: posto(l!, n) }) : I.fatto };
   }
   /** la scena si fa da parte per lasciare posto ai risultati */
   private spostati(casa: boolean): void {

@@ -78,3 +78,8 @@ export const scriviVoce = (nome: string, v: Esito, prova: Prova): string => JSON
 /** prima chi ha più punti; a pari punti chi ha portato più vermi, poi chi è arrivato prima in classifica */
 export const confronta = (a: Voce, b: Voce): number => b.punti - a.punti || b.vermi - a.vermi || a.quando - b.quando || (a.chi < b.chi ? -1 : 1);
 export const ordina = (voci: Iterable<Voce>): Voce[] => [...voci].sort(confronta);
+
+/** quante righe si vedono (e si controllano una per una) */
+export const CIMA = 100;
+/** Il posto in classifica della riga `i`: il server manda solo i primi, ma sa quanti ce ne sono prima di chi è più giù. */
+export const posto = (l: { sopra: number }, i: number): number => (i < CIMA ? i : Math.max(i, l.sopra)) + 1;

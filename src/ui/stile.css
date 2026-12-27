@@ -54,6 +54,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .menu .voci { display: flex; flex-wrap: wrap; gap: 10px; }
 .menu .dove { font-size: 19px; }
 @media (orientation: landscape) { .menu { grid-template: auto 1fr auto / minmax(300px, 46%) 1fr; } .menu .logo { grid-area: 1 / 1; width: min(42vw, 84vh, 560px); } .menu .azioni { grid-area: 3 / 1; } .menu .su { grid-area: 1 / 2; justify-self: end; align-self: start; } }
+@media (max-height: 430px) { .menu { padding-block: calc(8px + var(--st)) calc(10px + var(--sb)); grid-template-columns: minmax(300px, 62%) 1fr; } .menu .logo { width: min(36vw, 62vh); } .menu .azioni { gap: 8px; } .menu .voci { flex-wrap: nowrap; gap: 8px; } .menu .voci .b { padding: 6px 10px; font-size: 16px; min-height: 40px; } }
 @media (orientation: portrait) { .menu { grid-template-rows: auto auto 1fr auto; } .menu .logo { justify-self: center; } .menu .azioni { grid-row: 4; align-items: center; text-align: center; } .menu .voci { justify-content: center; } .menu .su { grid-row: 1; justify-self: end; } }
 .su { display: flex; gap: 10px; align-items: center; }
 
@@ -68,6 +69,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .livello .piccolo { font-size: 15px; line-height: 1.15; }
 .becchi { display: inline-flex; gap: 3px; margin-top: 3px; }
 .livello .becchi canvas { width: 28px; height: 28px; }
+@media (min-width: 900px) and (min-height: 600px) { .livelli { gap: 22px; max-width: 1320px; margin-inline: auto; padding-top: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); } .livello { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 16px 14px 14px; gap: 8px; align-content: start; } .livello > canvas { width: min(196px, 24vh); height: auto; } .livello b { font-size: 24px; padding: 0; } .livello .scritte { justify-items: center; } }
 @media (hover: hover) { .livello:not(.chiuso):hover { transform: rotate(-.8deg) scale(1.015); background: #fff8d8; } }
 
 /* ---- armadio */
@@ -116,6 +118,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .combo .mm { font-size: 16px; color: var(--grigio); }
 .opz { display: grid; gap: 14px; }
 .opz > :is(div, label):not(.ultime) { display: grid; grid-template-columns: minmax(118px, 230px) 1fr; gap: 12px; align-items: center; }
+@media (max-width: 560px) { .opz > :is(div, label):not(.ultime) { grid-template-columns: minmax(0, 1fr); gap: 5px; } .opz > label { grid-template-columns: 90px 1fr !important; } .opz .riga { gap: 8px; } .opz .b { padding: 6px 11px; } }
 .opz small { display: block; color: var(--grigio); font-size: 15px; line-height: 1.15; }
 .b.rosso { background: var(--rosso); color: #fff; }
 .cancella { display: grid; gap: 8px; padding-top: 10px; justify-items: start; }

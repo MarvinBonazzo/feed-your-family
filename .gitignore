@@ -7,6 +7,7 @@ node_modules/
 
 # Build e risultati dei test
 dist/
+classifica-locale.sqlite*
 test-results/
 playwright-report/
 prove/

@@ -8,7 +8,7 @@ import { TEMI } from '../vista/temi';
 import { Foglio } from '../vista/mondo/foglio';
 import { suono } from '../audio/suono';
 import { con, lingua, numero, t, type Lingua } from '../testi';
-import { controllaNome, pulisciNome, NOME_MAX, type Voce } from '../classifica/regole';
+import { controllaNome, posto, pulisciNome, NOME_MAX, type Voce } from '../classifica/regole';
 import { bottone, el, iconcina } from './base';
 import { gettoneFatto, piccolo, potere, vermino, vola } from './icone';
 import { logo } from './logo';
@@ -20,7 +20,7 @@ export interface Risultato {
   carica: ((nick: string) => Promise<{ ok: boolean; testo: string }>) | null;
 }
 export type Quadro = 'menu' | 'negozio' | 'nido' | 'pieno' | '';
-export interface Lista { voci: readonly Voce[]; mie: ReadonlySet<string>; risposte: number; soloQui: boolean }
+export interface Lista { voci: readonly Voce[]; mie: ReadonlySet<string>; risposte: number; soloQui: boolean; sopra: number }
 export interface Palcoscenico {
   gioca(id: CorsaId): void;
   riprova(): void;
@@ -106,7 +106,7 @@ export class Schermi {
     const carta = (id: CorsaId, i: number): HTMLElement => {
       const si = aperto(id, ORDINE), r = dati.record[id], c = el('canvas', { width: 264, height: 190, 'aria-hidden': 'true' }), x = c.getContext('2d')!, n = dati.sfamati[id] ?? 0;
       if (id === 'infinita') { const f = new Foglio(x, 139, 190, 3, 8, () => ''); f.m([18, 50, 32, 24, 54, 38, 70, 52, 88, 74, 112, 62, 120, 44, 106, 26, 86, 34, 70, 52, 52, 72, 32, 76, 18, 50], { w: 2.4 }); vola(f, 70, 48, 0.42); }
-      else { const tema = TEMI[id], g = tema.gag[tema.copertina ?? 0], k = Math.min(252 / g.w, 180 / g.h), h = g.h * k; x.translate((264 - g.w * k) / 2, (190 - h) / 2); g.disegna(new Foglio(x, (100 * g.w) / g.h, h, Math.min(g.h, 3.4), i * 31 + 3, (q) => tema.parole[lingua()][q] ?? q)); }
+      else setTimeout(() => { const tema = TEMI[id], g = tema.gag[tema.copertina ?? 0], k = Math.min(252 / g.w, 180 / g.h), h = g.h * k; x.translate((264 - g.w * k) / 2, (190 - h) / 2); g.disegna(new Foglio(x, (100 * g.w) / g.h, h, Math.min(g.h, 3.4), i * 31 + 3, (q) => tema.parole[lingua()][q] ?? q)); }, i * 24);
       return el('button', { c: `livello ${si ? '' : 'chiuso'}`, type: 'button', disabled: !si, onclick: () => { suono.sveglia(); suono.fai('tocco', 0.7); this.p.gioca(id); } }, c,
         el('span', { c: 'scritte' }, el('b', {}, `${id === 'infinita' ? '∞' : i + 1}. ${T.corse[id][0]}`), el('span', { c: 'piccolo' }, si ? T.corse[id][1] : id === 'infinita' ? T.menu.infinitaChiusa : T.menu.chiuso),
           si ? el('span', { c: 'piccolo' }, r ? `${T.menu.record}: ${numero(r.punti)}` : T.menu.mai) : null,
@@ -160,12 +160,12 @@ export class Schermi {
     corpo.append(nota);
     this.metti('classifica', torna, el('div', { c: 'pieno' }, this.testata(C.titolo, torna), schede, corpo));
     schede.querySelector('[aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-    const riga = (v: Voce, i: number, mie: ReadonlySet<string>): HTMLElement => el('tr', { c: mie.has(v.id) ? 'io' : '' }, el('td', {}, i + 1), el('td', {}, v.nome), el('td', {}, numero(v.punti)), el('td', {}, numero(v.vermi)), el('td', {}, v.combo));
+    const riga = (v: Voce, i: number, l: Lista): HTMLElement => el('tr', { c: l.mie.has(v.id) ? 'io' : '' }, el('td', {}, posto(l, i)), el('td', {}, v.nome), el('td', {}, numero(v.punti)), el('td', {}, numero(v.vermi)), el('td', {}, v.combo));
     const disegna = (l: Lista): void => {
       if (giro !== this.giro || !corpo.isConnected || !l.voci.length) return;
       const n = l.voci.findIndex((v) => l.mie.has(v.id));
-      corpo.replaceChildren(el('div', { c: 'stretto' }, l.soloQui ? el('p', { c: 'piccolo' }, C.soloQui) : null, n >= 0 ? el('p', { c: 'posto' }, `${C.tuo}: `, el('span', { c: 'evidenzia grosso' }, `${n + 1}°`)) : null,
-        el('table', { c: 'tabella' }, el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', {}, C.nick), el('th', {}, C.punti), el('th', {}, C.vermi), el('th', {}, C.combo))), el('tbody', {}, ...l.voci.slice(0, 100).map((v, i) => riga(v, i, l.mie)), n >= 100 ? riga(l.voci[n], n, l.mie) : null)),
+      corpo.replaceChildren(el('div', { c: 'stretto' }, l.soloQui ? el('p', { c: 'piccolo' }, C.soloQui) : null, n >= 0 ? el('p', { c: 'posto' }, `${C.tuo}: `, el('span', { c: 'evidenzia grosso' }, `${posto(l, n)}°`)) : null,
+        el('table', { c: 'tabella' }, el('thead', {}, el('tr', {}, el('th', {}, ''), el('th', {}, C.nick), el('th', {}, C.punti), el('th', {}, C.vermi), el('th', {}, C.combo))), el('tbody', {}, ...l.voci.slice(0, 100).map((v, i) => riga(v, i, l)), n >= 100 ? riga(l.voci[n], n, l) : null)),
         n >= 0 ? this.cancellazione() : null));
     };
     const l = await this.p.classifica(id, disegna);

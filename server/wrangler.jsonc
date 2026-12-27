@@ -1,0 +1,13 @@
+{
+  // Server della classifica: Cloudflare Workers + D1. `database_id` lo scrive PUBBLICA.bat: non è un segreto.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "feed-your-family",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "observability": { "enabled": false },
+  "d1_databases": [{ "binding": "DB", "database_name": "feed-your-family", "database_id": "da-creare" }],
+  "ratelimits": [{ "name": "FRENO", "namespace_id": "7301", "simple": { "limit": 30, "period": 60 } }]
+}

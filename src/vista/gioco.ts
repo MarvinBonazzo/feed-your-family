@@ -169,9 +169,10 @@ export class VistaVolo {
     this.nido.inizia(); this.casa(p, s, dt, ora);
     if (c.stato === 'nido') { /* ci pensa la scena del nido */ }
     else if (c.stato === 'perso') { this.tPerso += dt; via.matrice(s, p.x, QUOTA, this.M); eroe.palla(tratti, this.M, this.tPerso); }
+    else if (this.vetrina === 'nido') { /* si guarda la casa, non chi vola */ }
     else if (c.salvo <= 0 || c.finito || Math.floor(c.salvo * 13) % 2 === 0) { via.matrice(s, p.x, QUOTA, this.M); eroe.disegna(tratti, this.M, this.t); }
     else eroe.disegna(tratti, via.matrice(s, p.x, QUOTA, this.M), this.t, { alfa: 0.28 });
-    if (c.stato !== 'nido' && c.stato !== 'perso') this.vestito(p, s, dt);
+    if (c.stato !== 'nido' && c.stato !== 'perso' && this.vetrina !== 'nido') this.vestito(p, s, dt);
     this.nido.fine();
     becchi.push([...eroe.misure.petto] as [number, number, number]);
     const n = EFFETTI.stormo(c.gradi);
@@ -218,7 +219,7 @@ export class VistaVolo {
     this.tNido += dt; this.piccoliOra = c.piccoli;
     nido.pranzo(a, f.lungo + L, this.daCasa, { t: this.tNido, piccoli: c.piccoli, dt }, this.t, this.quadro, tratti, eroe, this.vermi, this.festa, () => { const g = this.ago.prendi(tratti, eroe, this.t); for (const q of this.cucito.pezzi) q.cuci!(g); });
     // l'obiettivo si avvicina e gira appena attorno
-    const k = Math.min(1, this.tNido / 1.5), e = k * k * (3 - 2 * k), stretto = palco.camera.aspect < 0.9, g = Math.sin(this.t * 0.22) * 0.55, su = POSTI[a].su, [ox, oy, oz] = nido.punto(g * 0.6, su + 1.0, stretto ? 13.2 : 9.4), [mx, my, mz] = nido.punto(0, su + (stretto ? -1.7 : -0.55), 0), o = this.occhio.occhio, q = this.occhio.mira, w = (x: number, y: number): number => x + (y - x) * e;
+    const k = Math.min(1, this.tNido / 1.5), e = k * k * (3 - 2 * k), stretto = palco.camera.aspect < 0.9, g = Math.sin(this.t * 0.22) * 0.55, su = POSTI[a].su, [ox, oy, oz] = nido.punto(g * 0.6, su + 1.0, stretto ? 15.4 : 9.4), [mx, my, mz] = nido.punto(0, su + (stretto ? -1.7 : -0.55), 0), o = this.occhio.occhio, q = this.occhio.mira, w = (x: number, y: number): number => x + (y - x) * e;
     this.occhio.ferma(w(o.x, ox), w(o.y, oy), w(o.z, oz), w(q.x, mx), w(q.y, my), w(q.z, mz), w(palco.camera.fov, stretto ? 50 : 44));
   }
   /** il forziere si è aperto? */
