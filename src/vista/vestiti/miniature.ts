@@ -41,6 +41,7 @@ function testa(t: CanvasRenderingContext2D, L: number, c: CapoVestito, s: Sesso)
   for (const l of [-1, 1]) p.pieno(p.giro(cx + l * R * 0.34, cy + R * 0.05, R * 0.1, R * 0.14), N);
   p.linea([[cx - R * 0.17, cy + R * 0.44], [cx + R * 0.17, cy + R * 0.44]]);
   c.testa?.(a);
+  if (c.visiera) { p.pieno(p.giro(cx, cy + R * 0.02, R * 0.98, R * 0.8), '#cfe9f7'); p.tondo(cx, cy + R * 0.02, R * 0.98, R * 0.8, { w: R * 0.11 }); for (const l of [-1, 1]) p.pieno(p.giro(cx + l * R * 0.3, cy, R * 0.09, R * 0.13), N); p.linea([[cx - R * 0.15, cy + R * 0.34], [cx + R * 0.15, cy + R * 0.34]]); p.arco(cx, cy, R * 0.74, R * 0.58, 3.5, 4.3, { w: R * 0.12, c: '#ffffff' }); }
   c.viso?.(a);
 }
 export function miniatura(c: CapoVestito, s: Sesso, L = 144): HTMLCanvasElement {
@@ -56,7 +57,7 @@ export function miniatura(c: CapoVestito, s: Sesso, L = 144): HTMLCanvasElement 
     // la stoffa vera dentro alla sua sagoma
     let tela: HTMLCanvasElement | null = null; const vuole = c.schiena === 'mantello' ? 'mantello' : 'extra', W = 256, H = vuole === 'mantello' ? 288 : 256, d: Dipinge = (z, come) => { if (z !== vuole) return; tela = document.createElement('canvas'); tela.width = W; tela.height = H; come(new Penna(tela.getContext('2d')!, 9, 6), W, H); };
     c.dipingi?.(d);
-    const p = new Penna(t, 5, L * 0.035, N, 1), S: Record<string, P[][]> = { zaino: [[[0.26, 0.16], [0.74, 0.16], [0.82, 0.5], [0.8, 0.88], [0.2, 0.88], [0.18, 0.5]]], mantello: [[[0.36, 0.1], [0.64, 0.1], [0.88, 0.88], [0.62, 0.82], [0.5, 0.9], [0.38, 0.82], [0.12, 0.88]]], ali: [[[0.48, 0.42], [0.36, 0.2], [0.14, 0.18], [0.03, 0.5], [0.12, 0.8], [0.34, 0.7]], [[0.52, 0.42], [0.64, 0.2], [0.86, 0.18], [0.97, 0.5], [0.88, 0.8], [0.66, 0.7]]], chitarra: [[[0.3, 0.92], [0.12, 0.76], [0.2, 0.56], [0.34, 0.52], [0.4, 0.36], [0.56, 0.44], [0.6, 0.62], [0.48, 0.68], [0.46, 0.86]]] };
+    const p = new Penna(t, 5, L * 0.035, N, 1), S: Record<string, P[][]> = { zaino: [[[0.26, 0.16], [0.74, 0.16], [0.82, 0.5], [0.8, 0.88], [0.2, 0.88], [0.18, 0.5]]], mantello: [[[0.36, 0.1], [0.64, 0.1], [0.88, 0.88], [0.62, 0.82], [0.5, 0.9], [0.38, 0.82], [0.12, 0.88]]], ali: [[[0.49, 0.4], [0.38, 0.16], [0.2, 0.06], [0.05, 0.1], [0.12, 0.28], [0.02, 0.34], [0.12, 0.5], [0.06, 0.6], [0.19, 0.7], [0.18, 0.84], [0.34, 0.82], [0.49, 0.6]], [[0.51, 0.4], [0.62, 0.16], [0.8, 0.06], [0.95, 0.1], [0.88, 0.28], [0.98, 0.34], [0.88, 0.5], [0.94, 0.6], [0.81, 0.7], [0.82, 0.84], [0.66, 0.82], [0.51, 0.6]]], chitarra: [[[0.3, 0.92], [0.12, 0.76], [0.2, 0.56], [0.34, 0.52], [0.4, 0.36], [0.56, 0.44], [0.6, 0.62], [0.48, 0.68], [0.46, 0.86]]] };
     if (c.schiena === 'chitarra') p.linea([[0.5 * L, 0.46 * L], [0.88 * L, 0.08 * L]], { w: L * 0.11 }).linea([[0.5 * L, 0.46 * L], [0.88 * L, 0.08 * L]], { w: L * 0.05, c: '#6b4226' });
     for (const g of S[c.schiena]) { const q = g.map(([x, y]) => [x * L, y * L] as P), v = p.curva(q, true), xs = q.map((a) => a[0]), ys = q.map((a) => a[1]), x0 = Math.min(...xs) - 4, y0 = Math.min(...ys) - 4; t.save(); t.beginPath(); v.forEach((a, i) => (i ? t.lineTo(...(a as [number, number])) : t.moveTo(...(a as [number, number])))); t.clip(); if (tela) t.drawImage(tela, x0, y0, Math.max(...xs) - x0 + 4, Math.max(...ys) - y0 + 4); t.restore(); p.morbida(q, { chiuso: true }); }
   }

@@ -206,12 +206,24 @@ export class Omino {
       }
       const piede: V[] = [mix(cav, [cav[0] * 2 - pun[0], cav[1] * 2 - pun[1], cav[2] * 2 - pun[2]], 0.28), mix(cav, pun, 0.45), mix(cav, pun, 1.02)];
       // visto di punta un piede piatto sparisce: si disegna il tallone, mai più corto di così
-      const lp = Math.hypot(piede[2][0] - piede[0][0], piede[2][1] - piede[0][1]), corto = Math.max(0, 1 - lp / 0.17);
-      if (corto > 0) for (let i = 0; i < 3; i++) { piede[i][0] += (cav[0] - piede[i][0]) * corto; piede[i][1] += (cav[1] - 0.075 + i * 0.065 - piede[i][1]) * corto; }
+      const lp = Math.hypot(piede[2][0] - piede[0][0], piede[2][1] - piede[0][1]), corto = Math.min(1, Math.max(0, 1 - lp / 0.17) * 1.8), incontro = pun[2] > cav[2];
+      if (corto > 0) for (let i = 0; i < 3; i++) { piede[i][0] += (cav[0] - piede[i][0]) * corto; piede[i][1] += (cav[1] + (incontro ? 0.03 - i * 0.05 : i * 0.065 - 0.075) - piede[i][1]) * corto; if (incontro) piede[i][0] += (pun[0] - cav[0]) * corto * i * 0.4; }
       if (f.scarpa) {
         const s = f.scarpa;
         if (s.alta > 0.02) this.stoffa([mix(cav, gin, s.alta / MISURE.stinco), mix(cav, gin, 0.02)], () => s.largo * 1.02, ZONE.scarpaSu, seme + 3, { orloGiu: false, bias: 0.03 });
-        if (s.suola > 0.01) this.linea(piede.map((p) => [p[0], p[1] - s.suola, p[2]] as V), s.largo * 0.92, tinta(s.colSuola), seme + 5, true);
+        if (s.suola > 0.01) {
+          // di punta o di tallone la suola è solo una striscia in basso
+          const q = piede[0][1] < piede[2][1] ? piede[0] : piede[2], y = q[1] - s.suola * 0.3, x = q[0], d = s.largo * 0.46;
+          this.linea(corto > 0.3 ? [[x - d, y, cav[2]], [x, y, cav[2]], [x + d, y, cav[2]]] : piede.map((p) => [p[0], p[1] - s.suola, p[2]] as V), corto > 0.3 ? 0.014 + s.suola * 0.6 : s.largo * 0.92, tinta(s.colSuola), seme + 5, true);
+        }
+        const M = s.modello, T = tinta(s.tinta ?? '#ffd23f'), su = (k: number, y: number): V => { const p = corto > 0.3 ? mix(piede[0], piede[2], Math.max(0, Math.min(1, incontro ? k : 1 - k))) : mix(cav, pun, k); return [p[0], p[1] + y, p[2]]; }, pal = (p: V, r: number, c: V): void => { this.disco(Omino.verso(p, -0.042), r + 0.012, NERO, undefined, 14); this.disco(Omino.verso(p, -0.046), r, c, undefined, 12); };
+        if (M === 'ciabatta') { this.linea([cav, mix(cav, pun, 1)], LINEA * 0.95, NERO, seme + 2); this.linea([su(0.15, 0.045), su(0.5, 0.035), su(0.95, -0.005)].map((p) => Omino.verso(p, -0.03)), 0.022, T, seme + 6, true); continue; }
+        if (M === 'rotelle') { if (corto > 0.3) for (const d of [-0.035, 0.035]) { const p = su(incontro ? 1 : 0, -0.035); pal([p[0] + d, p[1], p[2]], 0.026, T); } else for (const k of [-0.05, 0.85]) pal(su(k, -0.075), 0.034, T); }
+        if (M === 'zeppa') [['#2f9a5f', 0.052], ['#ffd23f', 0.025]].forEach(([c, y], i) => this.linea((corto > 0.3 ? [-1, 0, 1].map((d) => { const p = su(incontro ? 1 : 0, 0.01); return [p[0] + d * s.largo * 0.42, p[1], p[2]] as V; }) : piede).map((p) => Omino.verso([p[0], p[1] - (y as number), p[2]], -0.01 - i * 0.004)), 0.03, tinta(c as string), seme + 7 + i, true));
+        if (M === 'coniglio') for (const d of [-0.028, 0.028]) this.linea([su(0.7, 0.03), [su(0.6, 0.13)[0] + d, su(0.6, 0.13)[1], su(0.6, 0.13)[2]] as V].map((p) => Omino.verso(p, -0.036)), 0.03, d < 0 ? BIANCO : T, seme + 8, true);
+        if (M === 'unicorno') this.linea([su(0.75, 0.03), su(1.05, 0.15)].map((p) => Omino.verso(p, -0.036)), 0.035, T, seme + 8, true, 0.15);
+        if (M === 'clown') pal(su(1.12, corto > 0.3 ? 0.03 : 0.01), corto > 0.3 ? 0.055 : 0.07, T);
+        if (M === 'cowboy') pal(su(-0.32, 0.03), 0.016, T);
         this.stoffa(this.morbida(piede, 3), (u) => s.largo * (0.78 + 0.5 * Math.sin(Math.min(1, u * 1.05) * Math.PI)), ZONE.scarpa, seme + 4, { bias: 0.034 });
       } else this.linea([cav, mix(cav, pun, 1)], LINEA * 0.95, NERO, seme + 2);
     }

@@ -70,6 +70,12 @@ def pulito(o):
     return len(v0) - len(via)
 print('VERTICI', {o.name: pulito(o) for o in pezzi})
 
+if R.get('cappello'):
+    # sotto al cappello i capelli non servono, e bucherebbero la paglia
+    hat = next(o for o in pezzi if R['cappello'] in fonte(o)); base_h = min(v.co.z for v in hat.data.vertices) + .025
+    for o in pezzi:
+        if R['capelli'] and R['capelli'] in fonte(o):
+            bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > base_h], context='VERTS'); bm.to_mesh(o.data); bm.free(); print('SOTTO AL CAPPELLO', len(o.data.vertices))
 # ------------------------------------------------------------ colori: ogni pezzo ha il suo posto su un foglio 2048 (pieno) o 1024 (ritagliato)
 def mappe(mhmat):
     d = os.path.dirname(mhmat); r = {}
@@ -120,7 +126,10 @@ def foglio(voci, W, posto):
         else: a = np.ones((h, w, 4), np.float32); a[..., :3] = [float(z) for z in m.get('diffuseColor', '.6 .6 .6').split()[:3]]
         t = R.get('tinte', {}).get(v['nome'])
         if t: a[..., :3] = np.clip(a[..., :3] * np.array(t, np.float32), 0, .94)
+        g = R.get('tinge', {}).get(v['nome'])
+        if g: q = a[..., :3] @ np.array([.3, .59, .11], np.float32); a[..., :3] = np.clip(np.array(g, np.float32) * (np.clip(q / max(1e-3, float(np.median(q))), .72, 1.25))[..., None], 0, .94) # una tinta sola: la trama resta, le macchie no
         if v['tipo'] == 'stoffa' and m.get('aomapTexture'): ao = leggi(m['aomapTexture'], w, h, True)[..., :1]; a[..., :3] *= .45 + .55 * ao
+        if v['nome'] in PELOSI: a[..., 3] = np.clip(a[..., 3] * 1.7, 0, 1)
         if v['tipo'] == 'ciglia': a[..., 3] = np.clip(a[..., 3] * 1.9, 0, 1)
         lum = a[..., :3] @ np.array([.3, .59, .11], np.float32)
         if m.get('normalmapTexture'): n = leggi(m['normalmapTexture'], w, h, True)
@@ -181,12 +190,19 @@ for t in ('OPTIX', 'CUDA'):
         sc.cycles.device = 'GPU'; break
     except Exception: pass
 w = bpy.data.worlds.new('w'); sc.world = w
-def cuoci(o, W):
+def cuoci(o, W, lontano=.25):
     im = bpy.data.images.new('ao', W, W); im.colorspace_settings.name = 'Non-Color'; nt = o.data.materials[0].node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; nt.nodes.active = n
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
-    w.light_settings.distance = .25; bpy.ops.object.bake(type='AO', margin=6); a = np.empty(W * W * 4, np.float32); im.pixels.foreach_get(a); nt.nodes.remove(n); return a.reshape(W, W, 4)[..., 0]
+    w.light_settings.distance = lontano; bpy.ops.object.bake(type='AO', margin=6); a = np.empty(W * W * 4, np.float32); im.pixels.foreach_get(a); nt.nodes.remove(n); return a.reshape(W, W, 4)[..., 0]
 if taglio: taglio.hide_render = True
 ao = cuoci(pieno, 1024); ao2 = np.clip(np.repeat(np.repeat(ao, 2, 0), 2, 1), 0, 1); col, nor, orm = fp
+if taglio:
+    # sotto ai capelli, ai baffi e alla barba la pelle prende il loro colore, e sfuma: niente attaccatura tagliata con le forbici
+    senza = cuoci(pieno, 1024, .012); taglio.hide_render = False; con = cuoci(pieno, 1024, .012); taglio.hide_render = True
+    f = np.clip((senza - con) / .55, 0, 1)
+    for ax in (0, 1): f = (np.roll(f, 1, ax) + f + np.roll(f, -1, ax)) / 3
+    f = np.repeat(np.repeat(f, 2, 0), 2, 1)[:1024, :1024, None]; t = ft[0]; pel = t[..., 3] > .5; tinta = np.median(t[pel][:, :3], 0) * .85 if pel.any() else np.array([.1, .08, .07])
+    col[:1024, :1024, :3] = col[:1024, :1024, :3] * (1 - f * .45) + tinta * f * .45
 orm[..., 0] = ao2; col[..., :3] *= (.62 + .38 * ao2)[..., None]; col[..., 3] = 1
 salva(col, 'colore'); salva(nor, 'rilievo', False); salva(orm, 'orm', False)
 if ft:

@@ -22,8 +22,12 @@ export interface Forme {
   gamba?: { su: number; giu: number; lunga: number };
   bacino?: { largo: number; su: number; giu: number };
   gonna?: { lunga: number; svasa: number };
-  scarpa?: { largo: number; alta: number; suola: number; colSuola: string };
+  /** `modello`: la sagoma, quando non è una scarpa qualunque; `tinta`: laccetti, orecchie, ruote */
+  scarpa?: { largo: number; alta: number; suola: number; colSuola: string; modello?: Modello; tinta?: string };
+  /** orlo che fa capire la stoffa: ciuffi di pelo o salsicciotti di piuma */
+  bordo?: 'pelo' | 'gonfio';
 }
+export type Modello = 'ciabatta' | 'ballerina' | 'zeppa' | 'rotelle' | 'cowboy' | 'clown' | 'coniglio' | 'unicorno' | 'stivale' | 'anfibio';
 export type Parte = 'cappello' | 'giacca' | 'maglia' | 'pantaloni' | 'scarpe' | 'mutande' | 'gadget';
 /** dove sta un gadget: se ne porta uno per posto */
 export type Posto = 'viso' | 'schiena' | 'scia' | 'passi' | 'festa';
@@ -36,6 +40,8 @@ export interface CapoVestito {
   dipingi?: (z: Dipinge) => void;
   /** cappelli */
   testa?: (a: Attrezzi) => void;
+  /** cappello che chiude tutta la testa: la faccia si vede dal vetro */
+  visiera?: boolean;
   /** gadget */
   posto?: Posto;
   viso?: (a: Attrezzi) => void;

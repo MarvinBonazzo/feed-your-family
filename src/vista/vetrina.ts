@@ -69,7 +69,7 @@ export class Vetrina {
       const f = alto ? 38 : 34, d = 2.25 / (Math.max(0.3, 1 - this.pannello.y) * 2 * Math.tan((f * Math.PI) / 360));
       this.oc.lerp(v.set(this.omini[chi].a.x, 1 + d * 0.09, Math.max(4.3, d)), k); this.mi.lerp(v.set(this.omini[chi].a.x, 0.96, 0), k); this.fov += (f - this.fov) * k;
     }
-    else { this.oc.lerp(v.set(0.4, 1.5, alto ? 5.6 : 4.9), k); this.mi.lerp(v.set(0, alto ? 1.0 : 1.12, 0), k); this.fov += ((alto ? 46 : 40) - this.fov) * k; }
+    else { this.oc.lerp(v.set(0.4, 1.5, alto ? 6.1 : 4.9), k); this.mi.lerp(v.set(0, alto ? 0.9 : 1.12, 0), k); this.fov += ((alto ? 46 : 40) - this.fov) * k; }
     this.sp.x += (this.pannello.x - this.sp.x) * k; this.sp.y += (this.pannello.y - this.sp.y) * k;
     cam.position.copy(this.oc); cam.up.set(0, 1, 0); cam.lookAt(this.mi); cam.fov = this.fov;
     cam.setViewOffset(palco.largo, palco.alto, this.sp.x * palco.largo * 0.5, this.sp.y * palco.alto * 0.5, palco.largo, palco.alto);

@@ -26,6 +26,14 @@ export const tinge = (c: string): Motivo => ({ p, w, h }) => tinta(p, w, h, c);
 export const righe = (c: string, passo = 30, l = 11, da = 14): Motivo => ({ p, w, h }) => { for (let y = da; y < h + 4; y += passo) p.linea([[-4, y], [w / 2, y + 2], [w + 4, y]], { w: l, c }); };
 export const strisce = (c: string, passo = 30, l = 9, da = 12): Motivo => ({ p, w, h }) => { for (let x = da; x < w; x += passo) p.linea([[x, -4], [x + 1, h + 4]], { w: l, c }); };
 export const quadri = (a: string, b: string, passo = 44): Motivo => (t) => { t.p.t.save(); t.p.t.globalAlpha = 0.55; righe(a, passo, passo * 0.4)(t); strisce(b, passo, passo * 0.4)(t); t.p.t.restore(); };
+/** stoffa scozzese: fasce larghe che si incrociano, e in mezzo i fili sottili */
+export const tartan = (fascia: string, filo: string, filo2: string): Motivo => ({ p, w, h }) => {
+  const n = 3, a = w / n, m = Math.max(2, Math.round(h / a)), b = h / m;
+  for (const v of [true, false]) for (let i = 0; i < (v ? n : m); i++) {
+    const s = v ? a : b, u = (i + 0.5) * s, L = (o: number, q: number, c: string, alfa: number): void => { p.linea(v ? [[u + o, 0], [u + o, h]] : [[0, u + o], [w, u + o]], { w: q, c, alfa, trema: 0.8 }); };
+    L(0, s * 0.42, fascia, 0.6); L(s * 0.5, 4.5, filo, 0.95); L(0, 3.5, filo2, 0.9);
+  }
+};
 /** semina un disegnino a righe sfalsate */
 export const semina = (f: (p: Penna, x: number, y: number, i: number) => void, passo = 46, da = 24): Motivo => ({ p, w, h }) => { let i = 0; for (let y = da, r = 0; y < h + 8; y += passo * 0.84, r++) for (let x = (r % 2 ? passo * 0.55 : passo * 0.1) + 6; x < w + 6; x += passo) f(p, x + (p.caso.n() - 0.5) * 7, y + (p.caso.n() - 0.5) * 7, i++); };
 export const cuore = (x: number, y: number, r: number): P[] => [[x, y + r], [x - r, y - r * 0.1], [x - r * 0.55, y - r * 0.8], [x, y - r * 0.3], [x + r * 0.55, y - r * 0.8], [x + r, y - r * 0.1]];

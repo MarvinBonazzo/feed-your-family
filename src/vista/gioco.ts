@@ -14,6 +14,7 @@ import { xDi } from '../gioco/regole';
 import { livello } from '../gioco/livelli';
 import type { Aspetto } from './vestiti/atlante';
 import type { Luce } from './cose/materia';
+import { Bordi } from './mondo/bordi';
 import { Regia, SALUTA, type Esito } from './regia';
 import { Schizzi } from './schizzi';
 import { Attore } from './moto/attore';
@@ -39,6 +40,7 @@ export class VistaCorsa {
   suona: (n: string) => void = () => {};
   readonly terra: Terra;
   readonly cartelli: Cartelli;
+  private bordi: Bordi;
   origine = 0;
   private quadro = 0;
   private tq = 0;
@@ -51,10 +53,11 @@ export class VistaCorsa {
     const nebbia = (c: any): any => mix(c, vec3(carta.r, carta.g, carta.b), smoothstep(lontano * 0.5, lontano, length(positionWorld.xz.sub(cameraPosition.xz))));
     this.terra = new Terra(tema, nebbia, q.anisotropia, q.ombre > 0);
     this.cartelli = new Cartelli(tema, q.gag, (k) => tema.parole[lingua][k] ?? k, seme, lontano, (m) => this.aperte(m, L.corsie));
+    this.bordi = new Bordi(tema.id, lontano, (m) => this.aperte(m, L.corsie), q.id === 'bassa' ? 18 : 34);
     this.eroe = new Omino(eroe);
     this.amata = new Omino(amata);
     this.amata.visibile = false;
-    this.radice.add(this.terra.mesh, this.terra.ombra, this.cartelli.cielo, this.cartelli.mesh, this.cose.gruppo, this.eroe.mesh, this.amata.mesh, this.schizzi.mesh);
+    this.radice.add(this.terra.mesh, this.terra.ombra, this.cartelli.cielo, this.cartelli.mesh, this.bordi.gruppo, this.cose.gruppo, this.eroe.mesh, this.amata.mesh, this.schizzi.mesh);
     palco.scena.add(this.radice);
   }
   private aperte(m: number, cc: readonly (readonly [number, number, number])[]): readonly [number, number] { let r = cc[0]; for (const c of cc) if (m >= c[0] - 4) r = c; return [r[1], r[2]]; }
@@ -92,6 +95,7 @@ export class VistaCorsa {
     const qui = L.corsie[k], poi = L.corsie[Math.min(k + 1, L.corsie.length - 1)];
     this.terra.aggiorna(palco.camera.position.x, -s, this.quadro % 5, [qui[1], qui[2]], [poi[1], poi[2]], k + 1 < L.corsie.length ? -(poi[0] - o) : -1e6);
     this.cartelli.aggiorna(p.s, o, palco.camera.position.x, this.quadro, dt);
+    this.bordi.aggiorna(p.s, o, this.quadro, palco.corsa.value);
     const r = this.regia, amata = this.aspetta;
     this.cartelli.festa.value = r?.mondo ?? 0;
     this.cose.piedi = r ? [[r.E.x, r.E.z, r.E.y]] : [[p.x, -s, p.y]];
@@ -127,5 +131,5 @@ export class VistaCorsa {
     g.position.set(p.x, p.y + y, -s);
     this.cose.volanti.lancia(g, new THREE.Vector3(d * (1.6 + Math.random()), 5.6, -v * 0.62), new THREE.Vector3(1.5, 2 * d, 5 * d), 0.12, 2.6, 0.8);
   }
-  libera(): void { this.palco.scena.remove(this.radice); this.terra.libera(); this.cartelli.libera(); this.eroe.libera(); this.amata.libera(); this.radice.remove(this.cose.gruppo); }
+  libera(): void { this.palco.scena.remove(this.radice); this.terra.libera(); this.bordi.libera(); this.cartelli.libera(); this.eroe.libera(); this.amata.libera(); this.radice.remove(this.cose.gruppo); }
 }

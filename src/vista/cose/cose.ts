@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import type { Partita } from '../../app/partita';
 import { CAPI, LARGA, TIPI, avantiDi, corsieDi, latoDi, xDi, type Capo, type Ostacolo, type TipoId } from '../../gioco/regole';
 import { livello, type CorsaId } from '../../gioco/livelli';
-import { Persona, persona, type PersonaId } from './gente';
+import { type Faccia, Persona, persona, type PersonaId } from './gente';
 import { Copia, oggetto, striscione, type Oggetto } from './oggetti';
 import { Segni } from './segni';
 import { Volanti } from './volanti';
@@ -15,6 +15,8 @@ const MODELLI: Partial<Record<TipoId, readonly string[]>> = {
 };
 const GENTE: Partial<Record<TipoId, readonly PersonaId[]>> = { cameriere: ['cameriere', 'cameriera'], invitata: ['invitata', 'zia', 'zio'], corridore: ['corridrice', 'corridore'], traslocatore: ['traslocatore', 'traslocatrice'], distratto: ['distratto', 'distratta'] };
 const LANCIATORI: readonly PersonaId[] = ['nonna', 'capo', 'fattore'];
+/** con che faccia vanno in giro finché non arriva qualcuno di corsa */
+const UMORE: Partial<Record<PersonaId, Partial<Record<Faccia, number>>>> = { cameriere: { sorriso: 0.45 }, cameriera: { sorriso: 0.6 }, invitata: { sorriso: 0.7 }, zia: { rabbia: 0.5 }, zio: { sorriso: 0.55 }, corridrice: { rabbia: 0.25, spavento: 0.12 }, corridore: { spavento: 0.3 }, traslocatore: { rabbia: 0.35 }, traslocatrice: { rabbia: 0.3 }, distratto: { sorriso: 0.35 }, distratta: { sorriso: 0.5 } };
 const PORTA: Partial<Record<PersonaId, string>> = { cameriere: 'vassoio', cameriera: 'vassoio', distratto: 'telefono', distratta: 'telefono', invitata: 'calice', zio: 'calice', traslocatore: 'scatola', traslocatrice: 'scatola' };
 /** cosa si lancia, livello per livello */
 const PROIETTILI: Record<CorsaId, readonly string[]> = {
@@ -107,7 +109,7 @@ export class Cose {
     else if (t.classe === 'persona') {
       const p = scegli(GENTE[o.tipo]!), q = this.chiama(p);
       w.gente.push(q);
-      q.viso(p === 'invitata' ? { sorriso: 0.7 } : p === 'zia' ? { rabbia: 0.5 } : {});
+      q.viso(UMORE[p] ?? {});
       w.attrezzo = PORTA[p] ?? '';
     } else if (t.classe === 'lancio') {
       w.gente.push(this.chiama(scegli(LANCIATORI)));

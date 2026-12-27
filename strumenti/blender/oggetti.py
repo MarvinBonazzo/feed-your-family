@@ -112,6 +112,11 @@ def da(nome, w=None, d=None, h=None, rot=0, pos=(0, 0, 0), k=None, tieni=None, f
         f = [v / g[i] for i, v in enumerate(vuole) if v]; m = sum(f) / len(f) if f else 1; s = [vuole[i] / g[i] if vuole[i] else m for i in range(3)]
     c = Vector(((a[0] + b[0]) / 2, a[1] if fronte else (a[1] + b[1]) / 2, a[2])); M = Matrix.Translation(pos) @ Matrix.Diagonal((*s, 1)) @ Matrix.Translation(-c)
     for o in mm: o.data.transform(M); o.data.update()
+    if 'clock' in nome:
+        # il vetro del quadrante, cotto in un foglio solo, diventerebbe nero: si toglie e si vedono le lancette
+        for o in mm:
+            v = [i for i, m in enumerate(o.data.materials) if m and 'glass' in m.name.lower()]
+            if v: bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in v], context='FACES'); bm.to_mesh(o.data); bm.free()
     return mm
 
 # ------------------------------------------------------------ le cose. Ognuna: (oggetti, lato del foglio, triangoli)

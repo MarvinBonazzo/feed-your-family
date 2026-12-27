@@ -40,7 +40,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .testata h2 { flex: 1; min-width: 0; }
 .scorre { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding: 4px 2px 18px; scrollbar-width: thin; scrollbar-color: var(--grigio) transparent; }
 .stretto { width: min(760px, 100%); margin-inline: auto; }
-.soldi { display: inline-flex; align-items: center; gap: 6px; font: 400 20px/1 Pennarello, cursive; white-space: nowrap; }
+.soldi { display: inline-flex; align-items: center; gap: 6px; font: 400 20px/1 Pennarello, cursive; white-space: nowrap; background: rgb(253 252 248 / .88); padding: 4px 10px; border-radius: var(--storto); }
 .soldi canvas { width: 26px; height: 26px; }
 .riga { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .piccolo { font-size: 16px; color: var(--grigio); }
