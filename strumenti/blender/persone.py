@@ -1,0 +1,229 @@
+"""Costruisce una persona: corpo, viso, abiti, espressioni, scheletro, movimenti. Un foglio solo di colore, uno di rilievo, uno di luce indiretta; tre livelli di dettaglio.
+blender --background --python persone.py -- <nome> <cartella>"""
+import bpy, bmesh, sys, os, re, json, importlib, gzip
+import numpy as np
+from mathutils import Vector
+QUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, QUI)
+import mocap; from cast import P, LANCIO, LITIGA, SALUTA
+NOME, FUORI = sys.argv[sys.argv.index('--') + 1:][:2]; FUORI = os.path.abspath(FUORI); R = P[NOME]; os.makedirs(FUORI, exist_ok=True)
+MOCAP = os.path.join(QUI, '..', '..', 'sorgenti_pesanti', 'mocap')
+for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+base = next(m for m in sys.modules if m.endswith('.mpfb') or m == 'mpfb')
+serv = lambda n, c: getattr(importlib.import_module(f'{base}.services.{n}'), c)
+HS, TS, CS = serv('humanservice', 'HumanService'), serv('targetservice', 'TargetService'), serv('clothesservice', 'ClothesService')
+DATI = os.path.join(serv('locationservice', 'LocationService').get_user_data())
+trova = lambda cart, n: next((f'{n}/{f}' for f in sorted(os.listdir(os.path.join(DATI, cart, n))) if f.endswith(('.mhclo', '.mhmat')) and (cart == 'skins') == f.endswith('.mhmat')), None)
+
+# ------------------------------------------------------------ corpo e abiti
+info = HS._create_default_human_info_dict(); info['name'] = NOME
+info['phenotype'].update(gender=1.0 if R['sesso'] == 'm' else 0.0, age=R['eta'], muscle=R['muscoli'], weight=R['peso'], height=R['alto'], proportions=.6)
+info['phenotype']['race'].update(asian=0.0, caucasian=0.0, african=0.0); info['phenotype']['race'][R['razza']] = 1.0
+extra = [R[k] for k in ('barba', 'baffi', 'occhiali', 'cappello') if R.get(k)]
+info.update(rig='game_engine', eyes='low-poly/low-poly.mhclo', eyebrows=trova('eyebrows', R['ciglia']), eyelashes='eyelashes01/eyelashes01.mhclo', teeth='teeth_base/teeth_base.mhclo', hair=trova('hair', R['capelli']) if R['capelli'] else '',
+            clothes=[trova('clothes', c) for c in R['vestiti'] + extra], skin_mhmat=trova('skins', R['pelle']), skin_material_type='GAMEENGINE', targets=[{'target': k, 'value': v} for k, v in R.get('forme', {}).items()])
+s = HS.get_default_deserialization_settings(); s.update(subdiv_levels=0, override_clothes_model='GAMEENGINE', override_eyes_model='GAMEENGINE')
+corpo = HS.deserialize_from_dict(info, s); arm = corpo.parent
+pezzi = [o for o in arm.children_recursive if o.type == 'MESH']; altri = [o for o in pezzi if o != corpo]
+fonte = lambda o: o.name.split('.', 1)[-1]
+print('PEZZI', [(o.name, fonte(o), len(o.data.vertices)) for o in pezzi])
+
+# ------------------------------------------------------------ espressioni: il viso si muove, e con lui ciglia, denti, barba
+FU = os.path.join(DATI, 'targets', 'faceunits')
+ESPR = {'spavento': {'jawOpen': .75, 'eyeWideLeft': 1, 'eyeWideRight': 1, 'browInnerUp': 1, 'browOuterUpLeft': .9, 'browOuterUpRight': .9, 'mouthStretchLeft': .4, 'mouthStretchRight': .4},
+        'rabbia': {'browDownLeft': 1, 'browDownRight': 1, 'noseSneerLeft': .7, 'noseSneerRight': .7, 'jawOpen': .4, 'mouthFrownLeft': .8, 'mouthFrownRight': .8, 'eyeSquintLeft': .5, 'eyeSquintRight': .5, 'mouthUpperUpLeft': .5, 'mouthUpperUpRight': .5},
+        'sorriso': {'mouthSmileLeft': .85, 'mouthSmileRight': .85, 'cheekSquintLeft': .6, 'cheekSquintRight': .6, 'mouthUpperUpLeft': .25, 'mouthUpperUpRight': .25},
+        'battito': {'eyeBlinkLeft': 1, 'eyeBlinkRight': 1}}
+def coord(o):
+    """dove sono adesso i vertici, forme comprese"""
+    k = o.data.shape_keys
+    if not k: v = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', v); return v.reshape(-1, 3)
+    n = o.shape_key_add(name='misura', from_mix=True); v = np.empty(len(o.data.vertices) * 3); n.data.foreach_get('co', v); o.shape_key_remove(n); return v.reshape(-1, 3)
+riposo = {o.name: coord(o) for o in pezzi}; mosse = {}
+unita = {}
+for e, q in ESPR.items():
+    for u in q:
+        if u not in unita: unita[u] = TS.load_target(corpo, os.path.join(FU, u + '.target'), weight=0.0, name='fu_' + u)
+    for u, w in q.items(): unita[u].value = w
+    for o in altri:
+        try: CS.fit_clothes_to_human(o, corpo, set_parent=False)
+        except Exception as ex: print('NON SEGUE', o.name, ex)
+    mosse[e] = {o.name: coord(o) for o in pezzi}
+    for u in q: unita[u].value = 0.0
+# togliere quello che e' nascosto sotto ai vestiti, poi rimettere le forme
+def pulito(o):
+    v0 = riposo[o.name]; via = set()
+    for m in list(o.modifiers):
+        if m.type == 'MASK':
+            g = o.vertex_groups.get(m.vertex_group)
+            if g:
+                dentro = {v.index for v in o.data.vertices if any(x.group == g.index and x.weight > m.threshold for x in v.groups)}
+                via |= dentro if m.invert_vertex_group else set(range(len(v0))) - dentro
+        if m.type != 'ARMATURE': o.modifiers.remove(m)
+    if o.data.shape_keys: o.shape_key_clear()
+    o.data.vertices.foreach_set('co', v0.ravel())
+    o.shape_key_add(name='Basis')
+    for e in ESPR:
+        k = o.shape_key_add(name=e); k.data.foreach_set('co', mosse[e][o.name].ravel()); k.value = 0
+    if via:
+        bm = bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.verts[i] for i in via], context='VERTS'); bm.to_mesh(o.data); bm.free()
+    return len(v0) - len(via)
+print('VERTICI', {o.name: pulito(o) for o in pezzi})
+
+# ------------------------------------------------------------ colori: ogni pezzo ha il suo posto su un foglio 2048 (pieno) o 1024 (ritagliato)
+def mappe(mhmat):
+    d = os.path.dirname(mhmat); r = {}
+    for riga in open(mhmat, encoding='utf8', errors='ignore'):
+        q = riga.split(None, 1)
+        if len(q) == 2 and q[0] in ('diffuseTexture', 'normalmapTexture', 'aomapTexture', 'diffuseColor'): r[q[0]] = q[1].strip()
+    for k in ('diffuseTexture', 'normalmapTexture', 'aomapTexture'):
+        if k in r: f = os.path.join(d, os.path.basename(r[k])); r[k] = f if os.path.exists(f) else None
+    if not r.get('aomapTexture'): r['aomapTexture'] = next((os.path.join(d, f) for f in os.listdir(d) if f.lower().endswith('_ao.png')), None)
+    return r
+def leggi(f, w, h, grezzo=False):
+    im = bpy.data.images.load(f, check_existing=False)
+    if grezzo: im.colorspace_settings.name = 'Non-Color'
+    im.scale(w, h); a = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(a); bpy.data.images.remove(im); return a.reshape(h, w, 4)
+def cerca_mat(o):
+    f = fonte(o); n = f.split('/')[0] if '/' in f else f
+    if o == corpo: return os.path.join(DATI, 'skins', trova('skins', R['pelle'])), 'pelle'
+    for cart, tipo in (('clothes', 'stoffa'), ('hair', 'capelli'), ('eyebrows', 'ciglia'), ('eyelashes', 'ciglia'), ('eyes', 'occhi'), ('teeth', 'denti')):
+        for q in (n, n.replace('.mhclo', '')):
+            d = os.path.join(DATI, cart, q)
+            if os.path.isdir(d):
+                if cart == 'eyes': return os.path.join(DATI, 'eyes', 'materials', R['occhi'] + '.mhmat'), 'occhi'
+                m = sorted(x for x in os.listdir(d) if x.endswith('.mhmat'))
+                if m: return os.path.join(d, m[0]), tipo
+    raise RuntimeError('materiale? ' + o.name + ' ' + f)
+PELOSI = ('rehmanpolanski_moustache_viking', 'rehmanpolanski_beard_viking', 'grinsegold_beard_sigmund_wip')
+voci = []
+for o in pezzi:
+    mat, tipo = cerca_mat(o); nome = os.path.basename(os.path.dirname(mat))
+    if nome in PELOSI: tipo = 'capelli'
+    voci.append(dict(o=o, mat=mat, tipo=tipo, nome=nome, m=mappe(mat)))
+pieni = [v for v in voci if v['tipo'] in ('pelle', 'stoffa', 'occhi', 'denti')]; tagli = [v for v in voci if v['tipo'] in ('capelli', 'ciglia')]
+grandi = [v for v in pieni if v['tipo'] == 'stoffa' and v['nome'] not in extra and not re.search('shoe|boot|flat', v['nome'])]
+piccoli = [v for v in pieni if v['tipo'] == 'stoffa' and v not in grandi]
+LATO = 2048; posti = {}
+posti[next(v['nome'] for v in pieni if v['tipo'] == 'pelle') + '#pelle'] = (0, 0, 1024, 1024)
+if len(grandi) == 1: posti[grandi[0]['nome']] = (1024, 0, 1024, 1024)
+else:
+    for i, v in enumerate(grandi): posti[v['nome']] = (1024, i * 512, 1024, 512) if i < 2 else (0, 1024 + 512, 512, 512)
+for i, v in enumerate(piccoli): posti[v['nome']] = [(1024, 1024, 1024, 512), (0, 1024, 512, 512), (512, 1024, 512, 512), (512, 1536, 512, 512)][i]
+posti['#occhi'] = (1024, 1536, 512, 512); posti['#denti'] = (1536, 1536, 256, 256)
+RUVIDO = {'pelle': .5, 'stoffa': .86, 'occhi': .06, 'denti': .25, 'capelli': .5, 'ciglia': .7}
+def foglio(voci, W, posto):
+    col = np.zeros((W, W, 4), np.float32); nor = np.zeros((W, W, 4), np.float32); nor[:] = (.5, .5, 1, 1); orm = np.zeros((W, W, 4), np.float32); orm[:] = (1, .8, 0, 1)
+    for v in voci:
+        x, y, w, h = posto(v); o, m = v['o'], v['m']
+        if m.get('diffuseTexture'): a = leggi(m['diffuseTexture'], w, h)
+        else: a = np.ones((h, w, 4), np.float32); a[..., :3] = [float(z) for z in m.get('diffuseColor', '.6 .6 .6').split()[:3]]
+        t = R.get('tinte', {}).get(v['nome'])
+        if t: a[..., :3] = np.clip(a[..., :3] * np.array(t, np.float32), 0, .94)
+        if v['tipo'] == 'stoffa' and m.get('aomapTexture'): ao = leggi(m['aomapTexture'], w, h, True)[..., :1]; a[..., :3] *= .45 + .55 * ao
+        if v['tipo'] == 'ciglia': a[..., 3] = np.clip(a[..., 3] * 1.9, 0, 1)
+        lum = a[..., :3] @ np.array([.3, .59, .11], np.float32)
+        if m.get('normalmapTexture'): n = leggi(m['normalmapTexture'], w, h, True)
+        else: # rilievo ricavato dal disegno: pieghe, cuciture, rughe
+            def sfuma(z, r):
+                for ax in (0, 1):
+                    c = np.cumsum(np.pad(z, [(r + 1, r) if i == ax else (0, 0) for i in (0, 1)], mode='edge'), axis=ax); z = (np.take(c, range(2 * r + 1, c.shape[ax]), ax) - np.take(c, range(0, c.shape[ax] - 2 * r - 1), ax)) / (2 * r + 1)
+                return z
+            hh = sfuma(lum, 1) - sfuma(lum, 24); k = {'pelle': 7, 'stoffa': 9, 'capelli': 5}.get(v['tipo'], 0) * w / 1024
+            gy, gx = np.gradient(hh); nx, ny = -gx * k, -gy * k; l = np.sqrt(nx * nx + ny * ny + 1); n = np.stack([nx / l * .5 + .5, ny / l * .5 + .5, 1 / l * .5 + .5, np.ones_like(l)], -1)
+        r = np.full((h, w), RUVIDO[v['tipo']], np.float32)
+        if v['tipo'] == 'pelle': r += (lum - lum.mean()) * -.25
+        if re.search('shoes0[134]|boot|flat', v['nome']): r[:] = .38
+        if 'glasses' in v['nome']: r[:] = .22
+        lin = lambda z: z
+        col[y:y + h, x:x + w] = lin(a); nor[y:y + h, x:x + w] = n; orm[y:y + h, x:x + w, 1] = np.clip(r, .05, 1); orm[y:y + h, x:x + w, 2] = 1.0 if v['tipo'] == 'pelle' else 0.0
+        uv = o.data.uv_layers.active.data; q = np.empty(len(uv) * 2, np.float32); uv.foreach_get('uv', q); q = q.reshape(-1, 2)
+        b = 1.5
+        q = np.where((q < 0) | (q > 1), q % 1.0, q); q[:, 0] = (x + b + q[:, 0] * (w - 2 * b)) / W; q[:, 1] = (y + b + q[:, 1] * (h - 2 * b)) / W; uv.foreach_set('uv', q.ravel())
+    return col, nor, orm
+def posto_pieno(v): return posti.get('#' + v['tipo']) or posti.get(v['nome'] + ('#pelle' if v['tipo'] == 'pelle' else ''))
+def posto_taglio(v):
+    ordine = [x for x in tagli if x['tipo'] == 'capelli'] + [x for x in tagli if x['tipo'] == 'ciglia']; c = [x for x in ordine if x['tipo'] == 'capelli']
+    if v['tipo'] == 'capelli': i = c.index(v); return (0, 0, 1024, 768) if len(c) == 1 else [(0, 0, 640, 768), (640, 0, 384, 768)][i]
+    i = [x for x in ordine if x['tipo'] == 'ciglia'].index(v); return (i * 512, 768, 512, 256)
+fp = foglio(pieni, LATO, posto_pieno); ft = foglio(tagli, 1024, posto_taglio) if tagli else None
+
+def salva(a, nome, tono=True):
+    h, w = a.shape[:2]; im = bpy.data.images.new(nome, w, h, alpha=True)
+    if not tono: im.colorspace_settings.name = 'Non-Color'
+    im.pixels.foreach_set(a.astype(np.float32).ravel()); im.filepath_raw = os.path.join(FUORI, nome + '.png'); im.file_format = 'PNG'; im.save(); return im
+def materiale(nome, imgs=None, taglio=False):
+    m = bpy.data.materials.new(nome); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Roughness'].default_value = .6; m.use_backface_culling = not taglio; return m
+def unisci(vv, nome, mat):
+    for v in vv:
+        o = v['o']; u = o.data.uv_layers.active; u.name = 'UVMap'
+        for l in [l.name for l in o.data.uv_layers if l.name != 'UVMap']: o.data.uv_layers.remove(o.data.uv_layers[l])
+        while o.data.color_attributes: o.data.color_attributes.remove(o.data.color_attributes[0])
+        o.data.materials.clear(); o.data.materials.append(mat)
+    bpy.ops.object.select_all(action='DESELECT')
+    primo = next((v['o'] for v in vv if v['tipo'] == 'pelle'), vv[0]['o'])
+    for v in vv: v['o'].select_set(True)
+    bpy.context.view_layer.objects.active = primo
+    if len(vv) > 1: bpy.ops.object.join()
+    primo.name = primo.data.name = nome
+    for p in primo.data.polygons: p.use_smooth = True
+    return primo
+pieno = unisci(pieni, NOME + '_pieno', materiale('pieno')); taglio = unisci(tagli, NOME + '_taglio', materiale('taglio', taglio=True)) if tagli else None
+print('UNITI', len(pieno.data.polygons), taglio and len(taglio.data.polygons), [k.name for k in pieno.data.shape_keys.key_blocks])
+
+# ------------------------------------------------------------ luce indiretta: ombre nelle pieghe, nelle orbite, sotto al mento
+sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 48
+pr = bpy.context.preferences.addons['cycles'].preferences
+for t in ('OPTIX', 'CUDA'):
+    try:
+        pr.compute_device_type = t; pr.refresh_devices()
+        for d in pr.devices: d.use = d.type == t
+        sc.cycles.device = 'GPU'; break
+    except Exception: pass
+w = bpy.data.worlds.new('w'); sc.world = w
+def cuoci(o, W):
+    im = bpy.data.images.new('ao', W, W); im.colorspace_settings.name = 'Non-Color'; nt = o.data.materials[0].node_tree; n = nt.nodes.new('ShaderNodeTexImage'); n.image = im; nt.nodes.active = n
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+    w.light_settings.distance = .25; bpy.ops.object.bake(type='AO', margin=6); a = np.empty(W * W * 4, np.float32); im.pixels.foreach_get(a); nt.nodes.remove(n); return a.reshape(W, W, 4)[..., 0]
+if taglio: taglio.hide_render = True
+ao = cuoci(pieno, 1024); ao2 = np.clip(np.repeat(np.repeat(ao, 2, 0), 2, 1), 0, 1); col, nor, orm = fp
+orm[..., 0] = ao2; col[..., :3] *= (.62 + .38 * ao2)[..., None]; col[..., 3] = 1
+salva(col, 'colore'); salva(nor, 'rilievo', False); salva(orm, 'orm', False)
+if ft:
+    c, n, r = ft
+    # il colore continua oltre il bordo del ritaglio, altrimenti attorno ai capelli resta un filo chiaro
+    m = c[..., 3:] > .35; rgb = np.where(m, c[..., :3], 0); peso = m.astype(np.float32)
+    for k in range(24):
+        q = sum(np.roll(rgb, d, ax) for d in (1, -1) for ax in (0, 1)); p2 = sum(np.roll(peso, d, ax) for d in (1, -1) for ax in (0, 1)); nuovo = (peso == 0) & (p2 > 0); rgb = np.where(nuovo, q / np.maximum(p2, 1e-6), rgb); peso = np.where(nuovo, 1, peso)
+    c[..., :3] = rgb; salva(c, 'taglio')
+
+# ------------------------------------------------------------ movimenti
+clip = {}
+def muovi(nome, spec, **k):
+    f, da, a = spec.split(':'); az, tot, n = mocap.trasferisci(arm, os.path.join(MOCAP, f + '.bvh'), nome, float(da), float(a), 30, **k); clip[nome] = dict(dura=(n - 1) / 30, vel=tot.length / ((n - 1) / 30)); print('CLIP', nome, clip[nome])
+muovi('passo', R['passo'], braccia=R.get('braccia'), palmi=R.get('palmi'), chiudi=True, dita=R.get('dita', 24))
+if R.get('lancia'): muovi('lancia', LANCIO, dita=34); muovi('litiga', LITIGA, chiudi=True, dita=26)
+muovi('saluta', SALUTA, chiudi=True, dita=14)
+
+# ------------------------------------------------------------ dettagli: tre versioni della stessa persona
+def copia(o, nome, k):
+    n = o.copy(); n.data = o.data.copy(); n.name = n.data.name = nome; sc.collection.objects.link(n); n.parent = arm
+    if n.data.shape_keys: n.shape_key_clear()
+    d = n.modifiers.new('d', 'DECIMATE'); d.ratio = k; d.use_symmetry = False
+    bpy.ops.object.select_all(action='DESELECT'); n.select_set(True); bpy.context.view_layer.objects.active = n
+    while n.modifiers[0].type != 'DECIMATE': bpy.ops.object.modifier_move_up(modifier='d')
+    bpy.ops.object.modifier_apply(modifier='d'); return n
+tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
+t0, t1 = tri(pieno), tri(taglio) if taglio else 0
+lod = [pieno] + ([taglio] if taglio else [])
+for i, (a, b) in enumerate(((8000, 1800), (2300, 500))):
+    lod.append(copia(pieno, f'{NOME}_pieno_{i + 1}', min(1, a / t0)))
+    if taglio: lod.append(copia(taglio, f'{NOME}_taglio_{i + 1}', min(1, b / t1)))
+print('TRIANGOLI', {o.name: tri(o) for o in lod})
+bpy.ops.object.select_all(action='DESELECT')
+for o in [arm, *lod]: o.hide_render = False; o.select_set(True)
+if arm.animation_data: arm.animation_data.action = None
+for pb in arm.pose.bones: pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
+bpy.ops.export_scene.gltf(filepath=os.path.join(FUORI, 'persona.glb'), use_selection=True, export_apply=False, export_image_format='NONE', export_animations=True, export_animation_mode='ACTIONS', export_force_sampling=True, export_frame_step=1, export_morph=True, export_morph_normal=False, export_skins=True, export_influence_nb=4, export_yup=True, export_optimize_animation_size=True)
+json.dump(dict(nome=NOME, sesso=R['sesso'], alto=float(max((arm.matrix_world @ Vector(v.co)).z for v in pieno.data.vertices)), clip=clip, triangoli={o.name: tri(o) for o in lod}), open(os.path.join(FUORI, 'scheda.json'), 'w'))
+print('FATTO', NOME, os.path.getsize(os.path.join(FUORI, 'persona.glb')) // 1024, 'KB')
