@@ -25,6 +25,7 @@ Non c'è altro. L'uccello vola da solo, raccoglie i vermi passandoci sopra e li 
 
 - **Il blocco all'inizio non c'è più.** Dal tocco sul livello al volo passava mezzo minuto in Firefox (38 secondi) e quasi dieci in Edge (8,5). Adesso in tutti e due meno di un secondo, e il menu resta fluido.
 - **Il doppio degli ostacoli dall'inizio.** Sulla Terra, nei primi 15 secondi, sono 15 invece di 7. Anche gli altri mondi e il volo infinito sono più fitti e più veloci.
+- **Difficile, non impossibile.** Trenta voli simulati per livello, con riflessi umani: un esperto arriva sempre al nido, un giocatore medio 97 volte su 100 sulla Terra e fra 60 e 70 negli ultimi due mondi, un principiante 57 sulla Terra e quasi mai negli ultimi due.
 - **La classifica riparte** con le regole nuove. Non c'era ancora nessun punteggio, quindi nessuno ha perso niente.
 
 ## Come si aggiorna il gioco online
