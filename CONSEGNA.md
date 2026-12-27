@@ -41,9 +41,10 @@ Per ricontrollare tutto da capo: `npm run verifica` nella cartella del gioco.
 
 ## Limiti e cose che non ho potuto provare
 
-- **Un telefono vero.** Ho usato un telefono emulato: dimensioni, tocchi e browser da telefono, con il processore rallentato quattro volte ma con la scheda grafica del PC. Così va sempre sopra i 100 fotogrammi al secondo; su un telefono di fascia media è una stima. Se rallenta, il gioco abbassa la grafica da solo.
+- **Un telefono vero.** Ho usato un telefono emulato: dimensioni, tocchi e browser da telefono, con il processore rallentato quattro volte ma con la scheda grafica del PC. Nelle scene più pesanti va fra 75 e 93 fotogrammi al secondo (sul PC 144); su un telefono di fascia media è solo una stima. Se rallenta, il gioco abbassa la grafica da solo.
 - **Un iPhone.** Non ho potuto provare né la fluidità né l'audio.
 - **L'ascolto.** Nessuna persona ha sentito la musica e i rumori. Ho misurato volumi, tempo e strati, non se piacciono.
 - **Il server su Cloudflare.** Non è acceso: la classifica passa dagli archivi pubblici. `PUBBLICA.bat` sa accenderlo, ma quella parte è stata provata solo con un Cloudflare finto.
 - **La classifica vera.** L'invio è stato provato con un archivio finto, per non sporcare quella mondiale: il primo "Carica" vero sarà il tuo.
+- **L'aspetto non è ancora a 8 su 10 dappertutto.** Un revisore ha guardato le immagini due volte: nel secondo giro lo sfondo comico ha preso 8,5, il nido e l'animazione dell'uccello 7,5, il resto fra 6 e 7. I difetti segnalati li ho corretti quasi tutti, ma nessuno ha ancora ridato i voti. Quelli noti che restano: in volo i gabbiani si vedono sottili e qualche ostacolo può toccarne un altro. I voti sono in `REVISIONE.md`.
 - **Il giudizio di chi gioca.** Difficoltà, prezzi e comicità sono tarati con giocatori simulati e con le immagini, non con persone.

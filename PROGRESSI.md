@@ -8,14 +8,14 @@
 - [x] 3. Livello campione Vulcano.
 - [x] 4. Terra, Mare, Ghiaccio, Cielo, Spazio.
 - [x] 5. Poteri, volo infinito, negozio, classifica, tutorial, menu.
-- [ ] 6. Rifinitura, prestazioni, telefono, revisione con i voti, consegna.
+- [ ] 6. Rifinitura, prestazioni, telefono, revisione con i voti, consegna. Fatto: verifica completa passata, gioco online. Manca: terzo giro di voti (foto con `prove/v2/schiera.mjs`, `serie.mjs`, `gag.mjs`), poi `FINITO.md`.
 
 ## Come si riprende
 ```bash
 source strumenti/ambiente.sh   # Node, Blender, browser e Python di questa cartella
 npm run dev                    # gioco in sviluppo
 npm test                       # prove delle regole
-npm run verifica               # tutti i controlli, sul gioco compilato (circa mezz'ora)
+npm run verifica               # tutti i controlli, sul gioco compilato (una ventina di minuti)
 ```
 
 | Per rifare | Comando |
