@@ -13,7 +13,7 @@ type V = [number, number, number];
 const LINEA = 0.058, ORLO = 0.026, ALONE = 0.034;
 const colore = new THREE.Color();
 const rgb = (c: string): V => { colore.set(c); return [colore.r, colore.g, colore.b]; };
-const NERO = rgb('#141217'), BIANCO = rgb('#ffffff'), INCHIOSTRO = rgb('#5d566b');
+const NERO = rgb('#141217'), BIANCO = rgb('#ffffff'), MATITA = rgb('#a9a5b6');
 /** quanti istanti ricorda la scia dei piedi */
 const ORME = 9;
 const nota = new Map<string, V>(), tinta = (c: string): V => { let v = nota.get(c); if (!v) nota.set(c, (v = rgb(c))); return v; };
@@ -216,10 +216,10 @@ export class Omino {
       if (this.scia < 0.05) continue;
       const pp: V[] = [], P = (i: number, j: number): number => orme[b + i * 3 + j];
       // corta: un colpo di pennarello, non un laccio
-      for (let i = 0, resta = 0.62; i < ORME && resta > 0; i++) { let k = 1; if (i) { const l2 = Math.hypot(P(i, 0) - P(i - 1, 0), P(i, 1) - P(i - 1, 1), P(i, 2) - P(i - 1, 2)); k = Math.min(1, resta / (l2 || 1)); resta -= l2; } const q = Math.max(0, i - 1), c3 = [0, 1, 2].map((j) => P(q, j) + (P(i, j) - P(q, j)) * k); pp.push(Omino.verso(pv(c3[0], c3[1] - 0.02, c3[2]), 0.05)); }
+      for (let i = 0, resta = 0.62; i < ORME && resta > 0; i++) { let k = 1; if (i) { const l2 = Math.hypot(P(i, 0) - P(i - 1, 0), P(i, 1) - P(i - 1, 1), P(i, 2) - P(i - 1, 2)); k = Math.min(1, resta / (l2 || 1)); resta -= l2; } const q = Math.max(0, i - 1), c3 = [0, 1, 2].map((j) => P(q, j) + (P(i, j) - P(q, j)) * k); pp.push(Omino.verso(pv(c3[0], c3[1] - 0.02, c3[2]), 0.4)); }
       if (pp.length < 3) continue;
-      const [s, d] = this.bordi(this.morbida(pp, 2), (u) => 0.085 * this.scia * Math.sin(Math.min(1, u * 5 + 0.2) * Math.PI / 2) * (1 - u) ** 1.1, 141 + l, 0.002);
-      this.striscia(s, d, INCHIOSTRO, null);
+      const [s, d] = this.bordi(this.morbida(pp, 2), (u) => 0.06 * this.scia * Math.sin(Math.min(1, u * 5 + 0.2) * Math.PI / 2) * (1 - u) ** 1.1, 141 + l, 0.002);
+      this.striscia(s, d, MATITA, null);
     }
   }
   private ritardo: [number, number] = [0, 0];
