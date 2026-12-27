@@ -20,7 +20,7 @@ info['phenotype'].update(gender=1.0 if R['sesso'] == 'm' else 0.0, age=R['eta'],
 info['phenotype']['race'].update(asian=0.0, caucasian=0.0, african=0.0); info['phenotype']['race'][R['razza']] = 1.0
 extra = [R[k] for k in ('barba', 'baffi', 'occhiali', 'cappello') if R.get(k)]
 info.update(rig='game_engine', eyes='low-poly/low-poly.mhclo', eyebrows=trova('eyebrows', R['ciglia']), eyelashes='eyelashes01/eyelashes01.mhclo', teeth='teeth_base/teeth_base.mhclo', hair=trova('hair', R['capelli']) if R['capelli'] else '',
-            clothes=[trova('clothes', c) for c in R['vestiti'] + extra], skin_mhmat=trova('skins', R['pelle']), skin_material_type='GAMEENGINE', targets=[{'target': k, 'value': v} for k, v in R.get('forme', {}).items()])
+            clothes=[trova('clothes', c) for c in R['vestiti'] + extra], skin_mhmat=trova('skins', R['pelle']), skin_material_type='GAMEENGINE', targets=[{'target': k, 'value': v} for k, v in {'measure-shoulder-dist-decr': .55, 'l-upperarm-shoulder-muscle-decr': .5, 'r-upperarm-shoulder-muscle-decr': .5, 'head-scale-horiz-incr': .18, 'head-scale-vert-incr': .18, 'head-scale-depth-incr': .18, 'nipple-point-decr': 1, 'nipple-size-decr': 1, 'breast-point-decr': .6, **R.get('forme', {})}.items()])
 s = HS.get_default_deserialization_settings(); s.update(subdiv_levels=0, override_clothes_model='GAMEENGINE', override_eyes_model='GAMEENGINE')
 corpo = HS.deserialize_from_dict(info, s); arm = corpo.parent
 pezzi = [o for o in arm.children_recursive if o.type == 'MESH']; altri = [o for o in pezzi if o != corpo]
@@ -31,7 +31,7 @@ print('PEZZI', [(o.name, fonte(o), len(o.data.vertices)) for o in pezzi])
 FU = os.path.join(DATI, 'targets', 'faceunits')
 ESPR = {'spavento': {'jawOpen': .75, 'eyeWideLeft': 1, 'eyeWideRight': 1, 'browInnerUp': 1, 'browOuterUpLeft': .9, 'browOuterUpRight': .9, 'mouthStretchLeft': .4, 'mouthStretchRight': .4},
         'rabbia': {'browDownLeft': 1, 'browDownRight': 1, 'noseSneerLeft': .7, 'noseSneerRight': .7, 'jawOpen': .4, 'mouthFrownLeft': .8, 'mouthFrownRight': .8, 'eyeSquintLeft': .5, 'eyeSquintRight': .5, 'mouthUpperUpLeft': .5, 'mouthUpperUpRight': .5},
-        'sorriso': {'mouthSmileLeft': .85, 'mouthSmileRight': .85, 'cheekSquintLeft': .6, 'cheekSquintRight': .6, 'mouthUpperUpLeft': .25, 'mouthUpperUpRight': .25},
+        'sorriso': {'mouthSmileLeft': .85, 'mouthSmileRight': .85, 'cheekSquintLeft': .6, 'cheekSquintRight': .6, 'mouthUpperUpLeft': .25, 'mouthUpperUpRight': .25, 'browInnerUp': .45, 'browOuterUpLeft': .3, 'browOuterUpRight': .3},
         'battito': {'eyeBlinkLeft': 1, 'eyeBlinkRight': 1}}
 def coord(o):
     """dove sono adesso i vertici, forme comprese"""
@@ -50,6 +50,9 @@ for e, q in ESPR.items():
     mosse[e] = {o.name: coord(o) for o in pezzi}
     for u in q: unita[u].value = 0.0
 # togliere quello che e' nascosto sotto ai vestiti, poi rimettere le forme
+ALTO = float(riposo[corpo.name][:, 2].max()) if len(riposo[corpo.name]) else 1.6; ALTO = min(ALTO, 2.0)
+def cerca_tipo(o):
+    n = fonte(o).split('/')[0].replace('.mhclo', ''); return next((c for c in ('clothes', 'hair', 'eyebrows', 'eyelashes', 'eyes', 'teeth') if os.path.isdir(os.path.join(DATI, c, n))), None)
 def pulito(o):
     v0 = riposo[o.name]; via = set()
     for m in list(o.modifiers):
@@ -70,6 +73,45 @@ def pulito(o):
     return len(v0) - len(via)
 print('VERTICI', {o.name: pulito(o) for o in pezzi})
 
+# il corpo coperto dalla stoffa si toglie del tutto: non puo' spuntare, qualunque movimento faccia
+from mathutils.bvhtree import BVHTree
+panni = [o for o in pezzi if cerca_tipo(o) == 'clothes' and not re.search('glass|hat|fedora|beard|mous|shoe|boot|flat', fonte(o))]
+alberi = [BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [tuple(p.vertices) for p in o.data.polygons]) for o in panni]
+corpo.data.update(); via = []
+for v in corpo.data.vertices:
+    if not (ALTO * .5 < v.co.z < ALTO * .84 and abs(v.co.x) < ALTO * .125): continue
+    n = v.normal; colpi = 0
+    # coperto davvero: anche guardando un po' di lato
+    for d in (n, (n + Vector((.35, 0, 0))).normalized(), (n - Vector((.35, 0, 0))).normalized(), (n + Vector((0, 0, .35))).normalized(), (n - Vector((0, 0, .35))).normalized()):
+        colpi += any(a.ray_cast(v.co - n * .03, d, .11)[0] is not None for a in alberi)
+    if colpi == 5: via.append(v.index)
+# vicino a colletti, spalline e orli si lascia un margine di pelle: altrimenti si vede il vuoto
+via = set(via); vic = [[] for _ in corpo.data.vertices]
+for e in corpo.data.edges: a, b = e.vertices; vic[a].append(b); vic[b].append(a)
+for _ in range(3): via = {i for i in via if all(j in via for j in vic[i])}
+bm = bmesh.new(); bm.from_mesh(corpo.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in via], context='VERTS'); bm.to_mesh(corpo.data); bm.free(); print('CORPO COPERTO', len(via))
+if R.get('liscia'):
+    # le maglie aderenti non devono segnare il corpo: sul petto la stoffa si tende liscia
+    for o in pezzi:
+        if o is corpo or cerca_tipo(o) != 'clothes': continue
+        me = o.data; V = np.array([v.co for v in me.vertices]); vicini = [[] for _ in V]
+        for e in me.edges: a, b = e.vertices; vicini[a].append(b); vicini[b].append(a)
+        alto_p = ALTO * .74; davanti = V[:, 1] < np.median(V[:, 1])
+        for lato in (1, -1):
+            zona = [i for i in range(len(V)) if davanti[i] and .03 < V[i][0] * lato < .17 and abs(V[i][2] - alto_p) < ALTO * .075 and vicini[i]]
+            if not zona: continue
+            cima = V[min(zona, key=lambda i: V[i][1])].copy(); W = V.copy()
+            peso = {i: max(0, 1 - np.linalg.norm(V[i] - cima) / .075) ** .7 for i in zona}; peso = {i: p for i, p in peso.items() if p > 0}
+            for _ in range(40): W = W + 0; N = {i: W[vicini[i]].mean(0) for i in peso}; [W.__setitem__(i, W[i] + (N[i] - W[i]) * .6 * peso[i]) for i in peso]
+            # si tende verso fuori: non deve entrare nel corpo
+            d = W - V; print('LISCIO', o.name, lato, len(peso), 'fino a', round(float(np.abs(d).max()), 4))
+            for blocco in ([me.vertices] if not me.shape_keys else [k.data for k in me.shape_keys.key_blocks]):
+                for i in peso: blocco[i].co = Vector(blocco[i].co) + Vector(d[i])
+            V = np.array([v.co for v in me.vertices])
+for nome, alto in R.get('stivali', {}).items():
+    # dentro agli stivali i pantaloni non si vedono: tolti, cosi' non bucano il cuoio
+    for o in pezzi:
+        if nome in fonte(o): bm = bmesh.new(); bm.from_mesh(o.data); n0 = len(bm.verts); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < alto], context='VERTS'); bm.to_mesh(o.data); bm.free(); print('NEGLI STIVALI', n0 - len(o.data.vertices))
 if R.get('cappello'):
     # sotto al cappello i capelli non servono, e bucherebbero la paglia
     hat = next(o for o in pezzi if R['cappello'] in fonte(o)); base_h = min(v.co.z for v in hat.data.vertices) + .025
@@ -132,7 +174,7 @@ def cerca_mat(o):
                 m = sorted(x for x in os.listdir(d) if x.endswith('.mhmat'))
                 if m: return os.path.join(d, m[0]), tipo
     raise RuntimeError('materiale? ' + o.name + ' ' + f)
-PELOSI = ('rehmanpolanski_moustache_viking', 'rehmanpolanski_beard_viking', 'grinsegold_beard_sigmund_wip')
+PELOSI = ('rehmanpolanski_moustache_viking', 'rehmanpolanski_beard_viking', 'grinsegold_beard_sigmund_wip', 'wdg_scruffy_beard')
 voci = []
 for o in pezzi:
     mat, tipo = cerca_mat(o); nome = os.path.basename(os.path.dirname(mat))
@@ -229,7 +271,13 @@ if taglio: taglio.hide_render = True
 ao = cuoci(pieno, 1024); ao2 = np.clip(np.repeat(np.repeat(ao, 2, 0), 2, 1), 0, 1); col, nor, orm = fp
 if taglio:
     # sotto ai capelli, ai baffi e alla barba la pelle prende il loro colore, e sfuma: niente attaccatura tagliata con le forbici
-    senza = cuoci(pieno, 1024, .012); taglio.hide_render = False; con = cuoci(pieno, 1024, .012); taglio.hide_render = True
+    # le parti trasparenti delle ciocche non fanno ombra: per questa misura si tolgono
+    intero = taglio; taglio = intero.copy(); taglio.data = intero.data.copy(); sc.collection.objects.link(taglio); uvl = taglio.data.uv_layers.active.data; alfa = ft[0][..., 3]; vuote = []
+    for p in taglio.data.polygons:
+        q = np.array([uvl[i].uv for i in p.loop_indices]); c = q.mean(0); pp = [c, *[c + (x - c) * k for x in q for k in (.35, .7)]]
+        if np.mean([alfa[min(1023, max(0, int(b * 1024))), min(1023, max(0, int(a * 1024)))] for a, b in pp]) < .55: vuote.append(p.index)
+    bm = bmesh.new(); bm.from_mesh(taglio.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in vuote], context='FACES'); bm.to_mesh(taglio.data); bm.free(); print('CIOCCHE VUOTE', len(vuote))
+    senza = cuoci(pieno, 1024, .012); taglio.hide_render = False; con = cuoci(pieno, 1024, .012); bpy.data.objects.remove(taglio); taglio = intero; taglio.hide_render = True
     f = np.clip((senza - con) / .55, 0, 1)
     for ax in (0, 1): f = (np.roll(f, 1, ax) + f + np.roll(f, -1, ax)) / 3
     f = np.repeat(np.repeat(f, 2, 0), 2, 1)[:1024, :1024, None]; t = ft[0]; pel = t[..., 3] > .5; tinta = np.median(t[pel][:, :3], 0) * .85 if pel.any() else np.array([.1, .08, .07])
@@ -246,11 +294,14 @@ if ft:
 
 # ------------------------------------------------------------ movimenti
 clip = {}
+# dov'e' la suola a riposo: da li' si misura l'appoggio
+_g = {pieno.vertex_groups[q].index for q in ('foot_l', 'foot_r', 'ball_l', 'ball_r') if q in pieno.vertex_groups}
+SUOLA = min((pieno.matrix_world @ v.co).z for v in pieno.data.vertices if sum(q.weight for q in v.groups if q.group in _g) > .6)
 def muovi(nome, spec, **k):
     f, da, a = spec.split(':'); az, tot, n = mocap.trasferisci(arm, os.path.join(MOCAP, f + '.bvh'), nome, float(da), float(a), 30, **k); clip[nome] = dict(dura=(n - 1) / 30, vel=tot.length / ((n - 1) / 30)); print('CLIP', nome, clip[nome])
-muovi('passo', R['passo'], braccia=R.get('braccia'), palmi=R.get('palmi'), chiudi=True, dita=R.get('dita', 24))
-if R.get('lancia'): muovi('lancia', LANCIO, dita=34); muovi('litiga', LITIGA, chiudi=True, dita=26)
-muovi('saluta', SALUTA, chiudi=True, dita=14)
+muovi('passo', R['passo'], braccia=R.get('braccia'), palmi=R.get('palmi'), chiudi=True, dita=R.get('dita', 24), oscilla='corre' if R.get('corre') else 'cammina', largo=R.get('largo', .16), suolo=SUOLA)
+if R.get('lancia'): muovi('lancia', LANCIO, dita=34, suolo=SUOLA); muovi('litiga', LITIGA, chiudi=True, dita=26, suolo=SUOLA)
+muovi('saluta', SALUTA, chiudi=True, dita=18, suolo=SUOLA)
 
 # ------------------------------------------------------------ dettagli: tre versioni della stessa persona
 def copia(o, nome, k):
