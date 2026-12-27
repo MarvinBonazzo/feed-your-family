@@ -35,7 +35,7 @@ export class Avvisi {
       const q = this.quadro, x = L.x.add(sin(L.y.mul(2.3).add(q.mul(2.7))).mul(0.045)), y = L.y.add(sin(L.x.mul(3.1).add(q.mul(1.9))).mul(0.06)), aa = max(fwidth(L.x), fwidth(L.y).mul(0.5)).add(0.012).toVar();
       const bx = min(x, L.z.sub(x)), by = min(y, L.w.sub(y)), b = min(bx, by).toVar(), lungo = mix(y, x, step(by, bx));
       const pezzo = fract(lungo.mul(0.72).add(q.mul(0.13))), tr = smoothstep(0.03, 0.1, pezzo).mul(smoothstep(0.74, 0.66, pezzo));
-      const bordo = smoothstep(float(0.085).add(aa), float(0.085).sub(aa).max(0), abs(b.sub(0.14))).mul(max(tr, V.y.sub(0.55).mul(3).clamp(0, 1)));
+      const bordo = smoothstep(float(0.085).add(aa), float(0.085).sub(aa).max(0), abs(b.sub(0.14))).mul(max(tr, V.y.sub(0.55).mul(3).clamp(0, 1))).mul(mix(float(1), smoothstep(0.74, 0.56, V.y), buco));
       // righe storte dentro, che si infittiscono quando sta per arrivare
       const r = abs(fract(U.x.mul(0.9).add(U.y.mul(0.9)).add(sin(U.y.mul(1.3).add(q)).mul(0.05))).sub(0.5)), fitto = mix(float(0.05), float(0.2), V.y), righe = smoothstep(fitto.add(aa), fitto.sub(aa).max(0), r).mul(step(0.16, b)).mul(0.62).mul(mix(float(1), smoothstep(0.62, 0.45, V.y), buco));
       // freccia: una punta che corre verso dove andrà

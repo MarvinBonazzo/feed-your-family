@@ -42,7 +42,7 @@ export class Buchi {
       const n = tramaA(p.mul(0.085).add(q.z.mul(7)), liv).r.sub(0.5).mul(1.9).add(tramaA(p.mul(0.31).add(q.z.mul(3)), liv).b.sub(0.5).mul(tondo ? 0.2 : 0.75)) as any;
       if (tondo) { const r = min(h.x, h.y); return length(vec2(p.x.div(h.x.div(r)), p.y.div(h.y.div(r)))).sub(r.mul(q.x)).add(n.mul(0.16)); }
       // fessura: si allarga dal centro verso i lati, e alle punte si stringe
-      const e = abs(p.y).div(h.y), punta = pow(clamp(e, 0, 1.2), 7), storta = n.mul(clamp(h.x.mul(0.34), 0.2, 0.55)).mul(smoothstep(0, 0.5, q.x));
+      const denti = abs(fract(p.x.mul(0.43).add(q.z.mul(9))).sub(0.5)).mul(1.5).add(abs(fract(p.x.mul(1.17).add(q.z.mul(4))).sub(0.5)).mul(0.6)), e = abs(p.y).add(n.mul(0.3)).add(denti).sub(0.35).div(h.y), punta = pow(clamp(e, 0, 1.2), 7), storta = n.mul(clamp(h.x.mul(0.5), 0.3, 0.85)).mul(smoothstep(0, 0.5, q.x));
       return abs(p.x.add(sin(p.y.mul(0.7).add(q.z.mul(20))).mul(0.35).mul(q.x.oneMinus()))).sub(h.x.mul(q.x).mul(punta.mul(0.6).oneMinus())).add(storta).add(smoothstep(0.96, 1.08, e).mul(2));
     };
     m.colorNode = Fn(() => {

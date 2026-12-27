@@ -5,7 +5,7 @@ import { nuvolona } from './vulcano';
 
 const B = '#5aa7d6', B2 = '#8fc7ee', R = '#e2574a';
 export const mare: Tema = {
-  id: 'mare', suolo: 'acqua', sponde: 0.07, rughe: 1.2, carta: '#eef6f8', corsia: '#1f3247', copertina: 2,
+  id: 'mare', suolo: 'acqua', sponde: 0.07, rughe: 1.2, carta: '#eef6f8', corsia: '#1f3247', aria: '#d8edf7', piana: '#cfe6f2', zone: ['#aedcea', '#c3d8f6', '#c6ecd8'], copertina: 2,
   terreno(p, n) {
     const c = p.caso;
     for (let i = 0; i < 10; i++) { const x = c.fra(20, n - 330), y = c.fra(40, n - 110), l = c.fra(180, 330), h = c.fra(34, 78); p.colora([[x, y + h * 0.5], [x + l * 0.3, y], [x + l, y + h * 0.4], [x + l * 0.7, y + h]], i % 3 ? '#c4e4f2' : '#a9d8ea', { w: 22, fuori: 18, fitto: 0.95, alfa: 0.85, morbido: true }); }

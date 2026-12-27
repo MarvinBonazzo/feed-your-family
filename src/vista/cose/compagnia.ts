@@ -16,20 +16,20 @@ const liscio = (a: number, b: number, x: number): number => { const u = Math.min
 const corsieDi = (o: Ostacolo): number[] => { const r: number[] = []; for (let c = 0; c < CORSIE; c++) if (o.corsie & (1 << c)) r.push(c); return r; };
 /** numeri a caso ma sempre gli stessi per la stessa cosa */
 const caso = (seme: number, k: number): number => { const x = Math.sin(seme * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-export interface Posa { yaw?: number; pitch?: number; roll?: number; s?: number; sx?: number; sy?: number; sz?: number; anim?: number; vento?: number; k?: number; vita?: number; ombra?: number }
+export interface Posa { yaw?: number; pitch?: number; roll?: number; s?: number; sx?: number; sy?: number; sz?: number; anim?: number; vento?: number; k?: number; vita?: number; ombra?: number; /** giro attorno al proprio asse, prima di tutto il resto */ torce?: number }
 /** cosa succede attorno, per chi disegna polvere, schizzi e braci */
 export type Effetto = 'polvere' | 'schizzo' | 'neve' | 'brace' | 'fuoco' | 'schegge' | 'foglie' | 'scintille';
 export type Spara = (tipo: Effetto, m: number, x: number, y: number, forza: number) => void;
 
 type Copione = (q: Istante, g: Compagnia) => void;
-/** di profilo finché è un disegno, poi si volta verso chi arriva */
-const voltato = (q: Istante, id: string, fine = 0): number => { if ((PELLI[id]?.asse ?? 'lato') !== 'lato') return fine + (caso(q.o.seme, 3) - 0.5) * 0.25; const l = caso(q.o.seme, 5) < 0.5 ? -1 : 1; return l * (Math.PI / 2) * (1 - liscio(0.3, 0.8, q.vita)) + fine; };
+/** chi è disegnato di profilo si volta verso chi arriva mentre diventa vero; chi è disegnato di fronte ci guarda da subito */
+const voltato = (q: Istante, id: string, fine = 0): number => { if ((PELLI[id]?.asse ?? 'lato') !== 'lato') return Math.PI + fine + (caso(q.o.seme, 3) - 0.5) * 0.25; const l = caso(q.o.seme, 5) < 0.5 ? -1 : 1; return l * (Math.PI / 2) * (1 + liscio(0.3, 0.8, q.vita) * (0.94 + 0.12 * caso(q.o.seme, 6))) + fine; };
 const passaDiQui = (id: string, o: { y?: number; aria?: number; s?: number; gira?: number; fronte?: boolean; salta?: number } = {}): Copione => (q, g) => {
   const v = q.o.verso ?? 1, d = v * (q.o.ritmo ?? 14), u = (q.s - q.o.m) / Math.abs(d || 14), fluttua = (o.aria ?? 0) + (g.sospeso && !o.salta ? 0.55 : 0), sa = q.o.seme * 17;
   let y = (o.y ?? 0) + (fluttua ? fluttua + Math.sin(q.t * 1.5 + sa) * 0.22 : 0), pitch = 0;
   if (o.salta) { y += o.salta * (1 - u * u * 0.62); pitch = -u * 0.62; }
   const lento = g.sospeso || o.gira ? 1 : 0;
-  g.metti(id, q, q.m + 0.6, q.x, y, { yaw: o.fronte ? Math.sin(q.t * 0.9 + sa) * 0.35 * (o.gira ?? 0.6) : (-v * Math.PI) / 2 + lento * Math.sin(q.t * 0.7 + sa) * 0.25, pitch: (o.fronte ? 0 : pitch) + lento * Math.sin(q.t * 0.8 + sa) * 0.16, roll: (o.fronte ? 0 : 0) + (o.gira ? Math.sin(q.t * 0.6 + sa) * 0.5 * o.gira : lento * Math.sin(q.t * 0.55 + sa) * 0.22), s: o.s });
+  g.metti(id, q, q.m + 0.6, q.x, y, { yaw: o.fronte ? Math.PI + Math.sin(q.t * 0.9 + sa) * 0.35 * (o.gira ?? 0.6) : (-v * Math.PI) / 2 + lento * Math.sin(q.t * 0.7 + sa) * 0.25, pitch: (o.fronte ? 0 : pitch) + lento * Math.sin(q.t * 0.8 + sa) * 0.16, roll: (o.fronte ? 0 : 0) + (o.gira ? Math.sin(q.t * 0.6 + sa) * 0.5 * o.gira : lento * Math.sin(q.t * 0.55 + sa) * 0.22), s: o.s });
 };
 const correIncontro = (id: string, o: { s?: number; y?: number } = {}): Copione => (q, g) => { g.metti(id, q, q.m + 1, q.x + Math.sin(q.t * 3 + q.o.seme * 9) * 0.08, o.y ?? 0, { yaw: voltato(q, id), s: o.s }); if (q.vita > 0.6 && Math.random() < q.dt * 9) g.spara('polvere', q.m, q.x, 0.1, 0.5); };
 const staLi = (id: string, o: { s?: number; y?: number; gira?: number; aria?: number; fine?: number; sale?: number; cresce?: boolean } = {}): Copione => (q, g) => {
@@ -41,7 +41,7 @@ const branco = (id: string, per: number, o: { s?: number; y?: number; alto?: num
   let k = 0;
   for (const c of corsieDi(q.o)) for (let i = 0; i < per; i++, k++) {
     const a = caso(q.o.seme, k * 3 + 1), b = caso(q.o.seme, k * 3 + 2), d = caso(q.o.seme, k * 3 + 3), m = q.m + 0.7 + (per > 1 ? (i - (per - 1) / 2) * 1.1 : (a - 0.5) * 1.2) + Math.max(-1.2, q.manca) * (o.corre ?? 0);
-    g.metti(id, q, m, xDi(c) + (b - 0.5) * (per > 1 ? 1.35 : 0.3), (o.y ?? 0) + (o.alto ? d * o.alto + Math.sin(q.t * 2.4 + k * 2) * 0.14 : 0), { yaw: o.gira ? q.t * o.gira * (d - 0.4) + k : voltato(q, id) * (0.6 + a * 0.4), roll: o.gira ? q.t * o.gira * (b - 0.5) : 0, s: (o.s ?? 1) * (0.88 + 0.24 * d), k });
+    g.metti(id, q, m, xDi(c) + (b - 0.5) * (per > 1 ? 1.35 : 0.3), (o.y ?? 0) + (o.alto ? d * o.alto + Math.sin(q.t * 2.4 + k * 2) * 0.14 : 0), { yaw: o.gira ? q.t * o.gira * (d - 0.4) + k : voltato(q, id) + (a - 0.5) * 0.5, roll: o.gira ? q.t * o.gira * (b - 0.5) : 0, s: (o.s ?? 1) * (0.88 + 0.24 * d), k });
   }
   if (o.corre && !o.alto && q.vita > 0.5 && Math.random() < q.dt * 16) g.spara(g.schizza === 'polvere' ? 'polvere' : g.schizza, q.m, xDi(corsieDi(q.o)[0]) + (Math.random() - 0.5) * 2, 0.1, 0.7);
 };
@@ -52,11 +52,16 @@ const rotola = (id: string, r: number, o: { base?: number; s?: number; brucia?: 
   if (o.brucia) { g.fuoco(q, q.m + r, q.x, r * 0.9, r * 1.25, 0.9); }
 };
 /** cade di traverso, dal lato più vicino al bordo */
+/** chiome rade: lo stesso albero due o tre volte, girato attorno al suo tronco */
+const folto = (id: string, q: Istante): readonly (Posa & { torce: number })[] => {
+  const v = liscio(0.62, 0.95, q.vita); // le copie sbocciano dal tronco quando il disegno si strappa
+  return id === 'pino' && v > 0 ? [{ torce: 0 }, ...[2.1, 4.3].map((torce, k) => ({ torce, vita: 1, sx: v, sz: v, ombra: 0, k: k + 1 }))] : [{ torce: 0 }];
+};
 const cade = (id: string, o: { brucia?: boolean; alto: number } ): Copione => (q, g) => {
   const cc = corsieDi(q.o), n = cc.length;
-  if (n === 1) { g.metti(id, q, q.m + 0.6, q.x, 0, { s: 0.86, vento: 0.5 }); if (o.brucia) for (let i = 0; i < 3; i++) g.fuoco(q, q.m + 0.6, q.x + (i - 1) * 0.5, 2.1 + i * 1.1, 1.3, 0.8); return; }
+  if (n === 1) { for (const f of folto(id, q)) g.metti(id, q, q.m + 0.6, q.x, 0, { s: 0.86, vento: 0.5, ...f }); if (o.brucia) for (let i = 0; i < 3; i++) g.fuoco(q, q.m + 0.6, q.x + (i - 1) * 0.5, 2.1 + i * 1.1, 1.3, 0.8); return; }
   const daSin = cc[0] <= CORSIE - 1 - cc[n - 1], x = daSin ? xDi(cc[0]) - LARGA * 0.75 : xDi(cc[n - 1]) + LARGA * 0.75, d = daSin ? 1 : -1, s = (n * LARGA + 1.9) / o.alto, u = Math.min(1, Math.max(0, (2.15 - q.manca) / 1.05)), rimbalzo = u >= 1 ? Math.abs(Math.sin(Math.min(1, (1.1 - q.manca) / 0.35) * Math.PI)) * 0.07 * Math.max(0, 1 - (1.1 - q.manca) / 0.35) : 0, a = (u * u * u - rimbalzo) * 1.5;
-  g.metti(id, q, q.m + 0.6, x, 0.25, { roll: -d * a, s, vento: u < 1 ? u * 2 : 0.3, ombra: 0.2 });
+  for (const f of folto(id, q)) g.metti(id, q, q.m + 0.6, x, 0.25, { roll: -d * a, s, vento: u < 1 ? u * 2 : 0.3, ombra: 0.2, ...f });
   if (u > 0.96 && u < 1 && Math.random() < 0.8) for (let i = 0; i < 4; i++) g.spara(o.brucia ? 'brace' : g.schizza, q.m + 0.6, xDi(cc[i % n]) + Math.random() - 0.5, 0.3, 1);
   if (o.brucia) for (let i = 1; i <= 4; i++) { const l = ((i + 0.3) / 5) * o.alto * s; g.fuoco(q, q.m + 0.6, x + Math.sin(a) * d * l, 0.35 + Math.cos(a) * l, 1.15 + 0.25 * Math.sin(i * 3), 1); }
 };
@@ -169,7 +174,7 @@ export class Compagnia {
     s *= Math.min(1, Math.max(0.02, (this.q.lontano * 0.8 - (m - q.s)) / 14));
     via.matrice(m, x, y, M);
     if (!p.ombra || p.ombra > 0) this.ombraDi(sc, m, x, y, s, yaw, vita, p.ombra ?? 1);
-    E.set(pitch, yaw, roll); Q.setFromEuler(E); P.set(0, 0, 0); S.set(s * (p.sx ?? 1), s * (p.sy ?? 1), s * (p.sz ?? 1)); L.compose(P, Q, S); M.multiply(L);
+    E.set(pitch, yaw, roll); Q.setFromEuler(E); P.set(0, 0, 0); S.set(s * (p.sx ?? 1), s * (p.sy ?? 1), s * (p.sz ?? 1)); L.compose(P, Q, S); M.multiply(L); if (p.torce) M.multiply(L.makeRotationY(p.torce));
     const seme = (q.o.seme * 7.3 + k * 0.37) % 1, t = vita < 0.35 ? Math.floor(q.t * 7) / 7 : q.t;
     sc.metti(M, vita, p.anim ?? t / sc.c.dura + seme * 3, seme, p.vento ?? 0);
   }

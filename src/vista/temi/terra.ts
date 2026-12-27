@@ -5,7 +5,7 @@ import { nuvolona } from './vulcano';
 
 const V = '#8fce7a', V2 = '#6aa86f';
 export const terra: Tema = {
-  id: 'terra', suolo: 'terra', sponde: 0.26, rughe: 1.1, carta: '#f7f9ee', corsia: '#2b2833', copertina: 7,
+  id: 'terra', suolo: 'terra', sponde: 0.26, rughe: 1.1, carta: '#f7f9ee', corsia: '#2b2833', aria: '#dcedf8', piana: '#dcebc4', zone: ['#f8e39a', '#c4e3a4', '#f4cdd9'], copertina: 7,
   terreno(p, n) {
     const c = p.caso;
     // chiazze di prato colorate di corsa, zolle, ciuffi, crepe piccole

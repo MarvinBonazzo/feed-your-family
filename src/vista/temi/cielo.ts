@@ -4,7 +4,7 @@ import { nuvolona } from './vulcano';
 
 const N = '#e8eef6', G = '#ffd84d', R = '#e2574a', A = '#8fc7ee';
 export const cielo: Tema = {
-  id: 'cielo', suolo: 'nuvole', sponde: 0.16, rughe: 1.9, carta: '#eff5fb', corsia: '#2c3350', copertina: 0,
+  id: 'cielo', suolo: 'nuvole', sponde: 0.16, rughe: 1.9, carta: '#eff5fb', corsia: '#2c3350', aria: '#dae6fa', piana: '#eef3fb', zone: ['#f8cfe0', '#cbdcfb', '#fde6b4'], copertina: 0,
   terreno(p, n) {
     const c = p.caso;
     // un mare di nuvole: riccioli dappertutto, e qualche buco da cui si vede il blu

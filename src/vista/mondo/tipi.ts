@@ -15,6 +15,10 @@ export interface Tema {
   sponde: number; rughe: number;
   /** colore del foglio lontano, dove tutto sbiadisce */
   carta: string;
+  /** acquerello del cielo verso l'orizzonte, e della terra lontana sotto alle montagne */
+  aria: string; piana: string;
+  /** tre tinte che si alternano lungo la strada, a campi: il paesaggio cambia ogni pochi secondi */
+  zone: readonly [string, string, string];
   /** colore dell'inchiostro delle corsie */
   corsia: string;
   /** il terreno: un quadrato di 1024 punti che si ripete, 24 metri per lato */

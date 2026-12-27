@@ -8,6 +8,8 @@ import { tramaA } from '../disastri/trama';
 import type { Tema } from './tipi';
 const { Fn, atan, attribute, clamp, float, floor, length, max, mix, normalize, positionLocal, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4 } = TSL as any;
 
+const misto = (a: string, b: string, u: number): string => '#' + new THREE.Color(a).lerp(new THREE.Color(b), u).getHexString();
+
 export class Cielo {
   readonly mesh: THREE.Mesh;
   readonly quadro = uniform(0);
@@ -50,8 +52,17 @@ export class Cielo {
   private disegna(i: number, t: Tema): void {
     const F = this.fogli[i], c = F.tela.getContext('2d')!, k = F.tela.width / 4096;
     c.save(); c.setTransform(k, 0, 0, k, 0, 0);
-    c.fillStyle = CARTA; c.fillRect(0, 0, 4096, 1024);
+    // il cielo è un velo d'acquerello che si scurisce verso l'orizzonte: così le sponde bianche si staccano, e dove coprono le montagne si capisce il perché
+    const v = c.createLinearGradient(0, 60, 0, 1000); v.addColorStop(0, CARTA); v.addColorStop(0.36, misto(CARTA, t.aria, 0.55)); v.addColorStop(0.65, t.aria); v.addColorStop(1, CARTA);
+    c.fillStyle = v; c.fillRect(0, 0, 4096, 1024);
     t.cielo(new Penna(c, 23, 7, '#5a5563', 2), 4096, 1024);
+    // la pianura lontana sale fin sopra ai piedi delle montagne: niente riga dritta, niente figure appese
+    if (t.suolo === 'terra' || t.suolo === 'acqua') {
+      const su = t.suolo === 'acqua' ? 742 : 664, q = new Penna(c, 41, 6, '#5a5563', 2), onda = (x: number, k: number): number => su + k * 30 + Math.sin(x * 0.0123 + k * 2) * 9 + Math.sin(x * 0.0307 + k) * 6 + Math.sin(x * 0.00153 * 4) * 7;
+      const g = c.createLinearGradient(0, su, 0, 1010); g.addColorStop(0, t.piana); g.addColorStop(1, CARTA); c.fillStyle = g;
+      c.beginPath(); c.moveTo(0, 1024); for (let x = 0; x <= 4096; x += 16) c.lineTo(x, onda(x, 0)); c.lineTo(4096, 1024); c.closePath(); c.fill();
+      for (let i = 0; i < 150; i++) { const x = q.caso.fra(20, 3990), k = q.caso.fra(0.25, 5), y = onda(x, k), l = q.caso.fra(30, 90) * (0.6 + k * 0.16); q.morbida([[x, y], [x + l * 0.5, y + q.caso.fra(-4, 4)], [x + l, y + q.caso.fra(-3, 3)]], { w: 3.5 + k * 0.7, c: misto(t.piana, '#3f4a48', 0.24), alfa: 0.7 }); }
+    }
     c.restore();
     F.tex.needsUpdate = true;
   }

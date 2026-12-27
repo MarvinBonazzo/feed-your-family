@@ -6,7 +6,7 @@ import { gira, piega, via } from '../via';
 import { trama } from './trama';
 const { Fn, attribute, cameraPosition, clamp, dot, exp, float, max, mix, normalize, positionWorld, pow, reflect, sin, smoothstep, time, varying, vec2, vec3, vec4 } = TSL as any;
 /** profilo: quanto fuori dal bordo (+ = dentro al muro), quanto in alto; dal dorso alla cresta, al labbro, alla pancia, ai piedi */
-const PROFILO: readonly (readonly [number, number])[] = [[26, -0.02], [17, 0.2], [10, 0.6], [6, 0.88], [3.2, 1], [0.7, 1.0], [-1.1, 0.91], [-1.75, 0.79], [-1.3, 0.77], [-0.2, 0.86], [1.2, 0.84], [2.05, 0.66], [2.1, 0.44], [1.6, 0.24], [0.8, 0.1], [0, 0.03], [-1, -0.01]];
+const PROFILO: readonly (readonly [number, number])[] = [[26, -0.02], [18, 0.13], [12, 0.38], [7.6, 0.7], [4.2, 0.92], [2, 1.0], [0.4, 0.99], [-1.1, 0.91], [-1.75, 0.79], [-1.3, 0.77], [-0.2, 0.86], [1.2, 0.84], [2.05, 0.66], [2.1, 0.44], [1.6, 0.24], [0.8, 0.1], [0, 0.03], [-1, -0.01]];
 const MAX = 2, K = 12;
 export class Onde {
   readonly mesh: THREE.Mesh;
@@ -26,7 +26,8 @@ export class Onde {
     // A: x del bordo, verso (+1 il muro sta a destra), da, db | B: alta, vita, seme | C: lontano (1 = non può coprire chi vola)
     m.positionNode = Fn(() => {
       const t = time as any, d = mix(A.z, A.w, P.z).toVar(), s = d.add(via.s), capi = smoothstep(0, 0.12, P.z).mul(smoothstep(1, 0.84, P.z)).toVar();
-      const gobbe = sin(s.mul(0.23).add(t.mul(1.1))).mul(0.09).add(sin(s.mul(0.61).sub(t.mul(1.7))).mul(0.045)).add(1), h = B.x.mul(gobbe).mul(capi.mul(0.94).add(0.06)).mul(B.y).toVar();
+      // sul dorso l'acqua ha i suoi rigonfi: mai una superficie liscia
+      const dorso0 = smoothstep(2, 7, P.x).mul(smoothstep(26, 16, P.x)), gobbe = sin(s.mul(0.23).add(t.mul(1.1))).mul(0.09).add(sin(s.mul(0.61).sub(t.mul(1.7))).mul(0.045)).add(1), h = B.x.mul(gobbe).mul(capi.mul(0.94).add(0.06)).mul(B.y).mul(sin(s.mul(0.9).add(P.x.mul(0.8)).add(t.mul(1.4))).mul(0.09).add(sin(s.mul(1.7).sub(P.x.mul(0.5)).sub(t.mul(1.9))).mul(0.05)).mul(dorso0).add(1)).toVar();
       const out = P.x.mul(B.x.div(6)).mul(mix(1, capi, 0.4)).add(sin(s.mul(0.8).add(t.mul(2.3))).mul(0.22).mul(P.y)).toVar();
       N.assign(gira(normalize(vec3(N0.x.mul(A.y), N0.y, sin(s.mul(0.23).add(t.mul(1.1))).mul(-0.12))), d)); D.assign(smoothstep(-0.6, 2.6, d).max(C.x)); L.assign(vec4(s, N0.z, P.y, capi)); V.assign(vec4(B.y, B.z, B.x, P.x));
       const q = piega(vec3(A.x.add(out.mul(A.y)), h.mul(P.y), d)).toVar(); W.assign(luceIn(q)); return q;
@@ -47,11 +48,17 @@ export class Onde {
       const corpo = mix(vec3(0.004, 0.115, 0.185), vec3(0.03, 0.46, 0.52), sottile.mul(0.85).add(r1.g.mul(0.24))).add(vec3(0.1, 0.62, 0.52).mul(controluce.add(0.25)).mul(sottile).mul(0.75)).toVar();
       const spec = pow(clamp(dot(rf, sole), 0, 1), 60).mul(1.6).add(pow(clamp(dot(rf, sole), 0, 1), 9).mul(0.16)), c = mix(corpo, cielo, fr).add(spec).toVar();
       // schiuma: sul labbro, a strisce lungo la pancia, a ribollire ai piedi
-      const labbro = smoothstep(0.26, 0.36, v).mul(smoothstep(0.62, 0.46, v)), vene = smoothstep(0.6, 0.86, r1.b.mul(0.72).add(r2.b.mul(0.36))), piedi = smoothstep(0.84, 0.95, v), dorso = smoothstep(0.22, 0.05, v).mul(0.4), sch = clamp(labbro.mul(r2.r.mul(1.3).add(0.25)).add(vene.mul(0.36)).add(piedi.mul(r2.g.mul(1.6).add(0.3))).add(dorso.mul(vene)), 0, 1);
+      const labbro = smoothstep(0.4, 0.47, v).mul(smoothstep(0.62, 0.48, v)), vene = smoothstep(0.6, 0.86, r1.b.mul(0.72).add(r2.b.mul(0.36))), piedi = smoothstep(0.84, 0.95, v), dorso = smoothstep(0.47, 0.41, v).toVar();
+      // il dorso: acqua scura e gonfia, rigata dal vento, con la schiuma che ci cola sopra dalla cresta
+      const larga = V.w.mul(V.z.div(6)), w1 = trama(vec2(s.mul(0.09).add(larga.mul(0.02)), larga.mul(0.05).add(t.mul(0.06)))) as any, w2 = trama(vec2(s.mul(0.31).sub(t.mul(0.03)), larga.mul(0.085).add(t.mul(0.13)))) as any, w3 = trama(vec2(s.mul(0.055), larga.mul(0.11).add(t.mul(0.09)))) as any, cola = smoothstep(0.74, 1.02, w1.b.mul(0.52).add(w2.b.mul(0.5)).add(w3.r.mul(0.28)).add(smoothstep(6, -1, larga).mul(0.2)).sub(0.12)), onde2 = w1.r.mul(0.5).add(w3.g.mul(0.6));
+      c.assign(mix(c, mix(vec3(0.012, 0.15, 0.22), vec3(0.09, 0.5, 0.56), onde2.mul(onde2).mul(1.25)).add(spec.mul(0.5)).add(fr.mul(0.35)), dorso));
+      const sch = clamp(labbro.mul(r2.r.mul(1.3).add(0.25)).add(vene.mul(0.36).mul(dorso.oneMinus())).add(piedi.mul(r2.g.mul(1.6).add(0.3))).add(dorso.mul(cola).mul(0.9)), 0, 1);
       c.assign(mix(c, vec3(0.93, 0.985, 1).mul(r2.a.mul(0.22).add(0.8)).mul(clamp(dot(n, sole).mul(0.28).add(0.8), 0.45, 1.1)), sch));
       c.assign(c.mul((luci.giorno as any)).add(W.mul(0.4)).add((luci.lampo as any).mul(0.3)));
       // quello che resta fra l'obiettivo e chi vola si scioglie: non deve coprirlo
-      return vec4(clamp(c, 0, 1.1), smoothstep(0.02, 0.3, L.w).mul(smoothstep(0, 0.3, V.x)).mul(D));
+      // la cresta è sfrangiata: il labbro finisce in schiuma, non in un bordo dritto
+      const frangia = smoothstep(0.075, 0.0, TSL.abs(v.sub(0.468))).mul(0.92), strappo = smoothstep(frangia.sub(0.12), frangia.add(0.06), r2.r.mul(0.55).add(r1.b.mul(0.4)).add(0.1));
+      return vec4(clamp(c, 0, 1.1), smoothstep(0.02, 0.3, L.w).mul(smoothstep(0, 0.3, V.x)).mul(D).mul(strappo));
     })();
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6;
   }

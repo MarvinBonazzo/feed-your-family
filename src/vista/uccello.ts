@@ -70,6 +70,9 @@ export class Uccello {
   posato = 0;
   /** quanto sono grandi occhi e becco: i piccoli sono quasi solo quello */
   faccia = 1;
+  /** nido: quanto si allunga il collo, e a che punto è il boccone che scende (sotto zero = nessun boccone) */
+  collo = 0;
+  boccone = -1;
   readonly m = new THREE.Matrix4();
   /** le due ali, cinque punti l'una: chi cuce i vestiti parte da qui */
   ali: [V3[], V3[]] = [[], []];
@@ -123,8 +126,20 @@ export class Uccello {
       const w = i / (n - 1), a = w * 2 - 1, vx = a * 1.05, vy = abs(a) < 0.6 ? abs(a) * 0.52 : 0.31 - (abs(a) - 0.6) * 0.5, h = i * 2.399, c = 1 - 2 * ((i * 0.618) % 1), o = Math.sqrt(1 - c * c), j = r * (0.82 + 0.3 * sin(i * 7.3));
       pp.push(q(vx + (cos(h) * o * j - vx) * k, vy + (sin(h) * o * j - vy) * k, c * j * k));
     }
-    if (k > 0.4) { const giro: V3[] = Array.from({ length: 15 }, (_, i) => { const a = (i / 14) * 6.283, j = r * (0.98 + 0.13 * sin(i * 5.1)); return q(cos(a) * j, sin(a) * j, 0.02); }); p.piena(giro.slice(0, 14), '#fbf9f2', { alfa: k, avanti: 0.01 }); p.linea(giro, 0.07 * S, colore, { avanti: 0.05, morbida: false }); }
-    p.linea(pp, (w) => this.aspetto.spessore * S * (1 - k * 0.62) * (0.75 + 0.25 * sin(w * 40)), colore, { avanti: 0.06, morbida: k < 0.5, orlo: k < 0.4 ? 0.06 * S : undefined });
+    if (k > 0.35) {
+      // un foglio accartocciato: facce chiare e scure attorno a qualche spigolo, il bordo a punte, le righe del quaderno spezzate
+      const al = liscio((k - 0.35) / 0.4), R = r * 1.12, NB = 13, fuori = (i: number): V3 => { const a = (i / NB) * 6.283, j = R * (0.9 + 0.2 * abs(sin(i * 4.7 + 1)) - (i % 3 === 0 ? 0.14 : 0)); return [cos(a) * j, sin(a) * j, 0]; }, dentro = (i: number): V3 => { const a = (i / 6) * 6.283 + 0.5, j = R * (0.42 + 0.13 * sin(i * 3.1)); return [cos(a) * j, sin(a) * j, 0]; };
+      const Q3 = (v: V3): V3 => q(v[0], v[1], 0.02), TONI = ['#ffffff', '#e6e2d8', '#f6f3ea', '#d3cec4', '#fbf9f2', '#dedad0', '#c9c4bb'];
+      p.piena(Array.from({ length: NB }, (_, i) => Q3(fuori(i))), '#f1ede3', { alfa: al, avanti: 0.01 });
+      for (let i = 0; i < NB; i++) { const a = fuori(i), b = fuori((i + 1) % NB), j = Math.round((i / NB) * 6) % 6; p.piena([Q3(a), Q3(b), Q3(dentro(j))], TONI[(i * 3) % 7], { alfa: al, avanti: 0.015 }); }
+      for (let i = 0; i < 6; i++) p.piena([Q3(dentro(i)), Q3(dentro((i + 1) % 6)), Q3([R * 0.07, -R * 0.05, 0])], TONI[(i * 2 + 1) % 7], { alfa: al, avanti: 0.02 });
+      for (let i = 0; i < 6; i++) { const d = dentro(i), f = fuori(Math.round((i / 6) * NB) % NB); p.linea([Q3(f), Q3(d), Q3(dentro((i + 1) % 6))], 0.022 * S, '#8f8a84', { alfa: al * 0.9, avanti: 0.035, morbida: false }); if (i % 2) p.linea([Q3(d), Q3([R * 0.07, -R * 0.05, 0])], 0.02 * S, '#8f8a84', { alfa: al * 0.8, avanti: 0.035, morbida: false }); }
+      for (let i = 0; i < 4; i++) { const y = R * (-0.55 + i * 0.34); p.linea([Q3([-R * 0.62, y, 0]), Q3([-R * 0.15, y + R * 0.12, 0])], 0.018 * S, '#8fb7de', { alfa: al * 0.8, avanti: 0.03, morbida: false }); p.linea([Q3([R * 0.12, y - R * 0.05, 0]), Q3([R * 0.6, y + R * 0.09, 0])], 0.018 * S, '#8fb7de', { alfa: al * 0.8, avanti: 0.03, morbida: false }); }
+      p.linea([...Array.from({ length: NB }, (_, i) => Q3(fuori(i))), Q3(fuori(0))], 0.055 * S, colore, { alfa: al, avanti: 0.045, morbida: false });
+      // quello che resta del disegno: un pezzo di V che spunta dalle pieghe
+      p.linea([Q3([-R * 0.5, R * 0.42, 0]), Q3([-R * 0.2, R * 0.02, 0]), Q3([R * 0.02, -R * 0.22, 0])], this.aspetto.spessore * S * 0.8, colore, { alfa: al, avanti: 0.05 }); p.linea([Q3([R * 0.14, -R * 0.1, 0]), Q3([R * 0.34, R * 0.2, 0]), Q3([R * 0.62, R * 0.24, 0])], this.aspetto.spessore * S * 0.7, colore, { alfa: al, avanti: 0.05 });
+    }
+    if (k < 0.8) p.linea(pp, (w) => this.aspetto.spessore * S * (1 - k * 0.62) * (0.75 + 0.25 * sin(w * 40)), colore, { alfa: 1 - liscio((k - 0.4) / 0.4), avanti: 0.06, morbida: k < 0.5, orlo: k < 0.4 ? 0.06 * S : undefined });
     // la riga del suo volo, tratteggiata
     if (v > 0.15) for (let i = 1; i < 9; i++) { const b = v - i * 0.13; if (b < 0) break; const f = (z: number): V3 => { this.v0.set(sin(z * 2.6) * 1.5 * min(1, z) * S, (-z * 0.55 + abs(sin(z * 2.6)) * 0.34 * min(1, z)) * S, -z * 3.4 * S).applyMatrix4(base); return [this.v0.x, this.v0.y, this.v0.z]; }; p.linea([f(b), f(b + 0.06)], 0.045 * S, '#8d8798', { alfa: 0.8 - i * 0.08, morbida: false }); }
     this.misure.petto = q(0, 0, 0);
@@ -162,6 +177,10 @@ export class Uccello {
     linea(sx, 1); linea(dx, 2);
     // il petto, dove le due linee si incontrano: un nodo di inchiostro, e un becco che si vede quando si gira
     const petto = P(0, tr(1), 0), becco = P(0, -0.02, -0.26), coda = P(0, -0.05, 0.22);
+    if (this.collo > 0.02) {
+      const cc = this.collo, giu = [0, 0.25, 0.5, 0.75, 1].map((u) => P(sin(t * 5 + u * 4) * 0.035 * u * (1 - u) * 4, -u * cc, 0.02 + u * 0.05)), b = this.boccone;
+      p.linea(giu, (u) => W * (1.05 + u * 0.9 + (b >= 0 ? 1.7 * exp(-((u - b) ** 2) / 0.018) : 0)), colore, { alfa: al, orlo, avanti: -0.02, seme: 9 });
+    }
     p.linea([P(0, 0.02, 0.05), P(0, -0.015, -0.1)], W * 1.45, colore, { alfa: al, orlo, seme: 3, morbida: false });
     if (abs(this.girato) > 0.2 || this.apre) {
       const ap = this.apre * 0.13, F = this.faccia, z1 = -0.1 - 0.2 * F, o3 = 0.07 * F;

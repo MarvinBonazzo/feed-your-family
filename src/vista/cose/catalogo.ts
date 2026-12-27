@@ -17,15 +17,15 @@ export const PELLI: Record<string, Pelle> = {
   tartaruga: { asse: 'lato', bagnata: 0.6, orlo: 'acqua', colori: 4, occhi: [[0.09, 0.42, 0.022, 0, 0.3], [0.135, 0.38, 0.019, -0.3, 0]], bocche: [[[0.06, 0.57], [0.1, 0.59], [0.13, 0.56]]] },
   delfino: { asse: 'lato', bagnata: 1, orlo: 'acqua', occhi: [[0.13, 0.57, 0.022, 0.2, 0.2], [0.175, 0.54, 0.019, -0.3, 0.3]], bocche: [[[0.03, 0.735], [0.1, 0.73], [0.18, 0.69]]] },
   // --- vulcano
-  pipistrello: { asse: 'fronte', pelo: 0.03, fitto: 170, pelati: [0], passa: 0.35, orlo: 'brace', fronte: 'centro', doppia: true, occhi: [[0.465, 0.5, 0.026, 0.3, 0.2], [0.52, 0.5, 0.026, -0.3, 0]] },
+  pipistrello: { asse: 'fronte', tinta: [2.3, 1.5, 1.05], pelo: 0.03, fitto: 170, pelati: [0], passa: 0.35, orlo: 'brace', fronte: 'centro', doppia: true, occhi: [[0.465, 0.5, 0.026, 0.3, 0.2], [0.52, 0.5, 0.026, -0.3, 0]] },
   lucertola: { asse: 'lato', grana: 0.35, granaFine: 46, bagnata: 0.15, orlo: 'brace', occhi: [[0.09, 0.3, 0.022, 0, 0.35], [0.135, 0.26, 0.019, -0.3, 0]], bocche: [[[0.05, 0.56], [0.1, 0.54], [0.15, 0.58]]] },
-  corvo: { asse: 'fronte', grana: 0.15, bagnata: 0.25, orlo: 'brace', fronte: 'centro', doppia: true, occhi: [[0.472, 0.36, 0.028, 0.2, 0.2], [0.53, 0.36, 0.028, -0.3, 0.1]], bocche: [[[0.485, 0.45], [0.5, 0.53], [0.517, 0.45]]] },
+  corvo: { asse: 'fronte', tinta: [2.6, 2.7, 3.1], grana: 0.15, bagnata: 0.25, orlo: 'brace', fronte: 'centro', doppia: true, occhi: [[0.472, 0.36, 0.028, 0.2, 0.2], [0.53, 0.36, 0.028, -0.3, 0.1]], bocche: [[[0.485, 0.45], [0.5, 0.53], [0.517, 0.45]]] },
   komodo: { asse: 'fronte', grana: 0.4, granaFine: 60, orlo: 'brace', fronte: 'su', occhi: [[0.29, 0.12, 0.024, 0.3, 0.2], [0.34, 0.115, 0.021, 0, 0.3]], bocche: [[[0.32, 0.24], [0.35, 0.235], [0.38, 0.2]]] },
   // --- ghiaccio
   orso_polare: { asse: 'lato', pelo: 0.07, fitto: 135, orlo: 'gelo', occhi: [[0.165, 0.625, 0.022, 0, 0.3], [0.21, 0.6, 0.019, -0.3, 0.1]], bocche: [[[0.15, 0.73], [0.18, 0.735], [0.21, 0.72]]] },
-  tricheco: { asse: 'lato', grana: 0.9, granaFine: 7, orlo: 'gelo', occhi: [[0.075, 0.2, 0.024, 0.1, 0.3], [0.125, 0.18, 0.02, -0.3, 0]] },
+  tricheco: { asse: 'lato', grana: 0.9, granaFine: 7, tinta: [1.12, 0.8, 0.64], bagnata: 0.35, orlo: 'gelo', occhi: [[0.075, 0.2, 0.024, 0.1, 0.3], [0.125, 0.18, 0.02, -0.3, 0]] },
   pinguino: { asse: 'lato', grana: 0.2, orlo: 'gelo', occhi: [[0.115, 0.5, 0.024, -0.2, 0.2], [0.16, 0.47, 0.02, 0.2, 0]] },
-  lupo: { asse: 'lato', pelo: 0.05, fitto: 160, orlo: 'gelo' },
+  lupo: { asse: 'lato', pelo: 0.05, fitto: 160, tinta: [1.7, 1.68, 1.7], orlo: 'gelo' },
   // --- cielo
   mucca: { asse: 'lato', pelo: 0.018, fitto: 190 }, aquila: { asse: 'fronte', doppia: true, fronte: 'centro' }, oca: { asse: 'fronte', doppia: true, fronte: 'centro' }, gufo: { asse: 'fronte', doppia: true, fronte: 'centro' },
   // --- spazio
@@ -61,7 +61,7 @@ export const PELLI: Record<string, Pelle> = {
   albero: { cartone: true, asse: 'fronte', fronte: 'su', doppia: true, vento: 0.35, passa: 0.5, colori: 4 },
   albero_secco: { cartone: true, asse: 'fronte', fronte: 'su', orlo: 'brace', brace: 0.9, tinta: [0.35, 0.3, 0.28], vento: 0.12 },
   alberello: { cartone: true, asse: 'fronte', fronte: 'su', doppia: true, orlo: 'stelle', passa: 0.4, vento: 0.1, colori: 4 },
-  pino: { cartone: true, asse: 'fronte', fronte: 'su', doppia: true, orlo: 'gelo', vento: 0.25, neve: 0.9, colori: 4 },
+  pino: { cartone: true, asse: 'fronte', tinta: [1.15, 1.9, 1.05], fronte: 'su', doppia: true, orlo: 'gelo', vento: 0.25, neve: 0.9, colori: 4 },
   basalto: { asse: 'fronte', fronte: 'su', orlo: 'brace', brace: 0.35, grana: 0.35, granaFine: 18 },
   masso_fuoco: { asse: 'fronte', orlo: 'brace', brace: 1.3, fronte: 'centro', tinta: [0.32, 0.27, 0.25], da: 'masso' },
   stalattite: { asse: 'fronte', fronte: 'giu', orlo: 'gelo', ghiaccio: 1 },

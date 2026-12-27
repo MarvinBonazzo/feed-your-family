@@ -43,7 +43,7 @@ function figura(t: CanvasRenderingContext2D, i: number, n: number): void {
     case 'raggio': p.pieno([[c - n * 0.03, n * 0.98], [n * 0.2, n * 0.02], [n * 0.8, n * 0.02], [c + n * 0.03, n * 0.98]], F); break;
   }
 }
-interface Pezzo { f: number; vetro: boolean; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; freno: number; rot: number; vr: number; w: number; cresce: number; t: number; dura: number; c: V3; a: number; somma: number; dx: number; larga: number; salta: boolean }
+interface Pezzo { f: number; vetro: boolean; x: number; y: number; z: number; vx: number; vy: number; vz: number; g: number; freno: number; rot: number; vr: number; w: number; cresce: number; t: number; dura: number; c: V3; a: number; somma: number; dx: number; larga: number; salta: boolean; segue: boolean }
 export const FESTOSI: readonly V3[] = [[1, 0.3, 0.42], [1, 0.72, 0.12], [0.2, 0.78, 0.48], [0.18, 0.56, 0.95], [0.66, 0.36, 0.95], [1, 0.45, 0.12]];
 const OCRA: V3 = [1, 0.78, 0.16], ROSA: V3 = [1, 0.5, 0.62], BIANCO: V3 = [1, 1, 1];
 const caso = Math.random, fra = (a: number, b: number): number => a + (b - a) * caso(), scegli = <T,>(v: readonly T[]): T => v[Math.floor(caso() * v.length)];
@@ -63,20 +63,31 @@ export class Festa {
   set calmo(si: boolean) { this.forza = si ? 0.35 : 1; }
   private e = new THREE.Vector3();
   private rit = 0;
-  private fila = 0;
   private lungaVerticale = false;
   constructor(readonly tetto = 520) {
     const f = foglioDi(128, 8, NOMI.length, figura); this.cella = f.cella; f.tex.generateMipmaps = true;
     this.sotto = new Stuolo(tetto, f.tex, { ordine: 3, luce: false }); this.vetro = new Stuolo(tetto, f.tex, { ordine: 60, profondita: false, luce: false });
     this.gruppo.add(this.sotto.mesh, this.vetro.mesh);
   }
-  azzera(): void { this.morti.push(...this.vivi); this.vivi.length = 0; this.quieto = 0; }
+  azzera(): void { this.morti.push(...this.vivi); this.vivi.length = 0; this.quieto = 0; this.conto.t = 9; this.conto.pezzi.length = 0; }
   get quanti(): number { return this.vivi.length; }
   private n(f: Figura, x: number, y: number, z: number, w: number, dura: number, c: V3, o: Partial<Omit<Pezzo, 'f' | 'x' | 'y' | 'z' | 'w' | 'dura' | 'c' | 't'>> = {}): Pezzo | null {
     if (this.vivi.length >= this.tetto) return null;
     const q = this.morti.pop() ?? ({} as Pezzo);
-    q.f = N[f]; q.x = x; q.y = y; q.z = z; q.w = w; q.dura = dura; q.c = c; q.t = 0; q.vetro = !!o.vetro; q.vx = o.vx ?? 0; q.vy = o.vy ?? 0; q.vz = o.vz ?? 0; q.g = o.g ?? 0; q.freno = o.freno ?? 0; q.rot = o.rot ?? 0; q.vr = o.vr ?? 0; q.cresce = o.cresce ?? 0; q.a = o.a ?? 1; q.somma = o.somma ?? 0; q.dx = o.dx ?? 0; q.larga = o.larga ?? 1; q.salta = o.salta ?? false;
+    q.f = N[f]; q.x = x; q.y = y; q.z = z; q.w = w; q.dura = dura; q.c = c; q.t = 0; q.vetro = !!o.vetro; q.vx = o.vx ?? 0; q.vy = o.vy ?? 0; q.vz = o.vz ?? 0; q.g = o.g ?? 0; q.freno = o.freno ?? 0; q.rot = o.rot ?? 0; q.vr = o.vr ?? 0; q.cresce = o.cresce ?? 0; q.a = o.a ?? 1; q.somma = o.somma ?? 0; q.dx = o.dx ?? 0; q.larga = o.larga ?? 1; q.salta = o.salta ?? false; q.segue = o.segue ?? false;
     this.vivi.push(q); return q;
+  }
+  /** dov'è chi vola: i numeri gli restano accanto */
+  dove: V3 = [0, 0, 0];
+  private conto = { n: 0, t: 9, lato: 1, w: 0, c: BIANCO as V3, pezzi: [] as Pezzo[] };
+  /** Punti presi: un numero solo che cresce, di fianco e un po' dietro a chi vola, dove non copre niente. `forza` 0..1 = quanto è grosso il colpo */
+  private punti(n: number, lato: number, c: V3, forza: number): void {
+    const k = this.conto, ancora = k.t < 0.75;
+    for (const q of k.pezzi) if (q.segue) q.t = q.dura;
+    if (!ancora) { k.n = 0; k.w = 0; k.c = c; k.lato = lato > 0 ? 1 : -1; if (this.dove[0] * k.lato > 2.4) k.lato = -k.lato; }
+    k.n += n; k.t = 0; if (forza >= k.w) { k.w = forza; k.c = c; }
+    const w = 0.34 + 0.3 * k.w, s = '+' + Math.round(k.n); k.pezzi.length = 0;
+    for (let i = 0; i < s.length; i++) { const q = this.n(s[i] as Figura, k.lato * (1.25 + w * 0.31 * s.length), -0.42 + w * 0.3, 0.9, w, 0.95, k.c, { vy: 0.35, dx: (i - (s.length - 1) / 2) * 0.62, rot: fra(-0.1, 0.1), salta: true, segue: true }); if (q) { q.t = -i * 0.02; k.pezzi.push(q); } }
   }
   /** un numero disegnato: ogni cifra salta per conto suo, un attimo dopo la precedente */
   numero(n: number, x: number, y: number, z: number, w: number, c: V3, o: { piu?: boolean; vetro?: boolean; dura?: number; vx?: number; vy?: number } = {}): void {
@@ -88,8 +99,8 @@ export class Festa {
     const c: V3 = tipo === 'dorato' ? OCRA : tipo === 'curativo' ? [0.35, 0.85, 0.5] : tipo === 'gigante' ? [0.72, 0.5, 1] : ROSA, raro = tipo !== 'verme', k = 1 - this.quieto * 0.6;
     for (let i = 0; i < (raro ? 14 : 3) * k; i++) { const a = fra(0, 6.283), v = fra(1.6, raro ? 6 : 3.4); this.n(raro ? scegli(['stella', 'stella', 'coriandolo']) : 'riga', x, y, z, raro ? fra(0.16, 0.34) : 0.32, fra(0.28, raro ? 0.8 : 0.42), c, { vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: fra(-1, 1), freno: 3, rot: raro ? a : a, vr: raro ? fra(-6, 6) : 0, larga: raro ? 1 : 1.4 }); }
     if (raro) this.n('anello', x, y, z, 0.6, 0.36, c, { cresce: 1.7, a: 0.5 });
-    if (raro) { this.numero(punti, x + (x > 0 ? -1.5 : 1.5), y + 1.1, z, 0.62, c); this.n('luce', x, y, z, 1.4, 0.4, c, { cresce: 1.2, somma: 1, a: 0.7 }); if (tipo === 'dorato') this.pioggia('gettone', 16, OCRA); }
-    else if (++this.fila % 5 === 0) this.numero(punti * 5, x + (this.fila % 10 ? 1.15 : -1.15), y + 0.7, z, 0.34, c, { vy: 2, dura: 0.7 });
+    if (raro) { this.punti(punti, x > 0 ? -1 : 1, c, 0.8); this.n('luce', x, y, z, 1.4, 0.4, c, { cresce: 1.2, somma: 1, a: 0.7 }); if (tipo === 'dorato') this.pioggia('gettone', 16, OCRA); }
+    else this.punti(punti, 1, c, 0);
   }
   /** figurine che cadono dalla scia */
   semina(f: Figura, p: V3, colori: readonly V3[]): void { this.n(f, p[0] + fra(-0.3, 0.3), p[1] - 0.1, p[2] + 0.3, fra(0.16, 0.3), 1, f === 'gettone' ? OCRA : scegli(colori), { vy: fra(-0.6, 0.7), vz: 5, vx: fra(-0.6, 0.6), vr: fra(-5, 5), rot: fra(0, 6) }); }
@@ -102,11 +113,11 @@ export class Festa {
       this.n('anello', x, y, z, 0.5, 0.22, colori[0], { cresce: 1.1, a: 0.4 }); this.n('luce', x, y, z, 1.6, 0.2, BIANCO, { cresce: 1, somma: 1, a: 0.4 * this.forza });
       for (let i = 0; i < 9 * k; i++) this.n('stella', x, y, z, fra(0.16, 0.36), fra(0.5, 0.95), scegli(FESTOSI), { vx: fra(-5, 5), vy: fra(1, 6), vz: fra(-1, 2), g: 9, vr: fra(-9, 9) });
     }
-    this.numero(punti, x - lato * (perfetta ? 2 : 1.6), y + (perfetta ? 1 : 0.6), z, perfetta ? 0.62 : 0.38, perfetta ? colori[0] : BIANCO, { vx: -lato * 0.8 });
+    this.punti(punti, lato, perfetta ? colori[0] : BIANCO, perfetta ? 1 : 0.35);
   }
   /** una combo con nome: gli angoli in alto esplodono */
   combo(forza: number): void {
-    for (const l of [-1, 1]) { for (let i = 0; i < 18 * forza * (1 - this.quieto * 0.5); i++) this.n(scegli(['coriandolo', 'stella', 'coriandolo', 'gettone', 'ricciolo']), l * 1.02, fra(0.1, 0.5), 0, fra(0.03, 0.065), fra(0.9, 1.7), scegli(FESTOSI), { vetro: true, vx: -l * fra(0.2, 0.9), vy: fra(0.3, 1.5), g: 1.9, freno: 0.8, vr: fra(-9, 9), rot: fra(0, 6) }); this.n('pum', l * 0.98, 0.3, 0, 0.15, 0.3, OCRA, { vetro: true, cresce: 1.4, a: 0.9 }); }
+    for (const l of [-1, 1]) { for (let i = 0; i < 18 * forza * (1 - this.quieto * 0.5); i++) this.n(scegli(['coriandolo', 'stella', 'coriandolo', 'gettone', 'ricciolo']), l * 1.02, fra(0.1, 0.5), 0, fra(0.03, 0.065), fra(0.9, 1.7), scegli(FESTOSI), { vetro: true, vx: -l * fra(0.2, 0.9), vy: fra(0.3, 1.5), g: 1.9, freno: 0.8, vr: fra(-9, 9), rot: fra(0, 6) }); this.n('pum', l * 0.88, 0.52, 0, 0.075, 0.3, OCRA, { vetro: true, cresce: 0.9, a: 0.9 }); }
   }
   pioggia(f: Figura, n: number, c?: V3): void { for (let i = 0; i < n * (1 - this.quieto * 0.6); i++) { const l = caso() < 0.5 ? -1 : 1, q = this.n(f, l * fra(0.5, 1), 1.12, 0, fra(0.045, 0.085), 1.5, c ?? scegli(FESTOSI), { vetro: true, vy: fra(-0.5, 0), g: 1.7, vr: fra(-6, 6), rot: fra(0, 6) }); if (q) q.t = -fra(0, 0.5); } }
   colpo(c: V3, p: V3): void {
@@ -135,12 +146,12 @@ export class Festa {
       if (calore > 0.55 && caso() < 0.45) this.n(calore > 0.8 && caso() < 0.5 ? 'gettone' : 'coriandolo', l * fra(this.lungaVerticale ? 0.35 : 0.45, 1), 1.1, 0, fra(0.026, 0.05), 1.7, calore > 0.8 ? OCRA : scegli(FESTOSI), { vetro: true, vy: fra(-0.5, -0.1), vx: fra(-0.1, 0.1), g: 0.8, vr: fra(-8, 8), rot: fra(0, 6) });
       else this.n(scegli(['stella', 'nota', 'riga', 'fiore', 'stella']), l * orlo, fra(-0.9, 0.2), 0, fra(0.022, 0.045), fra(0.7, 1.2), scegli(FESTOSI), { vetro: true, vy: fra(0.4, 0.9), vx: -l * fra(0, 0.12), vr: fra(-3, 3), rot: fra(-0.5, 0.5), a: 0.9 });
     }
-    sotto.inizia(); vetro.inizia(); let j = 0;
+    sotto.inizia(); vetro.inizia(); let j = 0; this.conto.t += dt;
     for (const q of this.vivi) {
       q.t += dt; if (q.t >= q.dura) { this.morti.push(q); continue; } this.vivi[j++] = q; if (q.t < 0) continue;
       const fr = Math.exp(-q.freno * dt); q.vx *= fr; q.vy = q.vy * fr - q.g * dt; q.vz *= fr; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.rot += q.vr * dt;
       const u = q.t / q.dura, k = q.salta ? (u < 0.16 ? 1.45 * Math.sin((u / 0.16) * 1.9) : 1 + 0.35 * Math.exp(-(u - 0.16) * 14)) : 1, w = (q.w + q.cresce * (q.vetro ? 0.1 : 1) * (1 - (1 - u) * (1 - u)) * (q.cresce ? 1 : 0)) * k * (q.cresce ? 1 : u < 0.1 ? 0.4 + u * 6 : 1), a = q.a * (u > 0.65 ? (1 - u) / 0.35 : 1) * (q.vetro ? 1 - this.quieto * 0.35 : 1), [cu, cv, du, dv] = this.cella(q.f);
-      let ww = w, x = q.x, y = q.y, z = q.z;
+      let ww = w, x = q.x, y = q.y, z = q.z; if (q.segue) { x += this.dove[0]; y += this.dove[1]; z += this.dove[2]; }
       if (q.vetro) { const X = q.x * tx, Y = q.y * ty; ww = w * ty * 2; x = m[12] - m[8] * D + m[0] * X + m[4] * Y; y = m[13] - m[9] * D + m[1] * X + m[5] * Y; z = m[14] - m[10] * D + m[2] * X + m[6] * Y; }
       if (q.dx) { x += m[0] * q.dx * ww; y += m[1] * q.dx * ww; z += m[2] * q.dx * ww; }
       e.set(x, y, z); (q.vetro ? vetro : sotto).metti(x, y, z, ww * q.larga, ww, q.rot, cu, cv, du, dv, q.c[0], q.c[1], q.c[2], a, q.somma, 0);

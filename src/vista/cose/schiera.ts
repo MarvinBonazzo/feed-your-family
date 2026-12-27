@@ -11,7 +11,7 @@ const { Fn, abs, agxToneMapping, attribute, cameraPosition, cameraViewMatrix, cl
 
 export const quadroU = uniform(0), tempoU = uniform(0);
 /** a un palmo dall'obiettivo una cosa coprirebbe tutto: si dirada prima */
-const fitta = (): any => { const p = TSL.screenCoordinate as any, n = fract(fract(dot(floor(p.xy), vec2(0.06711056, 0.00583715))).mul(52.9829189)); return smoothstep(1.5, 4.2, length((positionWorld as any).sub(cameraPosition))).greaterThan(n.mul(0.98).add(0.01)); };
+const fitta = (da = 1.8, a = 4.6): any => { const p = TSL.screenCoordinate as any, n = fract(fract(dot(floor(p.xy), vec2(0.06711056, 0.00583715))).mul(52.9829189)); return smoothstep(da, a, length((positionWorld as any).sub(cameraPosition))).greaterThan(n.mul(0.98).add(0.01)); };
 export interface Pelle {
   /** da che parte la si disegna: di fianco o davanti */
   asse: 'lato' | 'fronte';
@@ -97,7 +97,8 @@ export class Schiera {
     const a = storto.mul(0.11 * Math.min(alta, 3)), b = trema.mul(0.06 * Math.min(alta, 3)).add(0.018 * Math.min(alta, 3)).mul(storto.mul(0.7).add(trema)), d1 = w1.mul(a).add(t1.mul(b)), d2 = w2.mul(a).add(t2.mul(b));
     const v = asse === 0 ? vec3(p.x.mul(schiaccia), p.y.add(d1.mul(smoothstep(0, 0.5, P.y))), p.z.add(d2)) : vec3(p.x.add(d2), p.y.add(d1.mul(smoothstep(0, 0.5, P.y))), p.z.mul(schiaccia));
     const m = (k.vento ? v.add(vec3(sin(tempoU.mul(1.7).add(seme.mul(20)).add(P.y.mul(0.5))), 0, sin(tempoU.mul(1.3).add(seme.mul(9))).mul(0.5)).mul(pow(clamp(P.y.div(alta), 0, 1), 1.6)).mul(k.vento).mul(E.y.add(1))) : v).toVar();
-    const h = vec4(m, 1);
+    // chi disegna esagera: lo scarabocchio è più grande del vero, e si vede da più lontano
+    const h = vec4(m.mul(smoothstep(0.9, 0.35, vita).mul(0.2).add(1)), 1);
     return vec3(dot(A, h), dot(B, h), dot(C, h));
   }
   private gira(N: any, n: any): any { const { A, B, C } = N; return normalize(vec3(dot(A.xyz, n), dot(B.xyz, n), dot(C.xyz, n))); }
@@ -106,7 +107,7 @@ export class Schiera {
     const { c } = this, L = Math.max(...c.sp), u = r.sub(vec3(...c.lo)).div(vec3(...c.sp)), g = { su: u.y, giu: u.y.oneMinus(), testa: u.z, centro: length(u.sub(0.5)).mul(1.25) }[this.pelle.fronte ?? 'testa'];
     return mx_noise_float(r.mul(3.4 / L * 1.6).add(vec3(seme.mul(13)))).mul(0.34).add(mx_noise_float(r.mul(15 / L).add(vec3(seme.mul(5)))).mul(0.13)).add(g.mul(0.62)).add(0.19);
   }
-  private soglia(vita: any): any { return mix(float(-0.22), float(1.3), smoothstep(0.32, 0.97, vita)); }
+  private soglia(vita: any): any { return mix(float(-0.06), float(1.12), clamp(vita.sub(0.36).div(0.6), 0, 1)).add(smoothstep(0.93, 1, vita).mul(0.24)).sub(smoothstep(0.38, 0.34, vita).mul(0.3)); }
 
   // ------------------------------------------------------------------ cartoncino
   private foglio(): THREE.BufferGeometry {
@@ -170,6 +171,8 @@ export class Schiera {
     })();
     const seme = V.y, vita = V.x, f = this.fronte(R, seme) as any, s = this.soglia(vita) as any, dd = s.sub(f), vero = smoothstep(-0.004, 0.012, dd) as any, guscio = Q.x;
     const cc = texture(c.colore, U) as any, xx = texture(c.rilievo, U) as any;
+    // da lontano le foglie rimpiccolite diventano trasparenti e l'albero si spoglia: qui si riguadagna quello che si perde
+    const lar = ((c.colore as any).image?.width ?? 1024) as number, gx = dFdx(U).mul(lar) as any, gy = dFdy(U).mul(lar) as any, liv = max(TSL.log2(max(dot(gx, gx), dot(gy, gy)).max(1e-6)).mul(0.5), 0) as any, folto = cc.a.mul((liv as any).mul(0.55).add(1)) as any;
     // --- normale: dal rilievo, con un riferimento ricavato dallo schermo
     const nn = normalize(nor) as any, dp1 = dFdx(positionWorld) as any, dp2 = dFdy(positionWorld) as any, du1 = dFdx(U) as any, du2 = dFdy(U) as any, p2 = cross(dp2, nn), p1 = cross(nn, dp1), T = p2.mul(du1.x).add(p1.mul(du2.x)), Bn = p2.mul(du1.y).add(p1.mul(du2.y)), inv = float(1).div(sqrt(max(dot(T, T), dot(Bn, Bn)).add(1e-20)));
     const rx = xx.x.mul(2).sub(1), ry = xx.y.mul(2).sub(1);
@@ -186,13 +189,13 @@ export class Schiera {
       const ciocche = mx_noise_float(R.mul(9).add(seme)).mul(0.16).add(1) as any;
       col = col.mul(mix(mix(float(0.42), float(1.16), pow(guscio, 0.8)), float(1), pelato)).mul(h1.mul(0.24).add(0.88)).mul(ciocche); ao = ao.mul(mix(float(0.6), float(1), guscio)); ruv = max(ruv, 0.72);
       nw = normalize(nw.add(vec3(h1.sub(0.5), 0, fract(h1.mul(17.3)).sub(0.5)).mul(0.55)));
-    } else if (c.alfa) m.maskNode = mix(float(1), cc.a, vero).greaterThan(0.42);
-    if (k.cartone) m.maskNode = c.alfa ? vero.greaterThan(0.5).and(cc.a.greaterThan(0.42)) : vero.greaterThan(0.5);
-    m.maskNode = m.maskNode ? (m.maskNode as any).and(fitta()) : fitta();
+    } else if (c.alfa) m.maskNode = mix(float(1), folto, vero).greaterThan(0.4);
+    if (k.cartone) m.maskNode = c.alfa ? vero.greaterThan(0.5).and(folto.greaterThan(0.4)) : vero.greaterThan(0.5);
+    const via = c.alfa ? fitta(3.4, 7.6) : fitta(); m.maskNode = m.maskNode ? (m.maskNode as any).and(via) : via;
     if (k.vetro) { const lum = dot(col, vec3(0.3, 0.59, 0.11)) as any, vv = mx_noise_float(R.mul(3.1).add(seme.mul(9))).mul(0.5).add(0.5) as any, cr = smoothstep(0.12, 0.02, abs(mx_noise_float(R.mul(2.3).add(seme.mul(5).add(4))))).mul(0.6).add(smoothstep(0.1, 0.02, abs(mx_noise_float(R.mul(5.7).add(seme.mul(3))))).mul(0.35)) as any; col = mix(mix(vec3(0.16, 0.46, 0.62), vec3(0.62, 0.86, 0.95), vv), vec3(0.95, 0.99, 1), clamp(cr, 0, 1)).mul(lum.mul(1.7).add(0.62)); ruv = mix(float(0.16), float(0.5), cr); }
     if (k.grana) { col = col.mul(gr.mul(k.grana * 0.35).add(1)); ruv = clamp(ruv.add(gr.mul(k.grana * 0.3)), 0.05, 1); }
     if (k.bagnata) { ruv = mix(ruv, ruv.mul(0.32), k.bagnata); col = col.mul(1 - k.bagnata * 0.18); }
-    if (k.neve) { const su = smoothstep(0.42, 0.72, nw.y.mul(0.55).add(nn.y.mul(0.45)).add(mx_noise_float(R.mul(2.6)).mul(0.22))).mul(k.neve) as any; col = mix(col, vec3(0.9, 0.94, 0.99), su); ruv = mix(ruv, float(0.62), su); ao = mix(ao, float(1), su.mul(0.4)); }
+    if (k.neve) { const su = (k.cartone ? smoothstep(0.0, 0.3, (mx_noise_float(R.mul(vec3(1.5, 2.6, 1.5)).add(seme.mul(7))) as any).add(nn.y.mul(0.12))) : smoothstep(0.42, 0.72, nw.y.mul(0.55).add(nn.y.mul(0.45)).add(mx_noise_float(R.mul(2.6)).mul(0.22)))).mul(k.neve) as any; col = mix(col, vec3(0.9, 0.94, 0.99), su); ruv = mix(ruv, float(0.62), su); ao = mix(ao, float(1), su.mul(0.4)); }
     if (k.ghiaccio) { const vista = normalize((cameraPosition as any).sub(positionWorld)) as any, fr = pow(clamp(dot(nw, vista), 0, 1).oneMinus(), 2.2) as any; col = mix(col, vec3(0.93, 0.98, 1), fr.mul(0.55 * k.ghiaccio)); ruv = ruv.mul(1 - 0.35 * k.ghiaccio); }
     m.normalNode = (cameraViewMatrix as any).mul(vec4(nw, 0)).xyz;
     m.colorNode = vec4(max(col, vec3(0.004)), 1);
@@ -203,6 +206,8 @@ export class Schiera {
     let em = vec3(0) as any;
     for (let i = 0; i < LUCI; i++) { const l = (luci.p[i] as any).xyz.sub(positionWorld), dl = length(l), a = clamp(float(1).sub(dl.div((luci.p[i] as any).w)), 0, 1); em = em.add((luci.c[i] as any).mul(a.mul(a)).mul(clamp(dot(nw, l.div(dl)).mul(0.75).add(0.25), 0, 1))); }
     em = em.add(luci.lampo as any).mul(col).mul(ao.mul(0.7).add(0.3)).mul(1.5);
+    // un riflesso di carta bianca da dietro l'obiettivo: chi ci viene incontro ha il muso in luce
+    em = em.add(col.mul(clamp(dot(nw, normalize((cameraPosition as any).sub(positionWorld))), 0, 1)).mul(luci.giorno as any).mul(ao).mul(0.34));
     if (k.passa) { const sole = vec3(VERSO_SOLE.x, VERSO_SOLE.y, VERSO_SOLE.z); em = em.add(col.mul(clamp(dot(nw.negate(), sole), 0, 1)).mul(k.passa).mul(2.2)); }
     if (k.ghiaccio) { const vista = normalize((cameraPosition as any).sub(positionWorld)) as any, sole = vec3(VERSO_SOLE.x, VERSO_SOLE.y, VERSO_SOLE.z) as any; em = em.add(col.mul(vec3(0.5, 0.85, 1)).mul(pow(clamp(dot(vista.negate(), normalize(sole.add(nw.mul(0.5)))), 0, 1), 3).mul(0.6).add(0.34)).mul(k.ghiaccio)); }
     if (k.bagliore) em = em.add(col.mul(sin(tempoU.mul(1.6).add(seme.mul(30)).add(R.y.mul(1.4))).mul(0.3).add(0.8)).mul(k.bagliore));

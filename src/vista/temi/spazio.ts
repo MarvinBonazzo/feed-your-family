@@ -6,7 +6,7 @@ const V = '#cdb4ea', G = '#ffd84d', R = '#e2574a', A = '#8fc7ee';
 const stella = (x: number, y: number, r: number, k = 0.44): P[] => Array.from({ length: 10 }, (_, i) => { const a = -1.571 + (i * Math.PI) / 5, q = i % 2 ? r * k : r; return [x + Math.cos(a) * q, y + Math.sin(a) * q]; });
 export const spazio: Tema = {
   // lo spazio visto da un bambino: il foglio è rimasto bianco perché il pennarello nero è finito
-  id: 'spazio', suolo: 'vuoto', sponde: 0.12, rughe: 0.6, carta: '#f4f1fa', corsia: '#2f2a4a', copertina: 1,
+  id: 'spazio', suolo: 'vuoto', sponde: 0.12, rughe: 0.6, carta: '#f4f1fa', corsia: '#2f2a4a', aria: '#e2dbf5', piana: '#e2dbf5', zone: ['#dccdf6', '#cddcfa', '#f8d2e6'], copertina: 1,
   terreno(p, n) {
     const c = p.caso;
     for (let i = 0; i < 8; i++) { const x = c.fra(40, n - 260), y = c.fra(40, n - 150), l = c.fra(130, 240), h = c.fra(50, 110); p.colora([[x, y + h * 0.5], [x + l * 0.3, y], [x + l, y + h * 0.3], [x + l * 0.7, y + h]], c.uno(['#ddd0f3', '#cfdcf7', '#f3d3e6']), { w: 21, fuori: 16, fitto: 0.94, alfa: 0.85, morbido: true }); }

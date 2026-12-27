@@ -30,7 +30,7 @@ export const alteSuolo = Fn(([x, s, st]: any) => {
   const riva = smoothstep(0, 9, l), g = secondo(s, 45).toVar(), sponde = misto(k.sponde, g).toVar(), sale = l.mul(sponde).add(l.mul(l).mul(0.006).mul(sponde.mul(3)));
   const gola = st.mul(smoothstep(0.5, 6, l)).mul(15);
   const onda = sin(s.mul(0.42).add(time.mul(1.7)).add(x.mul(0.21))).mul(0.32).add(sin(s.mul(0.93).sub(time.mul(2.3)).add(x.mul(0.6))).mul(0.13)).mul(misto(k.onde, g)).mul(l.mul(0.22).add(0.35));
-  return sale.add(n.mul(riva).mul(misto(k.rughe, g)).mul(l.mul(0.1).add(1))).add(gola.mul(n.mul(0.25).add(1))).add(onda).sub(misto(k.quota, g)).add(sin(s.mul(9).add(time.mul(50))).mul(0.06).mul(k.trema));
+  return sale.add(n.mul(riva).mul(misto(k.rughe, g)).mul(l.mul(0.1).add(1))).add(gola.mul(n.mul(0.25).add(1))).add(onda).sub(misto(k.quota, g)).add(sin(s.mul(9).add(time.mul(50))).mul(0.06).mul(k.trema).mul(smoothstep(0, 2, l)));
 });
 const duo = (v: { value: THREE.Vector2 }, m: number): number => { const u = Math.min(1, Math.max(0, (m - suoloU.confine.value) / 90 + 0.5)), t = u * u * (3 - 2 * u), g = suoloU.ora.value ? 1 - t : t; return v.value.x + (v.value.y - v.value.x) * g; };
 /** la stessa altezza, più o meno, per piantarci sopra le figure: a `x` metri di lato e `m` metri di percorso */
@@ -49,6 +49,8 @@ export class Terreno {
   private cambio = uniform(9999);
   /** i due fogli: quello di adesso e quello che verrà. `pieno` = c'è terra sotto; `sospese` = servono le corsie per aria */
   private fogli: { tela: HTMLCanvasElement; tex: THREE.CanvasTexture; carta: { value: THREE.Color }; inchiostro: { value: THREE.Color } }[];
+  /** le tinte dei campi, tre per foglio */
+  private zone = [0, 1].map(() => [0, 1, 2].map(() => uniform(new THREE.Color('#ffffff')) as unknown as { value: THREE.Color }));
   private pieno = due(1);
   private sospese = due(0);
   private suolo: THREE.Mesh;
@@ -92,6 +94,19 @@ export class Terreno {
     const righe = smoothstep(aa.add(0.05), float(0.05).sub(aa).max(0), fra).mul(dentro).mul(tr);
     return max(riga.mul(0.92), righe.mul(0.55)).mul(smoothstep(170, 90, d));
   });
+  /** dentro ai bordi delle corsie, 0..1 */
+  private dentro = Fn(([x, d]: any) => {
+    const u = smoothstep(this.cambio.sub(5), this.cambio, d), a = mix(this.prima.x, this.dopo.x, u).sub(CORSIE / 2).mul(LARGA), b = mix(this.prima.y, this.dopo.y, u).add(1).sub(CORSIE / 2).mul(LARGA);
+    return step(a.sub(0.04), x).mul(step(x, b.add(0.04)));
+  });
+  private campi = Fn(([x, s, g2, orlo, lungo]: any) => {
+    const [A, B] = this.zone as any[], di = (k: any): any => { const t = (z: any): any => TSL.select(k.lessThan(0.5), vec3(1), TSL.select(k.lessThan(1.5), z[0], TSL.select(k.lessThan(2.5), z[1], z[2]))); return mix(t(A), t(B), g2); };
+    // il confine fra due campi corre di sbieco, diverso a destra e a sinistra
+    const u = s.add(x.mul(0.55)).add(TSL.sign(x).mul(23)).add(orlo.mul(0.55)).div(104).toVar(), k = floor(u), quale = fract(k.mul(0.6180339).add(0.13)).mul(3.99).floor();
+    const g = lungo.mul(0.62).add(s.mul(0.36)).add(sin(s.mul(0.5).add(lungo.mul(0.3))).mul(0.12)).toVar(), aa = fwidth(g).add(0.02), pieno = smoothstep(float(0.47).add(aa), float(0.47).sub(aa), abs(fract(g).sub(0.5))).mul(smoothstep(0.9, 0.35, aa)).add(smoothstep(0.35, 0.9, aa));
+    const forza = mix(float(0.16), float(0.86), smoothstep(CORSIE * LARGA * 0.5 - 0.6, CORSIE * LARGA * 0.5 + 0.8, abs(x))).mul(pieno.mul(0.35).add(0.65));
+    return mix(vec3(1), di(quale), forza.mul(smoothstep(0, 0.02, fract(u))).mul(smoothstep(1, 0.98, fract(u))));
+  });
   private materiale(): THREE.MeshBasicNodeMaterial {
     const m = new THREE.MeshBasicNodeMaterial({ fog: false, side: THREE.DoubleSide, toneMapped: false, transparent: true, depthWrite: true });
     const p = attribute('position', 'vec3') as any, loc = varying(vec3(0)) as any, nor = varying(vec3(0, 1, 0)) as any;
@@ -112,6 +127,8 @@ export class Terreno {
       const alfa = misto(this.pieno, g2).toVar();
       If(alfa.lessThan(0.02), () => { Discard(); });
       const carta = mix(A.carta, B.carta, g2), dis = mix(texture(A.tex, uv).rgb, texture(B.tex, uv).rgb, g2).toVar();
+      // campi di colore diverso, stesi a colpi di pennarello largo: ogni pochi secondi il paesaggio cambia. Sulle corsie restano appena accennati
+      dis.mulAssign(this.campi(x, s, g2, orlo, lungo));
       // ombreggiato a tratti dove la sponda è ripida: è il pennarello a dare il volume, non la luce
       const n = normalize(nor), ripido = clamp(float(1).sub(dot(n, normalize(vec3(-0.45, 0.8, 0.35)))), 0, 1).toVar();
       const g = lungo.mul(1.9).add(s.mul(0.75)).add(sin(s.mul(0.9).add(lungo.mul(0.4))).mul(0.35)).toVar(), riga = floor(g), macchia = tramaA(vec2(lungo.mul(0.021), s.mul(0.017)), 1).toVar();
@@ -129,10 +146,16 @@ export class Terreno {
     return m;
   }
   private materialeGuide(): THREE.MeshBasicNodeMaterial {
-    const m = new THREE.MeshBasicNodeMaterial({ fog: false, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    const m = new THREE.MeshBasicNodeMaterial({ fog: false, transparent: true, depthWrite: true, side: THREE.DoubleSide, toneMapped: false });
     const p = attribute('position', 'vec3') as any, loc = varying(vec3(0)) as any;
     m.positionNode = Fn(() => { loc.assign(p); return piega(vec3(p.x, 0, p.z)); })();
-    m.colorNode = Fn(() => { const [A, B] = this.fogli as any[], g2 = secondo(loc.z.add(via.s), float(8)).toVar(), k = this.corsie(loc.x, loc.z.add(via.s), loc.z).mul(misto(this.sospese, g2)); return vec4(mix(A.inchiostro, B.inchiostro, g2).mul((luci.giorno as any).mul(0.5).add(0.5)).add(luceIn(positionWorld).mul(0.4)), k.mul(0.8)); })();
+    m.colorNode = Fn(() => { const [A, B] = this.fogli as any[], g2 = secondo(loc.z.add(via.s), float(8)).toVar(), c = misto(this.sospese, g2).toVar(), k = this.corsie(loc.x, loc.z.add(via.s), loc.z).mul(c).toVar();
+      // sotto alle corsie c'è una striscia di carta: quello che sta dietro alla strada non si confonde con la strada
+      const f = this.dentro(loc.x, loc.z).mul(smoothstep(175, 120, loc.z)).mul(c).mul(0.95), a = max(k.mul(0.85), f).toVar();
+      If(a.lessThan(0.02), () => { Discard(); });
+      const l = luceIn(positionWorld).toVar(), carta = mix(A.carta, B.carta, g2).mul((luci.giorno as any).add(l.mul(0.9)).add(luci.lampo)), nero = mix(A.inchiostro, B.inchiostro, g2).mul((luci.giorno as any).mul(0.5).add(0.5)).add(l.mul(0.4));
+      return vec4(clamp(mix(carta, nero, k.mul(0.85)), 0, 1), a);
+    })();
     return m;
   }
   private disegna(i: number, t: Tema): void {
@@ -144,7 +167,7 @@ export class Terreno {
     F.tex.needsUpdate = true;
     su(suoloU.sponde, t.sponde); su(suoloU.rughe, t.rughe); su(suoloU.onde, t.suolo === 'acqua' ? 1 : 0); su(suoloU.quota, t.suolo === 'nuvole' ? 11 : 0);
     su(this.pieno, t.suolo === 'vuoto' ? 0 : 1); su(this.sospese, t.suolo === 'nuvole' || t.suolo === 'vuoto' ? 1 : 0);
-    F.carta.value.set(t.carta); F.inchiostro.value.set(t.corsia);
+    F.carta.value.set(t.carta); F.inchiostro.value.set(t.corsia); t.zone.forEach((z, k) => this.zone[i][k].value.set(z));
   }
   private mostra(): void {
     const c = suoloU.confine.value < 1e8, o = suoloU.ora.value, p = this.pieno.value, q = this.sospese.value;

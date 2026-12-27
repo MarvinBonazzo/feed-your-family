@@ -202,7 +202,8 @@ const piomba = (cosa: string, r: number, o: { scia: (d: Disastri, m: number, x: 
 };
 /** un vortice che attraversa le corsie, con quello che si porta via */
 const vortice = (alta: number, r: number, giro: number, svaso: number, c: Tinta, bagnato: number, fine: Fine, piede: (d: Disastri, q: Istante) => void, porta: readonly string[] = []): Scena => (q, d) => {
-  const v = liscio(0.15, 0.62, q.vita), x = q.x, m = q.o.m + lungaDi(q.o) / 2;
+  // superato chi vola si dirada: fra l'obiettivo e l'uccello non deve restare niente
+  const x = q.x, m = q.o.m + lungaDi(q.o) / 2, v = liscio(0.15, 0.62, q.vita) * liscio(-1.4, 0.9, m - d.s);
   d.bozza({ ...q, m }, x, 0, alta * 0.55, alta * 0.92, fine);
   d.vortici.metti(x, m - d.s, alta * (0.5 + 0.5 * v), r, v, q.o.seme % 97 / 97, giro, svaso, c, bagnato);
   if (v > 0.2) piede(d, { ...q, m, vita: v });
@@ -268,9 +269,13 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
       if (pronto <= 0) return;
       if (su <= 0) { if (Math.random() < d.dt * 16) d.braci(3, m, x, 0.1, 2.8, 0.06); d.luce(m, x, 0.6, 7, [1, 0.4, 0.08], pronto * 0.8); return; }
       if (d.una(q, 'g' + c)) { d.segno('bruciato', m, x, 4.6); d.nuvole.nasci('fiammata', m, x, 1.6, { arde: 4.2, c: CENERE, da: 2.4, a: 5.4, dura: 1.2, vy: 2 }); d.braci(46, m, x, 0.4, 10, 0.11); d.schegge(12, m, x, 0.3, 8, [0.12, 0.1, 0.1], 0.1); d.rumore('botto', 1, x); d.scossa = 2; }
-      const H = 7.5 * su;
-      for (let i = 0; i < 3; i++) d.sbuffi.mostra('fuoco', m - d.s + i * 0.12, x + (i - 1) * 0.2, -0.2, H * (0.78 + 0.14 * i), q.t * 1.5 + i * 0.37 + sm, { c: [0.35, 0.12, 0.05], alfa: 1, arde: 6.5, lume: 0.4, base: 1, specchio: i === 1 }, 2.1 - i * 0.35);
-      for (let i = d.quante(150); i > 0; i--) { const f = fra(0.55, 1); d.gocce.nasci('brace', m + fra(-0.25, 0.25), x + fra(-0.28, 0.28), 0.2, fra(-2.3, 2.3), 13.2 * f * su, fra(-1.9, 1.9), fra(0.05, 0.17), fra(0.9, 1.7), LAVA, { aria: 0.12, scia: 0.055 }); }
+      // ogni getto ha la sua altezza e il suo respiro
+      const H = (5.6 + 3.4 * caso(q.o.seme, c)) * su * (0.88 + 0.12 * Math.sin(q.t * 7 + c * 2.3) + 0.07 * Math.sin(q.t * 17 + c));
+      for (let i = 0; i < 3; i++) d.sbuffi.mostra('fuoco', m - d.s + i * 0.12, x + (i - 1) * 0.2, -0.2, H * (0.78 + 0.14 * i), q.t * 1.5 + i * 0.37 + sm, { c: [0.4, 0.1, 0.03], alfa: 1, arde: 4.6, lume: 0.4, base: 1, specchio: i === 1 }, 1.8 - i * 0.35);
+      // lava vera: fili e brandelli che si tirano in aria, incandescenti in mezzo e già rossi ai lati, con la crosta scura che si stacca
+      const V = Math.sqrt(2 * 9.8 * H) * 1.12;
+      for (let i = d.quante(170); i > 0; i--) { const l = fra(-1, 1), f = fra(0.45, 1) * (1 - Math.abs(l) * 0.25), grosso = Math.random() < 0.12, caldo = 1 - Math.abs(l) * 0.75; d.gocce.nasci('brace', m + fra(-0.2, 0.2), x + l * 0.24, 0.2, l * 2.6 + fra(-0.4, 0.4), V * f, fra(-1.7, 1.7), grosso ? fra(0.09, 0.15) : fra(0.022, 0.06), fra(0.8, 1.7), [2.1 + 1.3 * caldo, 0.22 + 0.6 * caldo, 0.03 + 0.08 * caldo], { aria: 0.1, scia: grosso ? 0.05 : 0.1 }); }
+      for (let i = d.quante(26); i > 0; i--) d.gocce.nasci('scheggia', m + fra(-0.2, 0.2), x + fra(-0.25, 0.25), 0.3, fra(-3, 3), V * fra(0.4, 0.9), fra(-2, 2), fra(0.03, 0.09), 1.5, [0.1, 0.06, 0.05], { scia: 0.02 });
       if (Math.random() < d.dt * 7 * d.k) d.polvere(m + 0.8, x + fra(-0.6, 0.6), H * 0.8, CENERE, 1.4, 4.2, { alfa: 0.55, vy: 3 });
       d.luce(m - 1.2, x, 2.6, 17, [1, 0.42, 0.1], su * (1.5 + 0.3 * Math.sin(q.t * 27 + c))); d.scossa = Math.max(d.scossa, 0.5 * su); d.caldo = Math.max(d.caldo, su * liscio(26, 4, m - q.s));
     });
@@ -304,6 +309,8 @@ const SCENE: Partial<Record<TipoId, Scena>> = {
     for (const [xa, xb] of blocchi(q.o)) {
       const w = xb - xa; for (let i = 0; i < Math.round(w / LARGA); i++) d.bozza(q, xa + LARGA * (i + 0.5), 0.1 + i, 2.3, 2, 'strappa');
       d.apri('roccia', q, xa - 0.05, xb + 0.05, q.o.m - 0.3, q.o.m + l + 0.3, v * 1.02, liscio(0, 0.3, q.vita), 9);
+      // il terreno si alza a lastroni tutto intorno, e pezzi interi scivolano giù
+      if (v > 0.1) for (let i = 0; i < 14; i++) { const s = caso(q.o.seme, i + 60), u = i / 14, lungo = l + 0.6, giro = u * (w + lungo) * 2, [bx, bm, r] = giro < w ? [xa + giro, 0, 0] : giro < w + lungo ? [xb, giro - w, 1] : giro < w * 2 + lungo ? [xb - (giro - w - lungo), lungo, 0] : [xa, lungo - (giro - w * 2 - lungo), -1], m = q.o.m - 0.3 + bm; if (m < q.s - 4) continue; d.compagnia.metti('sasso', q, m, bx, -0.16 + 0.3 * v * s, { yaw: s * 6, roll: r * 0.6 * v, pitch: (r ? s - 0.5 : 0.5) * v, s: (0.5 + 0.75 * s) * v, sy: 0.55, k: 40 + i, vita: v }); }
       if (v > 0.1) for (let i = 0; i < 7; i++) { const s = caso(q.o.seme, i), s2 = caso(q.o.seme, i + 30), giu = Math.max(0, v * 1.6 - s2) * 5, m = q.o.m + 1 + s * (l - 2); if (m < q.s - 4 || giu > 5) continue; d.compagnia.metti('sasso', q, m, xa + 0.5 + s2 * (w - 1), -giu + 0.2, { yaw: s * 6, roll: giu * 0.6, pitch: s2 * 3, s: 0.9 + s, sy: 0.5, k: i, vita: v, ombra: 0 }); }
       if (v > 0.1 && v < 1) for (let i = d.quante(40); i > 0; i--) d.polvere(q.o.m + Math.random() * l, Math.random() < 0.5 ? xa : xb, 0.2, POLVERE, 1, 3.4, { alfa: 0.75, dura: 1.5, vy: 2 });
       else if (v >= 1 && Math.random() < d.dt * 9 * d.k) d.polvere(q.o.m + Math.random() * l, fra(xa, xb), -0.5, POLVERE, 1, 3, { alfa: 0.4, vy: 1.8 });

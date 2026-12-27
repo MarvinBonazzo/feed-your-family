@@ -5,7 +5,7 @@ import { cono, nuvolona } from './vulcano';
 
 const A2 = '#5aa7d6', R = '#e2574a';
 export const ghiaccio: Tema = {
-  id: 'ghiaccio', suolo: 'terra', sponde: 0.36, rughe: 1.3, carta: '#f3f8fc', corsia: '#2a3550', copertina: 5,
+  id: 'ghiaccio', suolo: 'terra', sponde: 0.36, rughe: 1.3, carta: '#f3f8fc', corsia: '#2a3550', aria: '#d6e5f6', piana: '#e4eef8', zone: ['#c2dcf5', '#d6cef0', '#c2ebe0'], copertina: 5,
   terreno(p, n) {
     const c = p.caso;
     // neve: quasi foglio bianco, ombre azzurre fatte di fretta, impronte che non portano da nessuna parte

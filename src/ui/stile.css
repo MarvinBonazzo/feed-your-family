@@ -188,7 +188,7 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 #hud .poteri canvas { width: 100%; height: 100%; }
 #hud .poteri i { position: absolute; left: 0; right: 0; bottom: -5px; text-align: center; font: 700 8px/1 sans-serif; letter-spacing: 1px; color: var(--rosso); text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 2px #fff; }
 #hud .poteri .fuso canvas { filter: drop-shadow(0 0 3px var(--giallo)); }
-#hud .combo-nome { position: absolute; left: 0; right: 0; top: calc(var(--st) + 14px + var(--u) * 1.35); text-align: center; font-size: calc(var(--u) * .86); line-height: 1.05; padding: 0 12px; }
+#hud .combo-nome { position: absolute; left: 0; right: 0; top: calc(var(--st) + 14px + var(--u) * 1.35); text-align: center; font-size: calc(var(--u) * .86); line-height: 1.05; padding: 0 12px; filter: drop-shadow(0 0 5px var(--carta)); }
 #hud .combo-nome span { display: inline-block; animation: nome 1.7s both; }
 #hud .combo-nome b { font-weight: 400; color: var(--rosso); }
 #hud .combo-nome i { font-style: normal; font-size: .6em; margin-left: .5em; color: var(--blu); }
@@ -226,8 +226,8 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 #hud.sceglie .combo-nome, #hud.sceglie .pensiero { visibility: hidden; }
 #hud.finito .alto { opacity: 0; transition: opacity .3s; }
 @media (orientation: portrait) {
-  #hud .alto { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; } #hud .punti b { font-size: calc(var(--u) * .86); } #hud .punti { gap: 6px; } #hud .molt { font-size: calc(var(--u) * (.56 + .2 * var(--k, 0))); } #hud .cx { grid-area: 2 / 1 / 3 / 3; justify-self: stretch; justify-items: start; } #hud .barra canvas { width: min(62vw, 270px); } #hud .poteri { position: absolute; left: 0; top: calc(var(--u) * 2.75); max-width: 40vw; }
-  #hud .vermi { margin-top: 5px; } #hud .combo-nome { top: calc(var(--st) + 14px + var(--u) * 3.7); } #hud .pensiero { bottom: calc(14.5vh + var(--sb)); } #hud .lezione { top: 25%; } #hud { --u: clamp(27px, 8vmin, 40px); }
+  #hud .alto { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; } #hud .punti b { font-size: calc(var(--u) * .86); } #hud .punti { gap: 6px; } #hud .molt { font-size: calc(var(--u) * (.56 + .2 * var(--k, 0))); } #hud .cx { grid-area: 2 / 1 / 3 / 3; justify-self: stretch; justify-items: start; } #hud .barra canvas { width: min(62vw, 270px); } #hud .poteri { position: absolute; left: 0; top: calc(var(--u) * 3.5); max-width: 34vw; }
+  #hud .vermi { margin-top: 5px; } #hud .combo-nome { top: calc(var(--st) + 14px + var(--u) * 5.1); } #hud .pensiero { bottom: calc(20.5vh + var(--sb)); } #hud .lezione { top: 25%; } #hud { --u: clamp(27px, 8vmin, 40px); }
   #hud .carte { padding-inline: 8px; align-content: start; padding-top: calc(var(--st) + 24vh); } #hud .carta { width: 30.5vw; padding-inline: 4px; } #hud .carte .fila { gap: 7px; }
 }
 @media (max-height: 430px) { #hud .carta canvas { width: 54px; } #hud .carte { gap: 6px; padding-top: calc(var(--st) + 34px); } #hud .carta { padding: 6px 8px 8px; gap: 2px; } #hud .carte .come { display: none; } #hud .pensiero { bottom: calc(6px + var(--sb)); } }

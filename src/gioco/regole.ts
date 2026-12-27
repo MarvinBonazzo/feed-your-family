@@ -134,7 +134,7 @@ export function inRotta(o: Ostacolo, s: number, x: number, r = mezzoDi(o) + VOLO
 }
 export const tocca = (o: Ostacolo, s: number, x: number): boolean => s >= primaDi(o) && s <= dopoDi(o) && inRotta(o, s, x);
 /** secondi prima dell'impatto in cui comincia a diventare vero, e in cui è vero del tutto */
-export const VITA = { da: 2.9, a: 1.05 } as const;
+export const VITA = { da: 2.9, a: 0.9 } as const;
 /** quanto è vera una cosa: 0 = scarabocchio, 1 = reale. `v` = velocità di chi vola */
 export function vitaDi(o: Ostacolo, s: number, v: number): number { const t = (o.m - s) / v, u = (VITA.da - t) / (VITA.da - VITA.a); return u <= 0 ? 0 : u >= 1 ? 1 : u; }
 

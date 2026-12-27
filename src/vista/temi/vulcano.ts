@@ -7,7 +7,7 @@ export const cono = (x: number, y: number, l: number, h: number, cima = 0.22): P
 export const nuvolona = (p: Penna, x: number, y: number, l: number, c = '#e6e3ea', o: { w?: number; c?: string } = {}): void => { const a = l / 2; p.forma([[x - a, y], [x - a * 0.85, y - a * 0.34], [x - a * 0.4, y - a * 0.38], [x - a * 0.1, y - a * 0.66], [x + a * 0.4, y - a * 0.42], [x + a * 0.88, y - a * 0.36], [x + a, y], [x + a * 0.4, y + a * 0.14], [x - a * 0.4, y + a * 0.12]], c, { morbido: true, w: o.w ?? 7, c: o.c, fuori: 14, riga: 20 }); };
 
 export const vulcano: Tema = {
-  id: 'vulcano', suolo: 'terra', sponde: 0.42, rughe: 1.5, carta: '#fbf6ee', corsia: '#2b2430',
+  id: 'vulcano', suolo: 'terra', sponde: 0.42, rughe: 1.5, carta: '#fbf6ee', corsia: '#2b2430', aria: '#fbe0c8', piana: '#e3d6d3', zone: ['#f7c79f', '#d8c4cc', '#f2dc9c'],
   terreno(p, n) {
     // roccia: scaglie nere a pennarello, e rivoli di lava colorati male
     const c = p.caso;
