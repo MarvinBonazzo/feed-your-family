@@ -42,11 +42,16 @@ export class Vermi {
     this.stuolo.metti(x, y, z, g, g, rot, u, v, du, dv, 1, 1, 1, a, 0, this.luce);
   }
   prendi(v: Volo, i: number, tipo: VermeTipo, vale: number, chi: number): void { const w = v.p.vermi[i]; via.punto(w.m, w.x, QUOTA, this.q); if (this.presi.length < 90) this.presi.push({ i, tipo: TIPI_V.indexOf(tipo), x: this.q.x, y: this.q.y, z: this.q.z, t: 0, fase: w.m, chi, vale }); }
-  azzera(): void { this.presi.length = 0; }
+  azzera(): void { this.presi.length = 0; this.fuori.length = 0; }
+  private fuori: number[][] = [];
+  /** un verme in più, messo a mano: quelli che si portano addosso */
+  mostra(tipo: number, x: number, y: number, z: number, g: number, t: number, fase: number, rot: number): void { this.fuori.push([tipo, x, y, z, g, t, fase, rot]); }
   /** `becchi`: dove arrivano, in ordine: chi guida, poi i compagni */
   aggiorna(v: Volo, s: number, t: number, dt: number, becchi: readonly (readonly [number, number, number])[]): void {
     const { stuolo, q } = this, vv = v.p.vermi;
     stuolo.inizia();
+    for (const [ti, x, y, z, g, tt, f, r] of this.fuori) this.figura(ti, x, y, z, g, tt, f, 1, r);
+    this.fuori.length = 0;
     for (let i = v.daQuiVermi; i < vv.length && vv[i].m < s + 105; i++) {
       if (v.preso(i)) continue;
       const w: Verme = vv[i], d = w.m - s, g = w.tipo === 'gigante' ? 2.1 : w.tipo === 'verme' ? 0.98 : 1.35;

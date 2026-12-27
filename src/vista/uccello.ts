@@ -67,6 +67,8 @@ export class Uccello {
   apre = 0;
   scala = 1.14;
   readonly m = new THREE.Matrix4();
+  /** le due ali, cinque punti l'una: chi cuce i vestiti parte da qui */
+  ali: [V3[], V3[]] = [[], []];
   readonly misure: Misure = { punte: [[0, 0, 0], [0, 0, 0]], petto: [0, 0, 0], becco: [0, 0, 0], coda: [0, 0, 0], zampe: [0, 0, 0] };
   private e = new THREE.Euler();
   private qv = new THREE.Vector3();
@@ -77,7 +79,7 @@ export class Uccello {
   /** una spinta d'ali: a ogni cambio di corsia */
   spinta(f = 1): void { this.slancio = max(this.slancio, f); }
   /** sceglie l'acrobazia: più si schiva tardi più è spettacolare; mai la stessa due volte di fila */
-  esegui(lato: number, quanto: number, quale?: Acrobazia): Acrobazia {
+  esegui(lato: number, quanto: number, quale?: Acrobazia | null): Acrobazia {
     const v: Acrobazia[] = quale ? [quale] : quanto > 1.55 ? ['cavatappi', 'giroDellaMorte', 'doppioAvvitamento', 'schiena'] : quanto > 1.2 ? ['avvitamento', 'capriola', 'giravolta', 'impennata', 'giroDellaMorte'] : ['coltello', 'picchiata', 'fogliaMorta', 'fionda', 'avvitamento', 'impennata'];
     const c = v.filter((a) => !this.ultime.includes(a)), a = (c.length ? c : v)[Math.floor(Math.random() * (c.length || v.length))];
     this.ultime.push(a); if (this.ultime.length > 3) this.ultime.shift();
@@ -126,7 +128,7 @@ export class Uccello {
       const x1 = cos(a1) * r1 * c, y1 = sin(a1) * r1, x2 = x1 + cos(a2) * r2 * c, y2 = y1 + sin(a2) * r2, x3 = x2 + cos(a3) * r3 * c, y3 = y2 + sin(a3) * r3, z = q.chiuse;
       return [P(0, tr(1), 0), P(l * x1 * 0.55, y1 * 0.72 + tr(2), -0.03), P(l * x1, y1 + tr(3), -0.06 + z * 0.15), P(l * x2, y2 + tr(4 + l), 0.05 + z * 0.4), P(l * x3, y3 + tr(6 + l), 0.24 + z * 0.62)];
     };
-    const sx = ala(-1), dx = ala(1), W = a.spessore * S, al = o.alfa ?? 1, orlo = (o.orlo ?? 0.055) * S;
+    const sx = ala(-1), dx = ala(1); this.ali = [sx, dx]; const W = a.spessore * S, al = o.alfa ?? 1, orlo = (o.orlo ?? 0.055) * S;
     const colore: V3 = this.guaio === 'gelo' ? tinta('#5aa7d6') : this.guaio === 'scossa' && sin(t * 70) > 0 ? tinta('#f4d21f') : tinta(a.colore);
     const spesso = (u: number): number => W * (a.tratto === 'gesso' ? 0.9 + 0.3 * abs(sin(u * 40)) : 1) * (0.72 + 0.62 * sin(min(1, u * 1.15 + 0.12) * PI) ** 0.6 - u * 0.28);
     const linea = (pp: V3[], n: number): void => {

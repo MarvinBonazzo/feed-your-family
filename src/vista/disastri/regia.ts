@@ -116,6 +116,7 @@ export class Disastri {
   una(q: Istante, cosa: string): boolean { let f = this.fatte.get(q.i); if (!f) this.fatte.set(q.i, (f = new Set())); if (f.has(cosa)) return false; f.add(cosa); return true; }
   /** quante volte succede una cosa in questo fotogramma, se ne succedono `n` al secondo */
   quante(n: number): number { const x = n * this.dt * this.k; return Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); }
+  tingi(u: Tinta, forza: number): void { if (forza <= 0) return; this.meta.r += u[0] * forza; this.meta.g += u[1] * forza; this.meta.b += u[2] * forza; this.peso += forza; }
   private umore(t: TipoId, forza: number): void { const u = UMORE[t]; if (!u || forza <= 0) return; this.meta.r += u[0] * forza; this.meta.g += u[1] * forza; this.meta.b += u[2] * forza; this.peso += forza; }
   luce(m: number, x: number, y: number, raggio: number, c: Tinta, forza: number): void { via.punto(m, x, y, this.P); luci.accendi(this.P.x, this.P.y, this.P.z, raggio, this.col.setRGB(c[0], c[1], c[2]), forza); }
 
