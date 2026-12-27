@@ -1,6 +1,7 @@
 /**
- * La classifica di tutti, senza un server nostro: chi finisce una partita la firma col nickname che vuole e la affida a più archivi pubblici
- * (rete Nostr, https://github.com/nostr-protocol/nips, messaggi di tipo 30078). Chi guarda la classifica li interroga tutti e mette insieme le risposte.
+ * La classifica di tutti: chi finisce un volo lo firma col soprannome che vuole e lo affida a più archivi: il nostro server, se c'è (`server/`), e quelli
+ * pubblici della rete Nostr (https://github.com/nostr-protocol/nips, messaggi di tipo 30078). Chi guarda la classifica li interroga tutti e mette insieme
+ * le risposte. Gli archivi sono scritti in `indirizzo.ts`.
  * La chiave nasce sul dispositivo la prima volta e resta lì: non dice niente di chi gioca. Ogni partita mandata è una scheda a sé.
  */
 import { schnorr, hashes } from '@noble/secp256k1';
@@ -10,18 +11,17 @@ import type { CorsaId } from '../gioco/livelli';
 import { MOTORE } from '../arbitro/motore';
 import type { Esito } from '../arbitro/arbitro';
 import { giudica, segna, torna, verdetto } from './giudice';
-import { casella, etichetta, leggiVoce, ordina, scheda, scriviVoce, type Voce } from './regole';
+import { ARCHIVI, ESCLUSI, SERVER } from './indirizzo';
+import { NOSTRO, casella, etichetta, leggiVoce, ordina, scheda, scriviVoce, type Voce } from './regole';
 
 hashes.sha256 = sha256;
 
-/** gli archivi a cui ci si rivolge: l'unico posto da toccare se uno chiude o se ne aggiunge un altro */
-export const ARCHIVI: readonly string[] = ['wss://relay.primal.net', 'wss://nos.lol', 'wss://relay.nostr.net', 'wss://relay.snort.social', 'wss://nostr.mom'];
-/** chiavi da non mostrare: l'unico modo per togliere qualcuno dalla classifica, perché dagli archivi può cancellare solo chi ha firmato */
-const ESCLUSI: ReadonlySet<string> = new Set<string>([]);
 const TIPO = 30078;
 /** Nelle prove si parla solo con un archivio finto, mai con quelli veri. */
 export const PROVE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('prova');
-const archivi = (): readonly string[] => (PROVE ? new URLSearchParams(location.search).getAll('archivio').filter((u) => /^ws:\/\/127\.0\.0\.1:\d+$/.test(u)) : ARCHIVI);
+/** Chi gioca dal proprio computer (GIOCA.bat, o il telefono in casa) parla solo con la classifica locale: quella vera non si sporca con le prove. */
+const INCASA = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+const archivi = (): readonly string[] => (PROVE ? new URLSearchParams(location.search).getAll('archivio').filter((u) => /^(ws|http):\/\/127\.0\.0\.1:\d+(\/api)?$/.test(u)) : INCASA ? [`${location.origin}/api`] : SERVER ? [SERVER, ...ARCHIVI] : ARCHIVI);
 
 interface Messaggio { id: string; pubkey: string; created_at: number; kind: number; tags: string[][]; content: string; sig: string }
 /** questo dispositivo: la chiave e le schede firmate, casella per casella (per rimandarle dove mancano) */
@@ -29,11 +29,11 @@ interface Io { chiave: string; dal: number; firmate: Record<string, Messaggio>; 
 
 // ------------------------------------------------------------------ memoria: in due posti, così se ne sparisce uno resta l'altro
 
-const POSTO = 'wanna-kiss.io';
+const POSTO = 'feed-your-family.io';
 const buono = (v: unknown): v is Io => !!v && typeof v === 'object' && /^[0-9a-f]{64}$/.test((v as Io).chiave) && typeof (v as Io).firmate === 'object';
 function cassetto(): Promise<IDBDatabase> {
   return new Promise((ok, ko) => {
-    const r = indexedDB.open('wanna-kiss', 1);
+    const r = indexedDB.open('feed-your-family', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('io');
     r.onsuccess = () => ok(r.result);
     r.onerror = () => ko(r.error);
@@ -81,7 +81,7 @@ function firma(i: Io, kind: number, tags: string[][], content: string, dopo = 0)
   return { ...m, id: bytesToHex(id), sig: bytesToHex(schnorr.sign(id, hexToBytes(i.chiave))) };
 }
 const casellaDi = (m: Messaggio): string => String(m.tags.find((t) => t[0] === 'd')?.[1] ?? '');
-const delGioco = (m: Messaggio): boolean => casellaDi(m).startsWith('wanna-kiss/');
+const delGioco = (m: Messaggio): boolean => casellaDi(m).startsWith(NOSTRO);
 const dellaCorsa = (m: Messaggio, c: CorsaId): boolean => casellaDi(m).startsWith(`${scheda(c)}/`);
 /** la firma torna? (un archivio potrebbe raccontare bugie) */
 export function autentico(m: Messaggio): boolean {
@@ -92,6 +92,14 @@ const formaGiusta = (m: Messaggio, c: CorsaId): boolean =>
   m.created_at < Date.now() / 1000 + 900 && typeof m.content === 'string' && Array.isArray(m.tags) && dellaCorsa(m, c) && !ESCLUSI.has(m.pubkey);
 
 // ------------------------------------------------------------------ rete
+
+/** Il nostro server parla HTTP e tiene gli stessi messaggi firmati: `GET /voli?corsa=…` o `?chi=…`, `POST /voli`. */
+const nostro = (url: string): boolean => /^https?:/.test(url);
+async function http(url: string, o: RequestInit, attesa: number): Promise<unknown> {
+  const r = await fetch(url, { ...o, signal: AbortSignal.timeout(attesa), credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' });
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
 
 /** Una domanda a un archivio: apre, chiede, raccoglie fino alla fine della lista e chiude. */
 function chiedi(url: string, filtro: object, attesa = 6000): Promise<Messaggio[]> {
@@ -120,6 +128,7 @@ function chiedi(url: string, filtro: object, attesa = 6000): Promise<Messaggio[]
 }
 /** Consegna più schede firmate con una connessione sola; risponde con quelle che l'archivio dice di avere. */
 function consegna(url: string, mm: readonly Messaggio[], attesa = 7000): Promise<Set<string>> {
+  if (nostro(url)) return http(`${url}/voli`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(mm) }, attesa).then((d) => new Set((d as { prese?: string[] }).prese ?? []), () => new Set<string>());
   return new Promise((ok) => {
     const prese = new Set<string>(), risposte = new Set<string>();
     let ws: WebSocket;
@@ -141,7 +150,8 @@ function consegna(url: string, mm: readonly Messaggio[], attesa = 7000): Promise
   });
 }
 /** Tutte le schede di una corsa: gli archivi ne danno poche centinaia per volta, si va indietro finché ne arrivano di nuove. */
-async function tutte(url: string, filtro: object): Promise<Messaggio[]> {
+async function tutte(url: string, filtro: { '#t'?: string[]; authors?: string[] }): Promise<Messaggio[]> {
+  if (nostro(url)) return ((await http(`${url}/voli?${filtro.authors ? `chi=${filtro.authors[0]}` : `t=${filtro['#t']![0]}`}`, {}, 6000)) as { voli?: Messaggio[] }).voli ?? [];
   const per = new Map<string, Messaggio>();
   let fino: number | undefined;
   for (let giro = 0; giro < 6; giro++) {
@@ -156,7 +166,7 @@ async function tutte(url: string, filtro: object): Promise<Messaggio[]> {
   return [...per.values()];
 }
 
-export interface Classifica { voci: Voce[]; /** quanti archivi hanno risposto */ risposte: number; /** le partite fatte da questo dispositivo */ mie: ReadonlySet<string> }
+export interface Classifica { voci: Voce[]; /** quanti archivi hanno risposto */ risposte: number; /** i voli fatti da questo dispositivo */ mie: ReadonlySet<string>; /** nessuno ha risposto: si vede solo quello che c'è qui */ soloQui: boolean }
 const controllate = new Map<string, boolean>();
 /** quante righe si controllano una per una, dalla prima in giù: sono quelle che si vedono */
 const CIMA = 100, FRESCA = 45_000;
@@ -186,7 +196,7 @@ export async function scarica(corsa: CorsaId, strada?: (c: Classifica) => void, 
       partite.add(quale);
       buone.push(v);
     }
-    return { voci: buone, risposte, mie: new Set(buone.filter((v) => v.chi === mia).map((v) => v.id)) };
+    return { voci: buone, risposte, soloQui: !risposte, mie: new Set(buone.filter((v) => v.chi === mia).map((v) => v.id)) };
   };
   /** una alla volta, dalla più alta in classifica: ognuna si rigioca dall'inizio */
   const vaglia = (): Promise<void> => (giro ??= (async () => { for (fai(); dubbie.length && Date.now() < basta;) { await giudica(dubbie[0], corsa); strada?.(fai()); } giro = null; })());
@@ -222,7 +232,7 @@ export async function pubblica(corsa: CorsaId, gettone: string, nome: string, v:
   if (!/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => undefined);
   const d = casella(corsa, gettone), gia = i.firmate[d], testo = scriviVoce(nome, v, { m: MOTORE, g: gettone, p: traccia });
   // la stessa partita con lo stesso nome non si rifirma: si riprova a consegnarla
-  const m = gia && gia.content === testo ? gia : firma(i, TIPO, [['d', d], ['t', etichetta(corsa)], ['alt', 'Punteggio di Wanna Kiss, un gioco da browser']], testo, gia?.created_at);
+  const m = gia && gia.content === testo ? gia : firma(i, TIPO, [['d', d], ['t', etichetta(corsa)], ['alt', 'Punteggio di Feed your Family, un gioco da browser']], testo, gia?.created_at);
   segna(m.id, true);
   i.firmate[d] = m;
   i.firmate = Object.fromEntries(Object.entries(i.firmate).sort((a, b) => b[1].created_at - a[1].created_at).slice(0, MIE));

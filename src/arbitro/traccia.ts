@@ -6,7 +6,7 @@ export const PASSI_MAX = 120 * 5400;
 export function codifica(cc: readonly (readonly [number, number])[]): string {
   let s = '', prima = 0;
   for (const [k, a] of cc) {
-    let n = (k - prima) * 4 + a;
+    let n = (k - prima) * 8 + a;
     prima = k;
     while (n > 127) { s += String.fromCharCode((n & 127) | 128); n = Math.floor(n / 128); }
     s += String.fromCharCode(n);
@@ -28,9 +28,10 @@ export function decodifica(testo: string): Traccia | null {
       if (b < 128) break;
       m *= 128;
     }
-    k += Math.floor(n / 4);
+    k += Math.floor(n / 8);
     if (k < 1 || k > PASSI_MAX) return null;
-    out.push([k, n % 4]);
+    if (n % 8 > 5) return null;
+    out.push([k, n % 8]);
   }
   return out;
 }

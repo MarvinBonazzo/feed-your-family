@@ -57,8 +57,10 @@ export class Festa {
   private morti: Pezzo[] = [];
   /** 0 = festa piena, 1 = silenzio: sale quando c'è da guardare la strada */
   quieto = 0;
-  /** impostazione: meno roba e niente lampi */
+  /** 0..1: quanta roba */
   forza = 1;
+  /** impostazione: meno roba e niente lampi */
+  set calmo(si: boolean) { this.forza = si ? 0.35 : 1; }
   private e = new THREE.Vector3();
   private rit = 0;
   private fila = 0;
@@ -97,7 +99,7 @@ export class Festa {
     for (let i = 0; i < (perfetta ? 16 : 6) * k; i++) { const a = (lato > 0 ? 3.14 : 0) + fra(-0.9, 0.9), v = fra(2, perfetta ? 9 : 5); this.n('riga', x - lato * 0.3, y + fra(-0.2, 0.3), z, fra(0.35, perfetta ? 0.9 : 0.6), fra(0.2, 0.42), scegli(colori), { vx: Math.cos(a) * v, vy: Math.sin(a) * v + 0.6, vz: fra(0, 2), freno: 4, rot: a, larga: 1.5 }); }
     if (perfetta) {
       for (let i = 0; i < 7 * k; i++) { const a = fra(0, 6.283), r = fra(0.7, 2.2); this.n(scegli(['macchia1', 'macchia2', 'macchia3']), x - lato * r * 0.9, y + Math.sin(a) * r * 0.7 - 0.2, z + fra(0, 1.4), fra(0.35, 1.05), fra(0.55, 0.95), scegli(colori), { rot: a, vx: -lato * fra(0.4, 1.6), g: 1.3, cresce: 0.28, a: 0.92 }); }
-      this.n('anello', x, y, z, 0.7, 0.42, BIANCO, { cresce: 6, a: 0.95 }); this.n('anello', x, y, z, 0.5, 0.55, colori[0], { cresce: 7.5, a: 0.9 }); this.n('luce', x, y, z, 2.2, 0.26, BIANCO, { cresce: 1, somma: 1, a: 0.6 * this.forza });
+      this.n('anello', x, y, z, 0.6, 0.36, BIANCO, { cresce: 2.4, a: 0.8 }); this.n('anello', x, y, z, 0.45, 0.46, colori[0], { cresce: 3.2, a: 0.75 }); this.n('luce', x, y, z, 2.2, 0.26, BIANCO, { cresce: 1, somma: 1, a: 0.6 * this.forza });
       for (let i = 0; i < 9 * k; i++) this.n('stella', x, y, z, fra(0.16, 0.36), fra(0.5, 0.95), scegli(FESTOSI), { vx: fra(-5, 5), vy: fra(1, 6), vz: fra(-1, 2), g: 9, vr: fra(-9, 9) });
     }
     this.numero(punti, x - lato * (perfetta ? 2 : 1.6), y + (perfetta ? 1 : 0.6), z, perfetta ? 0.62 : 0.38, perfetta ? colori[0] : BIANCO, { vx: -lato * 0.8 });
@@ -116,11 +118,11 @@ export class Festa {
   cura(p: V3): void { for (let i = 0; i < 8; i++) { const q = this.n('cuore', p[0] + fra(-0.9, 0.9), p[1] + fra(-0.3, 0.3), p[2], fra(0.18, 0.34), 0.9, [1, 0.32, 0.42], { vy: fra(1.4, 2.6), vx: fra(-0.5, 0.5), rot: fra(-0.3, 0.3) }); if (q) q.t = -i * 0.05; } this.n('luce', p[0], p[1], p[2], 2.4, 0.5, [0.4, 1, 0.55], { somma: 1, a: 0.5 }); }
   /** un potere nuovo: raggi e anelli da chi vola */
   potere(c: V3, p: V3, fuso: boolean): void {
-    const [x, y, z] = p; for (let i = 0; i < (fuso ? 4 : 2); i++) { const q = this.n('anello', x, y, z, 0.6, 0.7, i % 2 ? BIANCO : c, { cresce: 9 + i * 3, a: 0.9 }); if (q) q.t = -i * 0.09; }
+    const [x, y, z] = p; for (let i = 0; i < (fuso ? 4 : 2); i++) { const q = this.n('anello', x, y, z, 0.45, 0.55, i % 2 ? BIANCO : c, { cresce: 3.6 + i * 1.3, a: 0.75 }); if (q) q.t = -i * 0.09; }
     for (let i = 0; i < (fuso ? 40 : 20); i++) { const a = (i / (fuso ? 40 : 20)) * 6.283, v = fra(4, fuso ? 11 : 7); this.n(scegli(['stella', 'riga', 'coriandolo']), x, y, z, fra(0.2, 0.45), fra(0.5, 1.1), scegli([c, c, BIANCO, scegli(FESTOSI)]), { vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: fra(-1, 1), freno: 2.4, rot: a, g: 1.5 }); }
     this.n('luce', x, y, z, 4, 0.5, c, { cresce: 2, somma: 1, a: 0.7 * this.forza }); if (fuso) { this.combo(1.4); this.pioggia('stella', 24); }
   }
-  onda(c: V3, p: V3): void { for (let i = 0; i < 3; i++) { const q = this.n('anello', p[0], p[1], p[2], 0.8, 0.8, i === 1 ? BIANCO : c, { cresce: 16, a: 0.9 }); if (q) q.t = -i * 0.1; } }
+  onda(c: V3, p: V3): void { for (let i = 0; i < 3; i++) { const q = this.n('anello', p[0], p[1], p[2], 0.5, 0.6, i === 1 ? BIANCO : c, { cresce: 5, a: 0.7 }); if (q) q.t = -i * 0.1; } }
   // ---------------------------------------------------------------- ogni fotogramma
   /** `calore` = quanto è alta la combo, 0..1 */
   aggiorna(camera: THREE.PerspectiveCamera, dt: number, calore: number, danger: number): void {

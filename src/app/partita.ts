@@ -1,12 +1,17 @@
 /** Una partita: fa avanzare la simulazione a passi fissi, qualunque sia lo schermo, e tiene nota dei comandi per poterla rigiocare. */
 import { AZIONI, DT, type Azione } from '../gioco/regole';
-import { Volo, type Evento } from '../gioco/volo';
-import { genera } from '../gioco/genera';
-import { livello, type CorsaId } from '../gioco/livelli';
+import { Volo, type Evento, type Percorso } from '../gioco/volo';
+import { LEZIONE, genera } from '../gioco/genera';
+import { livello, type Ambiente, type CorsaId } from '../gioco/livelli';
 import type { Tracciato } from '../gioco/tracciato';
 import { tracciatoPer } from '../gioco/visibile';
 import type { Pilota } from '../gioco/pilota';
 
+/** Un volo tranquillo, senza ostacoli né nidi: quello che si vede dietro al menu e mentre si provano gli accessori. */
+export function giretto(seme: number, a: Ambiente): Percorso {
+  const l = { ...livello('infinita'), corsie: [[0, 1, 3]] as const }, p = genera(l, LEZIONE + seme, 7000);
+  return { ...p, ostacoli: [], calamita: [], nidi: [], vermi: p.vermi.filter((v) => v.tipo === 'verme'), sicura: p.sicura, ambiente: () => a, aperte: () => [1, 3], velocita: () => 13.5 };
+}
 export class Partita {
   readonly volo: Volo;
   readonly tracciato: Tracciato;
@@ -29,7 +34,7 @@ export class Partita {
   private sp = 0;
   private resto = 0;
   private coda: Azione[] = [];
-  constructor(readonly id: CorsaId, readonly seme: number, calmo = false) { this.volo = new Volo(genera(livello(id), seme)); this.tracciato = tracciatoPer(this.volo.p, calmo); }
+  constructor(readonly id: CorsaId, readonly seme: number, calmo = false, percorso?: Percorso) { this.volo = new Volo(percorso ?? genera(livello(id), seme)); this.tracciato = tracciatoPer(this.volo.p, calmo); }
   premi(a: Azione): void { if (!this.volo.finito) this.coda.push(a); }
   avanza(dt: number): void {
     const c = this.volo;

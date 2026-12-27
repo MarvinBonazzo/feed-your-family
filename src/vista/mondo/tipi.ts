@@ -22,5 +22,7 @@ export interface Tema {
   /** il giro d'orizzonte: 4096 x 1024; l'orizzonte sta a due terzi */
   cielo(p: Penna, w: number, h: number): void;
   gag: readonly Gag[];
+  /** quale disegno fa da copertina nella scelta dei livelli */
+  copertina?: number;
   parole: Record<Lingua, Record<string, string>>;
 }

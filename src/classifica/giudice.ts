@@ -33,7 +33,7 @@ function domanda(motore: number, q: Omit<Domanda, 'n'>, attesa: number): Promise
 /** la mia partita torna? Si controlla prima di mandarla, così non si promette un posto che gli altri non vedranno */
 export const torna = async (p: Partita, prova: string): Promise<boolean> => { const r = await domanda(MOTORE, { p, prova }, 40_000); return r ? !r.motivo : true; };
 
-const POSTO = 'wanna-kiss.visti', TANTI = 900, corto = (id: string): string => id.slice(0, 16);
+const POSTO = 'feed-your-family.visti', TANTI = 900, corto = (id: string): string => id.slice(0, 16);
 let visti: Map<string, 0 | 1> | null = null;
 function memoria(): Map<string, 0 | 1> {
   if (visti) return visti;
@@ -55,7 +55,7 @@ export function verdetto(v: Voce): boolean | null {
   return senza ? true : persi.has(corto(v.id)) ? false : null;
 }
 export async function giudica(v: Voce, corsa: CorsaId): Promise<void> {
-  const q = v.prova, r = await domanda(q.m, { p: { chi: v.chi, corsa, gettone: q.g, punti: v.punti, combo: v.combo, vestiti: v.vestiti, metri: v.metri, tempo: v.tempo }, prova: q.p }, 20_000);
+  const q = v.prova, r = await domanda(q.m, { p: { chi: v.chi, corsa, gettone: q.g, punti: v.punti, vermi: v.vermi, combo: v.combo, metri: v.metri, tempo: v.tempo }, prova: q.p }, 20_000);
   if (r) segna(v.id, !r.motivo);
   else if (q.m === MOTORE && !(await domanda(MOTORE, { p: {} as Partita, prova: '' }, 10_000))) senza = true;
   else persi.add(corto(v.id));

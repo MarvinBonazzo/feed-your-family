@@ -91,6 +91,11 @@ export class VistaVolo {
     palco.scena.add(this.radice);
   }
   private molt = 1;
+  /** secondi da quando ci si è accartocciati */
+  tPerso = 0;
+  /** nel negozio: mostra il nido da arredare al posto della strada davanti */
+  vetrina: 'niente' | 'nido' = 'niente';
+  parla(l: Lingua): void { this.quinte.parla(l); this.nido.parla(l); const a = this.temaOra; this.temaOra = ''; if (a) { this.indossa(a); this.nido.prepara(a); } }
   indossaVestiti(t: Tenuta): void { this.cucito = vesti(t); this.eroe.aspetto = { ...ASPETTO, ...this.cucito.aspetto }; }
   private indossa(a: Ambiente): void {
     if (a === this.temaOra) return;
@@ -105,7 +110,7 @@ export class VistaVolo {
     await Promise.all([this.disastri.carica(), this.compagnia.prepara(ids, () => passo?.(++n, ids.size))]);
     this.disastri.prepara(tt);
   }
-  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); this.disastri.azzera(); this.gigante.azzera(); this.festa.azzera(); this.scia.azzera(); this.mucchio = this.calore = this.pericolo = 0; this.molt = 1; this.cielo.velo.value = 0; this.tNido = 0; this.nido.azzera(); this.nido.prepara(p.volo.p.ambiente(p.volo.p.lungo)); }
+  nuova(p: Partita): void { this.indossa(p.volo.p.ambiente(0)); this.quinte.nuova(p.seme); this.occhio.azzera(p.x); this.eroe.azzera(p.x); this.vermi.azzera(); this.cielo.azzera(); this.attori.azzera(); this.disastri.azzera(); this.gigante.azzera(); this.festa.azzera(); this.scia.azzera(); this.mucchio = this.calore = this.pericolo = 0; this.molt = 1; this.cielo.velo.value = 0; this.tNido = this.tPerso = 0; this.nido.azzera(); this.nido.prepara(p.volo.p.ambiente(p.volo.p.lungo)); }
 
   aggiorna(p: Partita, dt: number): void {
     const c = p.volo, { palco, eroe } = this, s = p.s;
@@ -163,15 +168,16 @@ export class VistaVolo {
     tratti.quadro = this.quadro % 6; tratti.inizia(palco.camera);
     this.nido.inizia(); this.casa(p, s, dt, ora);
     if (c.stato === 'nido') { /* ci pensa la scena del nido */ }
+    else if (c.stato === 'perso') { this.tPerso += dt; via.matrice(s, p.x, QUOTA, this.M); eroe.palla(tratti, this.M, this.tPerso); }
     else if (c.salvo <= 0 || c.finito || Math.floor(c.salvo * 13) % 2 === 0) { via.matrice(s, p.x, QUOTA, this.M); eroe.disegna(tratti, this.M, this.t); }
     else eroe.disegna(tratti, via.matrice(s, p.x, QUOTA, this.M), this.t, { alfa: 0.28 });
-    if (c.stato !== 'nido') this.vestito(p, s, dt);
+    if (c.stato !== 'nido' && c.stato !== 'perso') this.vestito(p, s, dt);
     this.nido.fine();
     becchi.push([...eroe.misure.petto] as [number, number, number]);
     const n = EFFETTI.stormo(c.gradi);
     for (let i = 0; i < n; i++) { const k = this.compagni[i]; k.scala = 0.62; k.muovi(p.x + COMPAGNI[i] * LARGA, c.v, ora); via.matrice(s, p.x + COMPAGNI[i] * LARGA, QUOTA + 0.15, this.M); k.disegna(tratti, this.M, this.t + i, { alfa: 0.9 }); becchi.push([...k.misure.petto] as [number, number, number]); }
     tratti.fine();
-    if (c.stato !== 'nido') this.porta(c.vermi, dt); else if (this.tNido < 0.9) this.porta(c.vermi * (1 - this.tNido), 0);
+    if (c.stato === 'perso') { /* i vermi sono volati via */ } else if (c.stato !== 'nido') this.porta(c.vermi, dt); else if (this.tNido < 0.9) this.porta(c.vermi * (1 - this.tNido), 0);
     this.vermi.aggiorna(c, s, this.t, ora || dt, becchi);
     this.festa.aggiorna(palco.camera, dt * (c.stato === 'scelta' ? 0.25 : 1), this.calore, this.pericolo);
     luci.fine();
@@ -205,14 +211,15 @@ export class VistaVolo {
   private casa(p: Partita, s: number, dt: number, ora: number): void {
     const c = p.volo, f = c.p, L = 17, { nido, tratti, eroe, palco } = this;
     for (const m of f.nidi) { const d = m - s; if (d > -9 && d < 135) { const l = Math.floor(m / 900) % 2 ? 1 : -1, dato = d < 0.5; nido.scena(f.ambiente(m), m, l * 9.4, this.t, ora, this.quadro, tratti, { sazi: dato ? 3 : 0, mangia: -1, punto: 0, festa: dato ? 1 : 0, scala: 0.95 }); } }
+    if (this.vetrina === 'nido') { const a = f.ambiente(s); nido.scena(a, s + 9, 0, this.t, dt, this.quadro, tratti, { sazi: 3, mangia: -1, punto: 0, festa: 0 }); return; }
     if (f.lungo + L - s > 150 || !Number.isFinite(f.finale)) return;
     const a = f.ambiente(f.lungo);
     if (c.stato !== 'nido') { via.matrice(s, p.x, QUOTA, this.daCasa); nido.scena(a, f.lungo + L, 0, this.t, ora, this.quadro, tratti, { sazi: 0, mangia: -1, punto: 0, festa: 0, alfa: Math.min(1, (150 - f.lungo - L + s) / 20) }); return; }
     this.tNido += dt; this.piccoliOra = c.piccoli;
     nido.pranzo(a, f.lungo + L, this.daCasa, { t: this.tNido, piccoli: c.piccoli, dt }, this.t, this.quadro, tratti, eroe, this.vermi, this.festa, () => { const g = this.ago.prendi(tratti, eroe, this.t); for (const q of this.cucito.pezzi) q.cuci!(g); });
     // l'obiettivo si avvicina e gira appena attorno
-    const k = Math.min(1, this.tNido / 1.5), e = k * k * (3 - 2 * k), stretto = palco.camera.aspect < 0.9, g = Math.sin(this.t * 0.22) * 0.55, su = POSTI[a].su, [ox, oy, oz] = nido.punto(stretto ? g * 0.6 : 1.35 + g, su + 1.0, stretto ? 13.2 : 7.3), [mx, my, mz] = nido.punto(stretto ? 0 : 1.55, su + (stretto ? -1.7 : 0.05), 0), o = this.occhio.occhio, q = this.occhio.mira, w = (x: number, y: number): number => x + (y - x) * e;
-    this.occhio.ferma(w(o.x, ox), w(o.y, oy), w(o.z, oz), w(q.x, mx), w(q.y, my), w(q.z, mz), w(palco.camera.fov, stretto ? 50 : 42));
+    const k = Math.min(1, this.tNido / 1.5), e = k * k * (3 - 2 * k), stretto = palco.camera.aspect < 0.9, g = Math.sin(this.t * 0.22) * 0.55, su = POSTI[a].su, [ox, oy, oz] = nido.punto(g * 0.6, su + 1.0, stretto ? 13.2 : 9.4), [mx, my, mz] = nido.punto(0, su + (stretto ? -1.7 : -0.55), 0), o = this.occhio.occhio, q = this.occhio.mira, w = (x: number, y: number): number => x + (y - x) * e;
+    this.occhio.ferma(w(o.x, ox), w(o.y, oy), w(o.z, oz), w(q.x, mx), w(q.y, my), w(q.z, mz), w(palco.camera.fov, stretto ? 50 : 44));
   }
   /** il forziere si è aperto? */
   get aperto(): boolean { return this.tNido > quandoForziere(this.piccoliOra) + 0.6; }

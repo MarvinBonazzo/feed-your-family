@@ -1,4 +1,5 @@
-"""Compone la musica del gioco: basso sintetico, batteria, arpeggi e melodie, tutto calcolato qui. Ogni brano sono quattro strati lunghi uguali che girano in tondo.
+"""Compone la musica del gioco, tutta calcolata qui. Ogni ambiente ha un brano solo, fatto di otto strati lunghi uguali che girano insieme:
+aria, basso, ritmo, luogo (le percussioni di quel posto), arpeggio, tema, tensione, nido. Il gioco alza e abbassa gli strati.
 Uso: python componi.py <cartella di uscita> [brano...]"""
 import sys, os, subprocess, tempfile
 import numpy as np
@@ -108,101 +109,168 @@ def solista(nota, dur, prima=None, voce='sega', taglio=3400):
 def piano(nota, dur=1.8, forza=0.7):
     n = int(dur * SR); t = np.arange(n) / SR; f = hz(nota); x = sum(np.sin(2 * np.pi * f * k * np.sqrt(1 + 0.0004 * k * k) * t) * np.exp(-t * (0.9 + 0.55 * k)) * forza ** (k * 0.7) / k ** 0.8 for k in range(1, 9)); return x * 0.42 * np.minimum(1, t * 350) * np.minimum(1, (n - np.arange(n)) / 4000)
 
-# ---------------------------------------------------------------- un brano da corsa, quattro strati
-CORSE = {
-    # passo 0-15 dentro la battuta; i motivi sono (passo su 32, grado della scala, durata in sedicesimi)
-    'matrimonio': dict(bpm=128, nota=45, scala='min', giro=[0, 5, 2, 6], basso='x..x..x.x..x..x.', ott='o', bv='sega', arp=[0, 2, 4, 7, 4, 2, 9, 7], av='vetro', colpo='campana', motivo=[(0, 4, 3), (3, 7, 3), (6, 6, 4), (12, 4, 2), (14, 5, 2), (16, 4, 6), (24, 2, 3), (28, 3, 3)], sv='quadra'),
-    'ufficio': dict(bpm=122, nota=38, scala='dor', giro=[0, 0, 3, 4], basso='x.x...x.x.x..xx.', bv='gomma', arp=[0, 4, 2, 7, 5, 4, 9, 4], av='quadra', colpo='tic', motivo=[(0, 7, 4), (6, 6, 2), (8, 4, 6), (18, 2, 2), (20, 3, 2), (22, 4, 3), (26, 1, 5)], sv='sega', scuro=2400),
-    'supermercato': dict(bpm=132, nota=42, scala='min', giro=[0, 2, 5, 4], basso='x.xx.x.xx.xx.x.x', bv='quadra', arp=[0, 4, 7, 9, 11, 9, 7, 4], av='sega', colpo='bip', motivo=[(0, 9, 2), (2, 7, 2), (4, 4, 5), (12, 5, 2), (14, 7, 2), (16, 6, 8), (26, 4, 2), (28, 2, 3)], sv='sega'),
-    'condominio': dict(bpm=138, nota=36, scala='fri', giro=[0, 0, 1, 5], basso='x.xxx.x.x.xxx.xx', bv='reese', arp=[0, 1, 4, 7, 8, 7, 4, 1], av='sega', colpo='tom', motivo=[(0, 7, 6), (8, 8, 2), (10, 7, 4), (16, 4, 6), (24, 5, 2), (26, 4, 2), (28, 1, 4)], sv='quadra'),
-    'fattoria': dict(bpm=140, nota=43, scala='dor', giro=[0, 3, 0, 4], basso='x.X.x.X.x.X.x.X.', bv='gomma', arp=[0, 2, 4, 6, 7, 6, 4, 2], av='quadra', colpo='campanaccio', motivo=[(0, 4, 2), (2, 4, 1), (4, 6, 2), (6, 7, 3), (10, 6, 2), (12, 4, 3), (16, 3, 2), (18, 3, 1), (20, 4, 2), (22, 2, 4), (28, 0, 3)], sv='quadra'),
-    'aeroporto': dict(bpm=146, nota=40, scala='dor', giro=[0, 6, 3, 4], basso='x.xxx.xxx.xxx.xx', bv='reese', arp=[0, 4, 7, 4, 9, 7, 4, 2], av='cembalo', colpo='tom', motivo=[(0, 7, 3), (3, 8, 1), (4, 9, 4), (8, 8, 2), (10, 7, 2), (12, 6, 4), (16, 7, 3), (19, 6, 1), (20, 4, 4), (24, 5, 2), (26, 6, 2), (28, 4, 4)], sv='sega'),
-    'infinita': dict(bpm=136, nota=47 - 12, scala='arm', giro=[0, 5, 3, 4], basso='x.xx..x.x.xx.xx.', bv='reese', arp=[0, 2, 4, 7, 9, 11, 9, 7], av='sega', colpo='campana', motivo=[(0, 7, 6), (6, 6, 2), (8, 7, 4), (14, 9, 2), (16, 8, 6), (22, 7, 2), (24, 4, 6)], sv='sega'),
+# ---------------------------------------------------------------- i suoni di ogni posto
+def rumore(n, seme=1): return np.random.default_rng(seme).standard_normal(n)
+def sasso(f=210, seme=1):
+    n = int(0.3 * SR); t = np.arange(n) / SR; return sat(fisso(rumore(n, seme), [f * 1.4, f * 9], 'band') * np.exp(-t * 34) * 1.2 + np.sin(2 * np.pi * f * t * (1 + 0.4 * np.exp(-t * 60))) * np.exp(-t * 22) * 0.9, 1.8)
+def rombo(sec=1.4, seme=3):
+    n = int(sec * SR); t = np.arange(n) / SR; return sat(fisso(rumore(n, seme), 120) * 5 * np.exp(-t * 2.4) * np.minimum(1, t * 40), 1.5)
+def sonar(nota=86, dur=2.2):
+    n = int(dur * SR); t = np.arange(n) / SR; f = hz(nota); return (np.sin(2 * np.pi * f * t) + 0.25 * np.sin(2 * np.pi * f * 2.01 * t) * np.exp(-t * 6)) * np.exp(-t * 2.6) * np.minimum(1, t * 260) * np.minimum(1, (n - np.arange(n)) / 4000) * 0.5
+def goccia(nota=88):
+    n = int(0.16 * SR); t = np.arange(n) / SR; f = hz(nota) * (0.6 + 0.8 * np.minimum(1, t / 0.05)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 34) * 0.7
+def metallo(f=310, dur=0.7, seme=1):
+    n = int(dur * SR); t = np.arange(n) / SR; g = np.random.default_rng(seme); x = sum(np.sin(2 * np.pi * f * k * t + g.random() * 6) * np.exp(-t * (5 + 3 * i)) * 0.5 ** (i * 0.35) for i, k in enumerate((1, 1.47, 2.09, 2.56, 3.39, 4.08, 5.6, 7.1))); return sat(x * 0.4 + fisso(rumore(n, seme), 3000, 'high') * np.exp(-t * 60) * 0.5, 2.2) * 0.8
+def sfrigola(sec=0.5, seme=5): n = int(sec * SR); t = np.arange(n) / SR; return fisso(rumore(n, seme), 4200, 'high') * np.exp(-t * 7) * np.minimum(1, t * 60) * 0.5
+def cristallo(nota=96, dur=1.4):
+    n = int(dur * SR); t = np.arange(n) / SR; f = hz(nota); return sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * d) for k, a, d in ((1, 0.6, 3), (2.756, 0.35, 5), (5.404, 0.2, 8), (8.93, 0.1, 13))) * 0.5 * np.minimum(1, (n - np.arange(n)) / 3000)
+def crepa(seme=7):
+    n = int(0.22 * SR); t = np.arange(n) / SR; g = np.random.default_rng(seme); x = (g.random(n) < 0.012 * np.exp(-t * 9) + 0.0006) * g.standard_normal(n); return fisso(np.convolve(x, np.exp(-np.arange(200) / 22), 'same'), 1800, 'high') * 0.9
+def tuono(sec=2.4, seme=11):
+    n = int(sec * SR); t = np.arange(n) / SR; x = fisso(rumore(n, seme), 190) * 4 + fisso(rumore(n, seme + 1), [200, 1600], 'band') * np.exp(-t * 11) * 1.6; e = np.exp(-t * 1.7) * (0.6 + 0.4 * np.interp(t, np.linspace(0, sec, 14), np.random.default_rng(seme).random(14))); return sat(x * e * np.minimum(1, t * 90), 1.6) * np.minimum(1, (n - np.arange(n)) / 6000)
+def radio(seme=1, sec=0.5):
+    """un segnale che nessuno ha spiegato: tre toni e un po' di fruscio"""
+    n = int(sec * SR); t = np.arange(n) / SR; g = np.random.default_rng(seme); ff = g.choice([880, 1174, 1318, 1760, 987], 8); f = ff[np.minimum(7, (t / sec * 8).astype(int))]; return (np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.2 + fisso(rumore(n, seme), [1200, 3000], 'band') * 0.16) * np.minimum(1, t * 200) * np.minimum(1, (sec - t) * 200) * (g.random(8)[np.minimum(7, (t / sec * 8).astype(int))] > 0.25)
+def aria(b, chi):
+    """quello che si sente se tutto il resto tace: gira senza cuciture perché ogni onda lenta fa un numero intero di giri"""
+    n = b.n; t = np.arange(n) / n; g = lambda k, f=0: 0.5 + 0.5 * np.sin(2 * np.pi * (k * t + f)); r = [np.random.default_rng(40 + i).standard_normal(n + SR) for i in (0, 1)]
+    def giro(x): m = SR; y = x[:n].copy(); y[:m] = y[:m] * np.linspace(0, 1, m) + x[n:n + m] * np.linspace(1, 0, m); return y
+    if chi == 'mare': v = [giro(fisso(x, 900)) * (0.15 + 0.85 * g(4, i * 0.12) ** 3) * 0.9 + giro(fisso(x, 2600, 'high')) * g(4, i * 0.12 + 0.08) ** 6 * 0.35 for i, x in enumerate(r)]
+    elif chi == 'vulcano': v = [giro(fisso(x, 170)) * 2.2 * (0.6 + 0.4 * g(3, i * 0.3)) + giro(fisso((np.abs(x) > 3.35) * x, [900, 6000], 'band')) * 0.9 for i, x in enumerate(r)]
+    elif chi == 'terra': v = [giro(fisso(x, 130)) * 2.4 * (0.35 + 0.65 * g(2, i * 0.2) ** 2) + giro(fisso(x, [1800, 4200], 'band')) * 0.05 * g(5, i * 0.4) for i, x in enumerate(r)]
+    elif chi == 'ghiaccio': v = [giro(fisso(x, [700, 2100], 'band')) * 0.4 * g(3, i * 0.25) ** 2 + giro(fisso(x, 5200, 'high')) * 0.1 * g(7, i * 0.3) ** 2 for i, x in enumerate(r)]
+    elif chi == 'cielo': v = [giro(fisso(x, [220, 900], 'band')) * 0.8 * (0.25 + 0.75 * g(5, i * 0.2) ** 2) + giro(fisso(x, [1500, 3200], 'band')) * 0.18 * g(3, i * 0.35) ** 3 for i, x in enumerate(r)]
+    else: v = [giro(fisso(x, 90)) * 1.6 + giro(fisso(x, [2400, 2900], 'band')) * 0.10 * g(9, i * 0.5) ** 4 for i, x in enumerate(r)]
+    return np.stack(v, 1).astype(np.float32) * 0.16
+
+# ---------------------------------------------------------------- i sei brani
+# passo 0-15 dentro la battuta; i motivi sono (passo su 32, grado della scala, durata in sedicesimi)
+BRANI = {
+    'terra': dict(bpm=126, nota=40, scala='min', giro=[0, 5, 6, 4], basso='x..x..x.x..x.x..', bv='reese', arp=[0, 4, 7, 4, 2, 7, 4, 9], av='sega', cassa='x...x...x...x...', motivo=[(0, 4, 3), (3, 4, 1), (4, 5, 2), (6, 7, 4), (12, 6, 2), (14, 4, 2), (16, 2, 6), (24, 3, 2), (26, 4, 2), (28, 2, 4)], sv='sega'),
+    'mare': dict(bpm=120, nota=38, scala='dor', giro=[0, 3, 5, 4], basso='x.....x.x..x....', bv='gomma', arp=[0, 4, 9, 7, 11, 7, 9, 4], av='vetro', cassa='x...x...x...x...', motivo=[(0, 7, 5), (6, 6, 2), (8, 4, 6), (16, 5, 3), (20, 6, 3), (24, 4, 7)], sv='quadra'),
+    'vulcano': dict(bpm=132, nota=36, scala='fri', giro=[0, 0, 1, 6], basso='x.xx.xx.x.xx.x.x', bv='reese', arp=[0, 1, 4, 7, 8, 7, 4, 1], av='sega', cassa='x...x...x..xx...', motivo=[(0, 7, 3), (3, 8, 1), (4, 7, 4), (10, 4, 2), (12, 5, 4), (16, 7, 3), (19, 8, 1), (20, 9, 4), (26, 8, 2), (28, 7, 4)], sv='sega'),
+    'ghiaccio': dict(bpm=128, nota=45 - 12, scala='min', giro=[0, 2, 5, 6], basso='x..x..x...x..x..', bv='quadra', arp=[0, 7, 4, 9, 7, 11, 9, 14], av='vetro', cassa='x...x...x...x...', motivo=[(0, 9, 4), (4, 8, 2), (6, 7, 6), (16, 6, 4), (20, 7, 2), (22, 4, 8)], sv='quadra'),
+    'cielo': dict(bpm=140, nota=35, scala='arm', giro=[0, 5, 3, 4], basso='x.xxx.x.x.xxx.x.', bv='reese', arp=[0, 2, 4, 7, 9, 7, 4, 2], av='cembalo', cassa='x...x...x...x.x.', motivo=[(0, 7, 3), (3, 8, 1), (4, 9, 4), (8, 8, 2), (10, 7, 2), (12, 6, 4), (16, 7, 3), (19, 6, 1), (20, 4, 4), (24, 5, 2), (26, 6, 2), (28, 4, 4)], sv='sega'),
+    'spazio': dict(bpm=116, nota=37, scala='min', giro=[0, 5, 2, 4], basso='x.......x..x....', bv='sega', arp=[0, 4, 7, 11, 14, 11, 7, 4], av='quadra', cassa='x.........x.....', motivo=[(0, 4, 8), (8, 7, 6), (16, 9, 5), (22, 8, 2), (24, 7, 8)], sv='quadra'),
 }
-def corsa(nome):
-    c = CORSE[nome]; b = Brano(c['bpm'], c['nota'], c['scala'], c['giro']); s16 = b.sedici; st = [b.vuoto() for _ in range(4)]; scuro = c.get('scuro', 5200)
-    K, R, C, H, O, T1, T2 = cassa(), rullante(), mani(), piatto(), piatto(0.16, 11), tom(95), tom(70)
-    colpo = {'campana': None, 'tic': tic(), 'bip': bip(), 'tom': tom(120, 0.22), 'campanaccio': campanaccio()}[c['colpo']]
-    pompa = np.ones(b.n, np.float32); m = int(0.24 * SR); curva = 0.28 + 0.72 * np.linspace(0, 1, m) ** 0.8
+STRATI = ['aria', 'basso', 'ritmo', 'luogo', 'arpeggio', 'tema', 'tensione', 'nido']
+def luogo(b, chi, st):
+    """le percussioni di quel posto, a tempo"""
+    P = lambda x, bt, p, v, pan=0.0: b.posa(st, x, b.t(bt * 16 + p), v, pan)
+    if chi == 'terra':
+        A, B, C, R = sasso(150, 1), sasso(230, 2), sasso(330, 3), rombo()
+        for bt in range(b.battute):
+            for p, x, v in ((0, A, .7), (3, B, .4), (6, C, .35), (7, C, .25), (10, B, .5), (13, C, .35), (14, A, .5)): P(x, bt, p, v, -0.5 if x is C else 0.4 if x is B else 0)
+            if bt % 4 == 0: P(R, bt, 0, .55)
+            if bt % 4 == 3: [P(sasso(120 + 40 * j, j), bt, 8 + j, .3 + j * .05, -.6 + j * .17) for j in range(8)]
+    elif chi == 'mare':
+        for bt in range(b.battute):
+            if bt % 2 == 0: P(sonar(b.grado(b.accordo(bt) + 4, 3)), bt, 0, .55, -.4); P(sonar(b.grado(b.accordo(bt) + 4, 3)), bt, 6, .2, .5)
+            for p, k in ((3, 0), (5, 2), (11, 4), (12, 7), (14, 2)): P(goccia(b.grado(b.accordo(bt) + k, 3)), bt, p, .42, .7 * np.sin(p * 2.2))
+            for p in (4, 12): P(tom(78, .3), bt, p, .4)
+    elif chi == 'vulcano':
+        M, m2, S, R = metallo(180, .9, 1), metallo(395, .4, 2), sfrigola(), rombo(1.2, 8)
+        for bt in range(b.battute):
+            for p, x, v, l in ((0, M, .62, 0), (3, m2, .3, .5), (6, m2, .34, -.5), (8, M, .4, 0), (11, m2, .34, .5), (14, m2, .28, -.4)): P(x, bt, p, v, l)
+            P(S, bt, 4, .3, .4); P(S, bt, 12, .3, -.4)
+            if bt % 4 == 2: P(R, bt, 0, .6)
+    elif chi == 'ghiaccio':
+        for bt in range(b.battute):
+            g = b.accordo(bt)
+            for p, k in ((0, 14), (3, 11), (6, 9), (8, 11), (11, 7), (14, 9)): P(cristallo(b.grado(g + k - (7 if g > 3 else 0), 3)), bt, p, .26, .65 * np.sin(p * 1.3 + bt))
+            for j, p in enumerate((2, 5, 10, 13)): P(crepa(bt * 4 + j), bt, p, .6, .5 if j % 2 else -.5)
+    elif chi == 'cielo':
+        T, V = tuono(), vento(b.sedici * 8, True, 5)
+        for bt in range(b.battute):
+            if bt % 2 == 0: P(T, bt, 0, .62, -.2 if bt % 4 else .2)
+            if bt % 4 == 3: P(V, bt, 8, .5)
+            for p in (3, 7, 10, 15): P(tom(110 + p * 3, .18), bt, p, .34, .5 if p % 2 else -.5)
+            P(fruscio_corto(), bt, 6, .35, .6); P(fruscio_corto(3), bt, 14, .35, -.6)
+    else:
+        for bt in range(b.battute):
+            if bt % 2 == 1: P(radio(bt, b.sedici * 5), bt, 10, .22, .6 if bt % 4 == 1 else -.6)
+            for p, v in ((4, .5), (12, .5)): P(tom(60, .7), bt, p, v)
+            P(sonar(b.grado(b.accordo(bt) + 7, 3), 1.6), bt, 7, .16, -.5); P(tic(3100, 2), bt, 3, .3, .7); P(tic(2500, 3), bt, 11, .3, -.7)
+def fruscio_corto(seme=2): n = int(0.18 * SR); t = np.arange(n) / SR; return fisso(rumore(n, seme), [900, 5000], 'band') * np.exp(-((t - .06) / .035) ** 2) * .9
+def brano(chi):
+    c = BRANI[chi]; b = Brano(c['bpm'], c['nota'], c['scala'], c['giro'], 16); s16 = b.sedici; st = {k: b.vuoto() for k in STRATI}
+    K, R, C, H, O, T1, T2 = cassa(46, 180), rullante(182), mani(), piatto(), piatto(0.15, 11), tom(95), tom(70); lento = chi == 'spazio'
+    pompa = np.ones(b.n, np.float32); m = int(0.23 * SR); curva = 0.3 + 0.7 * np.linspace(0, 1, m) ** 0.8
+    st['aria'] += aria(b, chi)
     for bt in range(b.battute):
-        g = b.accordo(bt); t0 = bt * 16
-        for p in range(0, 16, 4):
-            b.posa(st[0], K, b.t(t0 + p), 0.86); i = int(b.t(t0 + p) * SR); q = min(m, b.n - i); pompa[i:i + q] = np.minimum(pompa[i:i + q], curva[:q])
-        # basso: segue l'accordo, ogni tanto l'ottava, e l'ultima mezza battuta si muove
+        g = b.accordo(bt); t0 = bt * 16; basso_g = g - (7 if g > 3 else 0)
+        # sotto a tutto: un accordo largo e scuro
+        b.posa(st['aria'], corde([b.grado(basso_g + k, 1) for k in (0, 4, 7, 9)], s16 * 15.8, 800, 0.35, 0.7, bt), b.t(t0), 0.42)
+        for p, ch in enumerate(c['cassa']):
+            if ch == '.': continue
+            b.posa(st['basso'], K, b.t(t0 + p), 0.82); i = int(b.t(t0 + p) * SR); q = min(m, b.n - i); pompa[i:i + q] = np.minimum(pompa[i:i + q], curva[:q])
         for p, ch in enumerate(c['basso']):
             if ch == '.': continue
             dd = 1.0; k = p + 1
-            while k < 16 and c['basso'][k] == '.' and dd < 2.6: dd += 1; k += 1
-            gr = g + (2 if bt % 4 == 3 and p >= 12 else 0); nn = b.grado(gr) + (12 if ch == 'X' or (p in (3, 11) and c['bv'] != 'reese') else 0)
-            b.posa(st[0], basso(nn, dd * s16 * 0.82, 1.0 if p % 4 == 0 else 0.82, 700 + 900 * ((bt % 8) / 8), 1.8, c['bv']), b.t(t0 + p), 0.5)
-        # batteria piena
-        for p in (4, 12): b.posa(st[1], R, b.t(t0 + p), 0.55); b.posa(st[1], C, b.t(t0 + p), 0.42)
-        for p in range(16): b.posa(st[1], H, b.t(t0 + p), (0.30, 0.13, 0.22, 0.15)[p % 4], 0.25 if p % 2 else -0.2)
-        for p in (2, 6, 10, 14): b.posa(st[1], O, b.t(t0 + p), 0.20, 0.3)
+            while k < 16 and c['basso'][k] == '.' and dd < 3: dd += 1; k += 1
+            gr = basso_g + (2 if bt % 4 == 3 and p >= 12 else 0); nn = b.grado(gr) + (12 if p in (3, 11) and c['bv'] not in ('reese',) else 0)
+            b.posa(st['basso'], basso(nn, dd * s16 * 0.84, 1.0 if p % 4 == 0 else 0.82, 620 + 900 * ((bt % 8) / 8), 2.1, c['bv']), b.t(t0 + p), 0.5)
+        # batteria
+        for p in ((8,) if lento else (4, 12)): b.posa(st['ritmo'], R, b.t(t0 + p), 0.55); b.posa(st['ritmo'], C, b.t(t0 + p), 0.42)
+        for p in range(0, 16, 2 if lento else 1): b.posa(st['ritmo'], H, b.t(t0 + p), (0.30, 0.13, 0.22, 0.15)[p % 4], 0.25 if p % 2 else -0.2)
+        for p in ((6, 14) if lento else (2, 6, 10, 14)): b.posa(st['ritmo'], O, b.t(t0 + p), 0.20, 0.3)
         if bt % 4 == 3:
-            for j, p in enumerate((10, 11, 13, 14, 15)): b.posa(st[1], T1 if j < 3 else T2, b.t(t0 + p), 0.4, -0.4 + j * 0.2)
-        if bt % 8 == 7: b.posa(st[1], vento(s16 * 16), b.t(t0), 0.22)
-        for p in ((3, 6, 11) if bt % 2 else (0, 7, 10)):
-            x = campana(b.grado(g + 4, 3), 0.9) * 0.6 if colpo is None else colpo
-            b.posa(st[1], x, b.t(t0 + p), 0.2, 0.55 if p % 2 else -0.55)
+            for j, p in enumerate((10, 11, 13, 14, 15)): b.posa(st['ritmo'], T1 if j < 3 else T2, b.t(t0 + p), 0.4, -0.4 + j * 0.2)
+        if bt % 8 == 7: b.posa(st['ritmo'], vento(s16 * 16), b.t(t0), 0.22)
         # arpeggio
         for p in range(16):
-            k = c['arp'][p % 8] + (0 if bt % 8 < 4 or p % 8 < 6 else 2); b.posa(st[2], pizzico(b.grado(g + k, 2), 0.13, 1500 + 2900 * (0.5 - 0.5 * np.cos(2 * np.pi * (bt * 16 + p) / 128)), c['av']), b.t(t0 + p), 0.26 if p % 4 else 0.33, 0.6 * np.sin(p * 1.7))
-        b.posa(st[2], corde([b.grado(g + k, 1) for k in (0, 2, 4)] + [b.grado(g, 2)], s16 * 15.5, 900, 0.03, 0.2, bt), b.t(t0), 0.36)
-        # sopra a tutto: accordi larghi e la melodia
-        b.posa(st[3], corde([b.grado(g + k, 2) for k in (0, 2, 4, 6)], s16 * 15.8, 2600, 0.12, 0.5, bt + 50), b.t(t0), 0.34)
+            k = c['arp'][p % 8] + (0 if bt % 8 < 4 or p % 8 < 6 else 2); b.posa(st['arpeggio'], pizzico(b.grado(basso_g + k, 2), 0.13, 1500 + 2900 * (0.5 - 0.5 * np.cos(2 * np.pi * (bt * 16 + p) / 128)), c['av']), b.t(t0 + p), 0.26 if p % 4 else 0.33, 0.6 * np.sin(p * 1.7))
+        # il tema: accordi aperti sotto alla melodia
+        b.posa(st['tema'], corde([b.grado(basso_g + k, 2) for k in (0, 2, 4, 6)], s16 * 15.8, 2600, 0.1, 0.5, bt + 50), b.t(t0), 0.32)
+        # poca vita: un cuore, un rombo, due note che non vanno d'accordo
+        for p in (0, 3, 8, 11): b.posa(st['tensione'], cassa(38, 74, 0.2, 0.05), b.t(t0 + p), 0.95 if p % 8 == 0 else 0.62)
+        b.posa(st['tensione'], corde([b.grado(0), b.grado(0) + 1 + 12], s16 * 15.9, 420, 0.4, 0.6, bt + 90), b.t(t0), 0.42)
+        if bt % 2: b.posa(st['tensione'], corde([b.grado(0, 3), b.grado(0, 3) + 1], s16 * 15, 2600, 1.2, 0.5, bt + 9), b.t(t0), 0.09)
+        # il nido: lo stesso giro, suonato piano per chi dorme
+        for j, k in enumerate((0, 4, 7, 9, 11, 9, 7, 4)): b.posa(st['nido'], piano(b.grado(basso_g + k, 1), 2.2, 0.5), b.t(t0 + j * 2), 0.27, -0.25 + j * 0.06)
+        b.posa(st['nido'], corde([b.grado(basso_g + k, 1) for k in (0, 2, 4)] + [b.grado(basso_g, 0)], s16 * 15.8, 1100, 0.8, 1.0, bt + 200), b.t(t0), 0.26)
+    luogo(b, chi, st['luogo'])
     prima = None
     for giro in range(b.battute // 2):
         g = b.accordo(giro * 2)
         for p, k, d in c['motivo']:
+            var = 2 if giro % 4 == 2 else 0; x = k + var + (g if giro % 2 else 0); x -= 7 if x > 11 else 0
+            b.posa(st['nido'], cristallo(b.grado(x, 2), 1.5) * 0.9 + 0, b.t(giro * 32 + p), 0.34, 0.2); b.posa(st['nido'], piano(b.grado(x, 2), 1.4, 0.4), b.t(giro * 32 + p), 0.24, 0.1)
             if giro % 4 == 3 and p > 22: continue
-            var = 2 if giro % 4 == 2 else 0; q = b.grado(k + var + (g if giro % 2 else 0) - (7 if k + var + (g if giro % 2 else 0) > 11 else 0), 2)
-            b.posa(st[3], solista(q, d * s16 * 0.92, prima, c['sv']), b.t(giro * 32 + p), 0.4); prima = q
+            q = b.grado(x, 2); b.posa(st['tema'], solista(q, d * s16 * 0.92, prima, c['sv']), b.t(giro * 32 + p), 0.42); prima = q
         if giro % 4 == 3:
-            for j in range(6): b.posa(st[3], solista(b.grado(4 + j, 2), s16 * 0.9, None, c['sv']), b.t(giro * 32 + 26 + j), 0.3)
-    sala, corta = stanza(1.9, scuro), stanza(0.5, 7000, 4); P = pompa[:, None]
-    st[0] = st[0] * (0.55 + 0.45 * P) + 0
-    st[1] = st[1] + tondo(st[1], corta) * 0.16
-    st[2] = (st[2] + eco(b, st[2], 3, 0.42) * 0.55 + tondo(st[2], sala) * 0.22) * P
-    st[3] = (st[3] + eco(b, st[3], 6, 0.4) * 0.4 + tondo(st[3], sala) * 0.35) * (0.35 + 0.65 * P)
-    if 'scuro' in c: st = [st[0]] + [fisso(x, 4200) for x in st[1:]]
-    st = [fisso(np.concatenate([x[-8000:], x]), 32, 'high')[8000:].astype(np.float32) for x in st]
-    k = 0.88 / np.percentile(np.abs(sum(st)), 99.95)
-    return b, [sat(x * k, 0.9) for x in st]
-
+            for j in range(6): b.posa(st['tema'], solista(b.grado(4 + j, 2), s16 * 0.9, None, c['sv']), b.t(giro * 32 + 26 + j), 0.3)
+    sala, corta, grande, W = stanza(1.9), stanza(0.5, 7000, 4), stanza(3.4, 4200, 6), pompa[:, None]
+    st['aria'] = st['aria'] + tondo(st['aria'], grande) * 0.2
+    st['basso'] = st['basso'] * (0.6 + 0.4 * W)
+    st['ritmo'] = st['ritmo'] + tondo(st['ritmo'], corta) * 0.16
+    st['luogo'] = st['luogo'] + tondo(st['luogo'], grande if chi in ('spazio', 'mare', 'ghiaccio') else sala) * 0.4 + eco(b, st['luogo'], 3, 0.35, 3) * (0.5 if chi in ('spazio', 'mare', 'ghiaccio') else 0.15)
+    st['arpeggio'] = (st['arpeggio'] + eco(b, st['arpeggio'], 3, 0.42) * 0.55 + tondo(st['arpeggio'], sala) * 0.22) * W
+    st['tema'] = (st['tema'] + eco(b, st['tema'], 6, 0.4) * 0.4 + tondo(st['tema'], sala) * 0.35) * (0.35 + 0.65 * W)
+    st['tensione'] = st['tensione'] + tondo(st['tensione'], sala) * 0.2
+    st['nido'] = st['nido'] + tondo(st['nido'], grande) * 0.45
+    v = [fisso(np.concatenate([st[k][-8000:], st[k]]), 32, 'high')[8000:].astype(np.float32) for k in STRATI]
+    k = 0.88 / np.percentile(np.abs(sum(v[:6])), 99.95); v = [sat(x * k, 0.9) for x in v]
+    v[7] *= min(3.0, 0.62 / np.percentile(np.abs(v[7]), 99.9)); v[6] *= min(2.0, 0.5 / np.percentile(np.abs(v[6]), 99.9))
+    return b, v
 def menu():
     b = Brano(92, 45, 'min', [0, 5, 2, 6], 8); a, c = b.vuoto(), b.vuoto(); r = b.rng
     for bt in range(8):
-        g = b.accordo(bt); b.posa(a, corde([b.grado(g + k, 1) for k in (0, 2, 4, 8)], b.sedici * 15.5, 1100, 0.6, 0.9, bt), b.t(bt * 16), 0.5); b.posa(a, basso(b.grado(g), b.sedici * 7, 0.6, 350, 1.1, 'gomma'), b.t(bt * 16), 0.42); b.posa(a, basso(b.grado(g), b.sedici * 5, 0.5, 350, 1.1, 'gomma'), b.t(bt * 16 + 10), 0.36)
-        for p, k in ((0, 7), (3, 9), (6, 11), (8, 9), (11, 7), (14, 8)): b.posa(c, pizzico(b.grado(g + k - (7 if bt % 2 else 0), 2), 0.3, 1900, 'vetro'), b.t(bt * 16 + p), 0.3, r.uniform(-0.6, 0.6))
+        g = b.accordo(bt) - (7 if b.accordo(bt) > 3 else 0); b.posa(a, corde([b.grado(g + k, 1) for k in (0, 2, 4, 8)], b.sedici * 15.5, 1100, 0.6, 0.9, bt), b.t(bt * 16), 0.5); b.posa(a, basso(b.grado(g), b.sedici * 7, 0.6, 350, 1.1, 'gomma'), b.t(bt * 16), 0.42); b.posa(a, basso(b.grado(g), b.sedici * 5, 0.5, 350, 1.1, 'gomma'), b.t(bt * 16 + 10), 0.36)
+        for p, k in ((0, 7), (3, 9), (6, 11), (8, 9), (11, 7), (14, 4)): b.posa(c, pizzico(b.grado(g + k, 2), 0.3, 1900, 'vetro'), b.t(bt * 16 + p), 0.3, r.uniform(-0.6, 0.6))
         for p in (0, 8): b.posa(a, cassa(45, 120, 0.25, 0.1), b.t(bt * 16 + p), 0.34)
         for p in (4, 12): b.posa(a, mani() * 0.5, b.t(bt * 16 + p), 0.18)
         for p in range(0, 16, 2): b.posa(a, piatto(0.03), b.t(bt * 16 + p), 0.07)
     s = stanza(2.6, 4200); x = a + tondo(a, s) * 0.25 + c + eco(b, c, 3, 0.5) * 0.7 + tondo(c, s) * 0.4; x *= 0.62 / np.percentile(np.abs(x), 99.95); return b, [sat(x, 0.9)]
-def bacio():
-    """per il bacio: piano, poi gli archi si aprono. Quattordici secondi, non gira"""
-    b = Brano(76, 48, 'mag', [0, 4, 5, 3, 0], 5); x = b.vuoto(); M = [(0, 4, 1.6), (6, 7, 1.4), (10, 8, 1.2), (14, 7, 1), (16, 6, 2), (22, 4, 1.2), (26, 5, 1.2), (30, 6, 1), (32, 7, 2), (38, 9, 1.4), (42, 11, 1.6), (46, 9, 1), (48, 8, 2), (54, 7, 1.4), (58, 5, 1.4), (62, 6, 1), (64, 7, 3)]
-    for bt, g in enumerate(b.giro):
-        for j, k in enumerate((0, 4, 7, 9, 11, 9, 7, 4) if bt < 4 else (0, 4, 7, 9)): b.posa(x, piano(b.grado(g + k - (7 if g > 3 else 0), 0), 2.4, 0.55), b.t(bt * 16 + j * 2), 0.32, -0.25 + j * 0.06)
-        b.posa(x, corde([b.grado(g + k - (7 if g > 3 else 0), 1) for k in (0, 2, 4)] + [b.grado(g - (7 if g > 3 else 0), 0)], b.sedici * (15.5 if bt < 4 else 9), 700 + bt * 500, 0.7, 1.2, bt), b.t(bt * 16), 0.16 + bt * 0.09)
-    for p, k, d in M: b.posa(x, piano(b.grado(k, 1), d * 1.6, 0.75), b.t(p), 0.5, 0.15); b.posa(x, solista(b.grado(k, 1), d * 0.7, None, 'quadra', 900), b.t(p), 0.05 + 0.10 * (p > 30))
-    n = b.n; pad = np.zeros((int(1.2 * SR), 2), np.float32); y = np.concatenate([x, pad]); y = y + tondo(y, stanza(3.2, 4500)) * 0.42; y[-int(2.2 * SR):] *= np.linspace(1, 0, int(2.2 * SR))[:, None] ** 1.5; return y * 0.72 / np.abs(y).max()
-def sconfitta():
-    b = Brano(100, 45, 'arm', [0], 2); x = b.vuoto()
-    for p, k, d in ((0, 4, 3), (4, 3, 3), (8, 2, 3), (12, 1, 9)): b.posa(x, solista(b.grado(k, 1) , d * b.sedici, b.grado(k + 1, 1), 'quadra', 1300), b.t(p), 0.6); b.posa(x, basso(b.grado(k - 4 if k > 1 else 0), d * b.sedici * 0.8, 0.8, 500, 1.4, 'gomma'), b.t(p), 0.5)
-    b.posa(x, tom(60, 0.6), b.t(12), 0.6); y = x + tondo(x, stanza(1.2)) * 0.25; y = y[:int(4.0 * SR)]; y[-int(0.8 * SR):] *= np.linspace(1, 0, int(0.8 * SR))[:, None]; return y * 0.7 / np.abs(y).max()
-
 def scrivi(x, dove, kbps):
     with tempfile.TemporaryDirectory() as d:
         w = os.path.join(d, 'x.wav'); sf.write(w, np.clip(x, -1, 1), SR, subtype='PCM_16'); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libmp3lame', '-b:a', f'{kbps}k', '-map_metadata', '-1', dove], check=True)
 BORDO = 0.2  # secondi in più prima e dopo il giro: così il punto di ritorno cade sempre dentro al brano
+PESO = {'aria': 64, 'basso': 72, 'ritmo': 80, 'luogo': 72, 'arpeggio': 80, 'tema': 88, 'tensione': 48, 'nido': 80}
 if __name__ == '__main__':
-    out, nomi = sys.argv[1], sys.argv[2:] or [*CORSE, 'menu', 'bacio', 'sconfitta']; os.makedirs(out, exist_ok=True); import json
+    out, nomi = sys.argv[1], sys.argv[2:] or [*BRANI, 'menu']; os.makedirs(out, exist_ok=True); import json
     for nome in nomi:
-        if nome == 'bacio': scrivi(bacio(), f'{out}/bacio.mp3', 128)
-        elif nome == 'sconfitta': scrivi(sconfitta(), f'{out}/sconfitta.mp3', 96)
-        else:
-            b, st = menu() if nome == 'menu' else corsa(nome); e = int(BORDO * SR)
-            for i, x in enumerate(st): scrivi(np.concatenate([x[-e:], x, x[:e]]), f'{out}/{nome}{i}.mp3' , 112 if nome == 'menu' else 88)
-            json.dump({'giro': b.n / SR, 'bpm': b.bpm, 'strati': len(st)}, open(f'{out}/{nome}.json', 'w'))
-            print(nome, round(b.n / SR, 2), 's', [round(float(np.sqrt((x ** 2).mean())), 3) for x in st], flush=True)
+        b, st = menu() if nome == 'menu' else brano(nome); e = int(BORDO * SR)
+        for i, x in enumerate(st): scrivi(np.concatenate([x[-e:], x, x[:e]]), f'{out}/{nome}{i}.mp3', 96 if nome == 'menu' else PESO[STRATI[i]])
+        json.dump({'giro': b.n / SR, 'bpm': b.bpm, 'battute': b.battute, 'strati': len(st), 'nota': b.nota, 'scala': b.sc, 'accordi': [g - (7 if g > 3 else 0) for g in b.giro]}, open(f'{out}/{nome}.json', 'w'))
+        print(nome, round(b.n / SR, 2), 's', [round(float(np.sqrt((x ** 2).mean())), 3) for x in st], flush=True)

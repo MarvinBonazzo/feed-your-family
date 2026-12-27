@@ -93,6 +93,7 @@ export class Nido {
     return f.stuolo;
   }
   prepara(a: Ambiente): void { this.foglio(a); }
+  parla(l: Lingua): void { this.lingua = l; for (const f of this.fogli.values()) { this.gruppo.remove(f.stuolo.mesh); f.stuolo.libera(); } this.fogli.clear(); }
   /** quello che si è comprato per il nido */
   arreda(ids: readonly string[]): void {
     if (this.stuoloA) { this.gruppo.remove(this.stuoloA.mesh); this.stuoloA.tex.dispose(); this.stuoloA.libera(); this.stuoloA = null; }

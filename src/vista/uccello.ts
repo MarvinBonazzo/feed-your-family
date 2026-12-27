@@ -76,6 +76,7 @@ export class Uccello {
   readonly misure: Misure = { punte: [[0, 0, 0], [0, 0, 0]], petto: [0, 0, 0], becco: [0, 0, 0], coda: [0, 0, 0], zampe: [0, 0, 0] };
   private e = new THREE.Euler();
   private qv = new THREE.Vector3();
+  private v0 = new THREE.Vector3();
   constructor(a: Partial<Aspetto> = {}) { this.aspetto = { ...ASPETTO, ...a }; }
 
   azzera(x = 0): void { this.xPrima = x; this.vx = this.inclina = this.slancio = this.becca = 0; this.acro = ''; this.guaio = ''; this.tGuaio = 0; this.orgoglio = 0; this.fatica = 0; this.girato = this.apre = this.posato = 0; this.scala = 1.14; this.faccia = 1; }
@@ -112,6 +113,22 @@ export class Uccello {
   /**
    * Disegna. `base` = dove sta (matrice del punto del percorso), `t` = tempo per i tremori.
    */
+  /** Accartocciato: la V si appallottola in uno scarabocchio e plana via dondolando. `u` = secondi da quando è successo. */
+  palla(p: Tratti, base: THREE.Matrix4, u: number): void {
+    const k = liscio(u / 0.42), v = max(0, u - 0.34), r = 0.86 - 0.36 * k, S = this.scala, dx = sin(v * 2.6) * 1.5 * min(1, v), dy = -v * 0.55 + abs(sin(v * 2.6)) * 0.34 * min(1, v), dz = -v * 3.4, g = v * 3.1, colore = this.aspetto.colore, pp: V3[] = [], n = 46;
+    this.m.copy(base);
+    const q = (x: number, y: number, z: number): V3 => { const a = x * cos(g) - y * sin(g), b = x * sin(g) + y * cos(g); this.v0.set((a + dx) * S, (b + dy) * S, (z + dz) * S).applyMatrix4(base); return [this.v0.x, this.v0.y, this.v0.z]; };
+    // dalla V alla palla: ogni punto della linea va a finire in un punto del gomitolo
+    for (let i = 0; i < n; i++) {
+      const w = i / (n - 1), a = w * 2 - 1, vx = a * 1.05, vy = abs(a) < 0.6 ? abs(a) * 0.52 : 0.31 - (abs(a) - 0.6) * 0.5, h = i * 2.399, c = 1 - 2 * ((i * 0.618) % 1), o = Math.sqrt(1 - c * c), j = r * (0.82 + 0.3 * sin(i * 7.3));
+      pp.push(q(vx + (cos(h) * o * j - vx) * k, vy + (sin(h) * o * j - vy) * k, c * j * k));
+    }
+    if (k > 0.4) { const giro: V3[] = Array.from({ length: 15 }, (_, i) => { const a = (i / 14) * 6.283, j = r * (0.98 + 0.13 * sin(i * 5.1)); return q(cos(a) * j, sin(a) * j, 0.02); }); p.piena(giro.slice(0, 14), '#fbf9f2', { alfa: k, avanti: 0.01 }); p.linea(giro, 0.07 * S, colore, { avanti: 0.05, morbida: false }); }
+    p.linea(pp, (w) => this.aspetto.spessore * S * (1 - k * 0.62) * (0.75 + 0.25 * sin(w * 40)), colore, { avanti: 0.06, morbida: k < 0.5, orlo: k < 0.4 ? 0.06 * S : undefined });
+    // la riga del suo volo, tratteggiata
+    if (v > 0.15) for (let i = 1; i < 9; i++) { const b = v - i * 0.13; if (b < 0) break; const f = (z: number): V3 => { this.v0.set(sin(z * 2.6) * 1.5 * min(1, z) * S, (-z * 0.55 + abs(sin(z * 2.6)) * 0.34 * min(1, z)) * S, -z * 3.4 * S).applyMatrix4(base); return [this.v0.x, this.v0.y, this.v0.z]; }; p.linea([f(b), f(b + 0.06)], 0.045 * S, '#8d8798', { alfa: 0.8 - i * 0.08, morbida: false }); }
+    this.misure.petto = q(0, 0, 0);
+  }
   disegna(p: Tratti, base: THREE.Matrix4, t: number, o: { alfa?: number; orlo?: number } = {}): void {
     const a = this.aspetto, q: Posa = { gira: 0, becca: 0, volta: 0, dx: 0, dy: 0, dz: 0, chiuse: 0, batti: 1 };
     if (this.acro) (ACROBAZIE[this.acro] as Acro).fa(this.tAcro, this.latoAcro, q);

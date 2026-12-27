@@ -1,7 +1,7 @@
 /** English, written from scratch: same bird, same family, its own way of putting things. */
 import type { Testi } from './it';
 export const en: Testi = {
-  titolo: 'Feed your Family', sotto: 'One V. One family. A fair few disasters.',
+  titolo: 'Feed your Family', sotto: 'One V. One family. A fair few disasters.', carico: 'Getting the marker ready', errore: 'This browser can’t draw in 3D. Try a newer one.', nonCaricato: 'I can’t download the level. Check your connection and try again.',
   menu: { vola: 'Fly', livelli: 'Levels', infinita: 'Endless flight', negozio: 'Shop', classifica: 'Leaderboard', combo: 'Combos', opzioni: 'Settings', crediti: 'Credits', indietro: 'Back', chiuso: 'Get dinner home in the previous level first', infinitaChiusa: 'Opens after the first level', carico: 'Shaking the marker', record: 'Best', mai: 'Not flown yet', fatta: 'Family fed' },
   corse: {
     terra: ['Earth', 'It shakes. It happens.'], mare: ['Sea', 'Tall waves, soggy worms.'], vulcano: ['Volcano', 'Dinner comes pre-cooked.'], ghiaccio: ['Ice', 'Wrap up warm.'], cielo: ['Stormy sky', 'Scattered cows.'], spazio: ['Space', 'There is no up here.'],
@@ -12,7 +12,7 @@ export const en: Testi = {
   pausa: { titolo: 'Paused', riprendi: 'Keep flying', ancora: 'Start over', esci: 'Main menu' },
   fine: {
     casa: 'Dinner is served', perso: 'Crumpled', persoSotto: ['They’re waiting at home. Next time.', 'Paper can always be smoothed out.', 'The little ones need never know.', 'Comes with the flying.', 'Hunger can wait. A bit.'],
-    vermi: 'Worms', punti: 'Points', combo: 'Longest combo', schivate: 'Hits taken', vita: 'Life left', sfamati: ['Nobody ate', 'One in three ate', 'Two in three ate', 'All three ate'], tutti: 'No empty beaks', saldo: 'To spend', record: 'New best', ancora: 'Again', avanti: 'Next level', menu: 'Menu', tocca: 'tap to skip',
+    vermi: 'Worms', punti: 'Points', combo: 'Longest combo', schivate: 'Hits taken', vita: 'Life left', metri: 'Distance', sfamati: ['Nobody ate', 'One in three ate', 'Two in three ate', 'All three ate'], tutti: 'No empty beaks', saldo: 'To spend', record: 'New best', ancora: 'Again', avanti: 'Next level', menu: 'Menu', tocca: 'tap to skip',
   },
   invio: { titolo: 'Want a spot on the leaderboard?', segnaposto: 'Nickname', carica: 'Upload', carico: 'Uploading', fatto: 'You’re on the board', posto: 'Rank {n}', dopo: 'No connection: it will send itself later', errore: 'This run doesn’t add up, so it can’t be uploaded', corto: 'At least 2 letters', lungo: '14 letters at most', segni: 'Letters, numbers and not much else', vietato: 'Not that one, pick another', no: 'No thanks' },
   classifica: { titolo: 'Leaderboard', vuota: 'Nobody yet. The spot is yours.', cerco: 'Asking around', spenta: 'The leaderboard isn’t answering. You can still play.', tuo: 'you', nick: 'Who', punti: 'Points', vermi: 'Worms', combo: 'Combo', cancella: 'Delete my scores', sicuro: 'This takes all of them off the leaderboard for good.', siCancella: 'Delete', no: 'Never mind', cancellati: 'Done: you’re off the board', nonCancellati: 'No answer. Try again later.', attesa: 'One score is waiting for a connection', soloQui: 'On this device only' },
@@ -21,6 +21,8 @@ export const en: Testi = {
   combo: {
     colazione: 'Full breakfast', boccaPiena: 'Mouth full', giroLargo: 'The long way round', crunaDellAgo: 'Eye of the needle', perUnaPiuma: 'By a feather', padreDiFamiglia: 'Responsible adult', spesaVeloce: 'Quick shop', buonVicinato: 'Good neighbours', zooDistratto: 'Careless zoo', faccendeDiCasa: 'Household chores', traffico: 'Rush hour', sangueFreddo: 'Nerves of steel', regaloDiCompleanno: 'Birthday present', dolceEAmaro: 'Bittersweet', nervoso: 'Slightly on edge', nienteDaDichiarare: 'Nothing to declare', casaLontana: 'Far from home', vistaMare: 'Lunch with a view', ordinariaAmministrazione: 'Business as usual', cenaInRitardo: 'Late for dinner', tuttiATavola: 'Everyone to the table', equilibrista: 'Tightrope', leggeDellaGiungla: 'Law of the jungle', giornataNo: 'One of those days', mutuoTrentennale: 'Thirty-year mortgage', amoreDiMamma: 'Out of love',
   },
+  gesti: { fila: 'ten worms in a row', schivata: 'dodge', perfetta: 'perfect dodge', filo: 'between two things', bestia: 'dodge an animal', pulito: 'not a scratch', raro: 'rare worm', zigzag: 'zigzag', calamita: 'disaster, untouched', dono: 'power' },
+  si: 'Yes', no: 'No',
   opzioni: { titolo: 'Settings', musica: 'Music', effetti: 'Sounds', qualita: 'Graphics', auto: 'Automatic', bassa: 'Light', media: 'Medium', alta: 'High', lingua: 'Language', ridotto: 'Reduced motion', ridottoSotto: 'The route tilts and twists far less', lampi: 'Fewer flashes and shakes', lampiSotto: 'No strong flashes, steadier camera', dialoghi: 'Show thoughts', cancella: 'Start from scratch', cancellaSotto: 'Forget levels, points and purchases on this device', si: 'Forget it all', no: 'No' },
   poteri: {
     calamita: ['Worm magnetism', 'Worms come from further away'], scudo: ['Spare feather', 'Blocks one hit, then grows back'], stormo: ['Relatives', 'A V beside you that gathers too'], fenice: ['Not today', 'You get back up, once'], vento: ['Draught', 'Now and then it shoves things and people aside'], attimo: ['Just a second', 'Time slows after a perfect dodge'],

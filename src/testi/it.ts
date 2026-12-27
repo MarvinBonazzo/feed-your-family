@@ -1,22 +1,25 @@
 /** Tutti i testi in italiano. L'inglese ha le stesse voci, ma scritte da capo. */
 import type { CartaId } from '../gioco/poteri';
+import type { Gesto } from '../gioco/regole';
 import type { CorsaId } from '../gioco/livelli';
 import type { Parte } from '../vista/vestiti';
 
 export type Momento = 'via' | 'colpo' | 'poca' | 'perfetta' | 'mucchio' | 'casa' | 'finale' | 'potere' | 'bestia' | 'persona' | 'lungo' | 'nido';
 export interface Testi {
-  titolo: string; sotto: string;
+  titolo: string; sotto: string; carico: string; errore: string; nonCaricato: string;
   menu: { vola: string; livelli: string; infinita: string; negozio: string; classifica: string; combo: string; opzioni: string; crediti: string; indietro: string; chiuso: string; infinitaChiusa: string; carico: string; record: string; mai: string; fatta: string };
   corse: Record<CorsaId, readonly [nome: string, sotto: string]>;
   tutorial: { tasti: string; dito: string; vermi: string; schiva: string; vita: string; bravo: string };
   hud: { pausa: string; scegli: string; scegliTasti: string; scegliDito: string; grado: string; fusione: string; nuovo: string; comboRotta: string };
   pausa: { titolo: string; riprendi: string; ancora: string; esci: string };
-  fine: { casa: string; perso: string; persoSotto: readonly string[]; vermi: string; punti: string; combo: string; schivate: string; vita: string; sfamati: readonly [string, string, string, string]; tutti: string; saldo: string; record: string; ancora: string; avanti: string; menu: string; tocca: string };
+  fine: { casa: string; perso: string; persoSotto: readonly string[]; vermi: string; punti: string; combo: string; schivate: string; vita: string; metri: string; sfamati: readonly [string, string, string, string]; tutti: string; saldo: string; record: string; ancora: string; avanti: string; menu: string; tocca: string };
   invio: { titolo: string; segnaposto: string; carica: string; carico: string; fatto: string; posto: string; dopo: string; errore: string; corto: string; lungo: string; segni: string; vietato: string; no: string };
   classifica: { titolo: string; vuota: string; cerco: string; spenta: string; tuo: string; nick: string; punti: string; vermi: string; combo: string; cancella: string; sicuro: string; siCancella: string; no: string; cancellati: string; nonCancellati: string; attesa: string; soloQui: string };
   negozio: { titolo: string; saldo: string; compra: string; metti: string; togli: string; addosso: string; manca: string; parti: Record<Parte, string>; rimborso: string; bene: string };
   comboTitolo: string; comboScoperte: string; comboChiusa: string;
   combo: Record<string, string>;
+  gesti: Record<Gesto, string>;
+  si: string; no: string;
   opzioni: { titolo: string; musica: string; effetti: string; qualita: string; auto: string; bassa: string; media: string; alta: string; lingua: string; ridotto: string; ridottoSotto: string; lampi: string; lampiSotto: string; dialoghi: string; cancella: string; cancellaSotto: string; si: string; no: string };
   poteri: Record<CartaId, readonly [nome: string, cosa: string]>;
   crediti: { titolo: string; testo: string; link: string };
@@ -24,7 +27,7 @@ export interface Testi {
   momenti: Record<Momento, readonly string[]>;
 }
 export const it: Testi = {
-  titolo: 'Feed your Family', sotto: 'Una V. Una famiglia. Parecchie catastrofi.',
+  titolo: 'Feed your Family', sotto: 'Una V. Una famiglia. Parecchie catastrofi.', carico: 'Preparo il pennarello', errore: 'Questo browser non riesce a disegnare in 3D. Provane uno più recente.', nonCaricato: 'Non riesco a scaricare il livello. Controlla la rete e riprova.',
   menu: { vola: 'Vola', livelli: 'Livelli', infinita: 'Volo infinito', negozio: 'Negozio', classifica: 'Classifica', combo: 'Combo', opzioni: 'Impostazioni', crediti: 'Crediti', indietro: 'Indietro', chiuso: 'Prima porta la cena nel livello precedente', infinitaChiusa: 'Si apre dopo il primo livello', carico: 'Preparo il pennarello', record: 'Record', mai: 'Mai volato', fatta: 'Famiglia sfamata' },
   corse: {
     terra: ['Terra', 'Trema. Capita.'], mare: ['Mare', 'Onde alte, vermi bagnati.'], vulcano: ['Vulcano', 'La cena arriva già cotta.'], ghiaccio: ['Ghiaccio', 'Coprirsi bene.'], cielo: ['Cielo in tempesta', 'Mucche, a tratti.'], spazio: ['Spazio', 'Qui non c’è un sopra.'],
@@ -35,7 +38,7 @@ export const it: Testi = {
   pausa: { titolo: 'Pausa', riprendi: 'Riprendi', ancora: 'Ricomincia', esci: 'Torna al menu' },
   fine: {
     casa: 'La cena è servita', perso: 'Accartocciato', persoSotto: ['A casa aspettano. Un’altra volta.', 'Un foglio si può sempre stirare.', 'I piccoli non lo sapranno mai.', 'Succede a chi vola.', 'La fame non ha fretta. Quasi.'],
-    vermi: 'Vermi', punti: 'Punti', combo: 'Combo più lunga', schivate: 'Colpi presi', vita: 'Vita rimasta', sfamati: ['Nessuno ha mangiato', 'Ha mangiato uno su tre', 'Hanno mangiato due su tre', 'Hanno mangiato tutti e tre'], tutti: 'Nessuno a becco vuoto', saldo: 'Da spendere', record: 'Nuovo record', ancora: 'Ancora', avanti: 'Prossimo livello', menu: 'Menu', tocca: 'tocca per saltare',
+    vermi: 'Vermi', punti: 'Punti', combo: 'Combo più lunga', schivate: 'Colpi presi', vita: 'Vita rimasta', metri: 'Strada fatta', sfamati: ['Nessuno ha mangiato', 'Ha mangiato uno su tre', 'Hanno mangiato due su tre', 'Hanno mangiato tutti e tre'], tutti: 'Nessuno a becco vuoto', saldo: 'Da spendere', record: 'Nuovo record', ancora: 'Ancora', avanti: 'Prossimo livello', menu: 'Menu', tocca: 'tocca per saltare',
   },
   invio: { titolo: 'Vuoi stare in classifica?', segnaposto: 'Soprannome', carica: 'Carica', carico: 'Carico', fatto: 'Sei in classifica', posto: 'Posizione {n}', dopo: 'Non c’è rete: parte da solo appena torna', errore: 'Questa partita non torna, non si può caricare', corto: 'Servono almeno 2 lettere', lungo: 'Al massimo 14 lettere', segni: 'Solo lettere, numeri e poco altro', vietato: 'Questo no, scegline un altro', no: 'No, grazie' },
   classifica: { titolo: 'Classifica', vuota: 'Ancora nessuno. Il posto è libero.', cerco: 'Chiedo in giro', spenta: 'La classifica non risponde. Si gioca lo stesso.', tuo: 'tu', nick: 'Chi', punti: 'Punti', vermi: 'Vermi', combo: 'Combo', cancella: 'Cancella i miei punteggi', sicuro: 'Li tolgo tutti dalla classifica. Non si torna indietro.', siCancella: 'Cancella', no: 'Lascia stare', cancellati: 'Fatto: non ci sei più', nonCancellati: 'Nessuno risponde. Riprova più tardi.', attesa: 'Un punteggio aspetta la rete', soloQui: 'Solo su questo dispositivo' },
@@ -44,6 +47,8 @@ export const it: Testi = {
   combo: {
     colazione: 'Colazione abbondante', boccaPiena: 'Con la bocca piena', giroLargo: 'Giro largo', crunaDellAgo: 'Cruna dell’ago', perUnaPiuma: 'Per una piuma', padreDiFamiglia: 'Senso di responsabilità', spesaVeloce: 'Spesa veloce', buonVicinato: 'Rapporti di buon vicinato', zooDistratto: 'Zoo distratto', faccendeDiCasa: 'Faccende di casa', traffico: 'Ora di punta', sangueFreddo: 'Sangue freddo', regaloDiCompleanno: 'Regalo di compleanno', dolceEAmaro: 'Dolce e amaro', nervoso: 'Leggermente nervoso', nienteDaDichiarare: 'Niente da dichiarare', casaLontana: 'Casa è lontana', vistaMare: 'Pranzo con vista', ordinariaAmministrazione: 'Ordinaria amministrazione', cenaInRitardo: 'Cena in ritardo', tuttiATavola: 'Tutti a tavola', equilibrista: 'Equilibrista', leggeDellaGiungla: 'Legge della giungla', giornataNo: 'Giornata no', mutuoTrentennale: 'Mutuo trentennale', amoreDiMamma: 'Per amore',
   },
+  gesti: { fila: 'dieci vermi di fila', schivata: 'schivata', perfetta: 'schivata perfetta', filo: 'in mezzo a due', bestia: 'schiva un animale', pulito: 'nessun colpo', raro: 'verme raro', zigzag: 'zigzag', calamita: 'calamità senza un graffio', dono: 'potere' },
+  si: 'Sì', no: 'No',
   opzioni: { titolo: 'Impostazioni', musica: 'Musica', effetti: 'Effetti', qualita: 'Grafica', auto: 'Automatica', bassa: 'Leggera', media: 'Media', alta: 'Alta', lingua: 'Lingua', ridotto: 'Movimento ridotto', ridottoSotto: 'Il percorso si inclina e si avvita molto meno', lampi: 'Meno lampi e scosse', lampiSotto: 'Niente bagliori forti, telecamera più ferma', dialoghi: 'Mostra i pensieri', cancella: 'Ricomincia da zero', cancellaSotto: 'Dimentica livelli, saldo e acquisti su questo dispositivo', si: 'Dimentica tutto', no: 'No' },
   poteri: {
     calamita: ['Attrazione per i vermi', 'I vermi arrivano da più lontano'], scudo: ['Piuma di scorta', 'Para un colpo, poi ricresce'], stormo: ['Parenti', 'Una V accanto che raccoglie per te'], fenice: ['Non oggi', 'Ti rialzi una volta sola'], vento: ['Corrente d’aria', 'Ogni tanto sposta oggetti e persone'], attimo: ['Un attimo', 'Dopo una schivata perfetta il tempo rallenta'],

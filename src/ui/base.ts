@@ -24,8 +24,6 @@ export function disegno(w: number, h: number, come: (p: Penna, w: number, h: num
   come(new Penna(c.getContext('2d')!, seme, tratto), w, h);
   return c;
 }
-export const monetina = (): HTMLCanvasElement => disegno(64, 64, (p) => { p.forma(p.giro(32, 32, 25).slice(0, -1), '#ffcf3d', { piatto: true, w: 5 }); p.pieno([[32, 48], [16, 31], [18, 21], [26, 19], [32, 26], [38, 19], [46, 21], [48, 31]], '#e2334a', { morbido: true }); }, 2);
-export const cuoricino = (pieno = true): HTMLCanvasElement => disegno(64, 64, (p) => { const q = [[32, 56], [8, 32], [10, 15], [23, 11], [32, 22], [41, 11], [54, 15], [56, 32]] as const; if (pieno) p.forma(q, '#e2334a', { piatto: true, morbido: true, w: 5 }); else p.morbida([...q, q[0]], { w: 5 }); }, 4);
 export const iconcina = (n: 'pausa' | 'indietro' | 'ingranaggio' | 'gira'): HTMLCanvasElement => disegno(64, 64, (p) => {
   if (n === 'pausa') p.linea([[22, 12], [22, 52]], { w: 11 }).linea([[43, 12], [43, 52]], { w: 11 });
   else if (n === 'indietro') p.linea([[54, 32], [12, 33]], { w: 8 }).linea([[29, 13], [11, 33], [30, 52]], { w: 8 });
