@@ -5,6 +5,8 @@
 import { Caso } from './caso';
 import type { Ambiente } from './livelli';
 import type { Percorso } from './volo';
+import { GUARDA, preavviso } from './visibile';
+import type { Terna } from './terna';
 
 export type Mossa = 'dritto' | 'curvaSx' | 'curvaDx' | 'picchiata' | 'risalita' | 'avvitamento' | 'gola' | 'onde' | 'spirale' | 'dorso';
 export interface Pezzo { mossa: Mossa; da: number; a: number; /** cambio di direzione, di pendenza e di rollio, in radianti, alla fine del pezzo */ giro: number; pend: number; rollio: number; /** quanto gira tutto il mondo attorno a chi vola, senza torcere la strada davanti: così un avvitamento non nasconde niente */ capriola: number; /** quanto si stringono le pareti, 0..1 */ stretto: number }
@@ -17,13 +19,15 @@ const GUSTI: Record<Ambiente, Partial<Record<Mossa, number>>> = {
   terra: { curvaSx: 4, curvaDx: 4, picchiata: 3, risalita: 2, gola: 3, onde: 2 },
   mare: { curvaSx: 3, curvaDx: 3, onde: 5, picchiata: 3, risalita: 3, spirale: 2 },
   vulcano: { curvaSx: 3, curvaDx: 3, picchiata: 4, risalita: 3, gola: 3, avvitamento: 1.5 },
-  ghiaccio: { curvaSx: 4, curvaDx: 4, picchiata: 4, gola: 3, avvitamento: 2 },
+  ghiaccio: { curvaSx: 4, curvaDx: 4, picchiata: 4, risalita: 2.5, gola: 3, avvitamento: 2 },
   cielo: { curvaSx: 3, curvaDx: 3, spirale: 4, avvitamento: 4, onde: 2, picchiata: 3, risalita: 2 },
   spazio: { avvitamento: 5, dorso: 5, spirale: 3, curvaSx: 3, curvaDx: 3, picchiata: 2, risalita: 2 },
 };
 const PASSO = 2;
-/** una terna: posizione, destra, su, avanti (12 numeri) */
-export type Terna = Float32Array;
+/** quanto si addolciscono, un tentativo dopo l'altro, i pezzi che nascondono qualcosa */
+const DOLCE = [1, 0.8, 0.6, 0.42, 0.26, 0.12];
+/** ogni quanti metri, al massimo, si deve essere saliti, scesi e aver curvato da tutte e due le parti */
+const VARIA = 620;
 
 export class Tracciato {
   readonly pezzi: Pezzo[] = [];
@@ -31,15 +35,52 @@ export class Tracciato {
   private ang: number[] = [];
   private pos: number[] = [];
   private caso: Caso;
+  /** fin dove si è costruito, e fin dove si è anche controllato: da lì in poi un pezzo può ancora cambiare */
   private fatto = 0;
+  private certo = 0;
   private giro = 0;
   private pend = 0;
   private rollio = 0;
   private capriola = 0;
   private ultima: Mossa = 'dritto';
   private latoCurva = 1;
-  /** `morbido` < 1: stesse mosse, più dolci */
-  constructor(readonly p: Percorso, readonly calmo = false, readonly morbido = 1) { this.caso = new Caso(p.seme ^ 0x2c1b3c6d); this.pos.push(0, 0, 0); this.ang.push(0, 0, 0, 0, 0); this.finoA(400); }
+  private morbido = 1;
+  /** dove si è saliti, scesi, curvato a sinistra e a destra l'ultima volta */
+  private fatte: Record<'su' | 'giu' | 'sx' | 'dx', number> = { su: 0, giu: 0, sx: 0, dx: 0 };
+  /** com'era prima di ognuno degli ultimi due pezzi */
+  private prima: (() => void)[] = [];
+  private controllo: { i: number; fino: number; giri: number } | null = null;
+  private visti = 0;
+  private provo = false;
+  constructor(readonly p: Percorso, readonly calmo = false) { this.caso = new Caso(p.seme ^ 0x2c1b3c6d); this.pos.push(0, 0, 0); this.ang.push(0, 0, 0, 0, 0); this.finoA(400); }
+
+  /** da qui si può tornare: tutto com'era prima del pezzo che sta per nascere */
+  private segna(): () => void {
+    const { fatto, giro, pend, rollio, capriola, ultima, latoCurva } = this, fatte = { ...this.fatte }, punto = this.caso.punto, n = this.pezzi.length, np = this.pos.length, na = this.ang.length;
+    return () => { Object.assign(this, { fatto, giro, pend, rollio, capriola, ultima, latoCurva }); this.fatte = { ...fatte }; this.caso.punto = punto; this.pezzi.length = n; this.pos.length = np; this.ang.length = na; };
+  }
+  private nuovo(): void { if (this.prima.length > 1) this.prima.shift(); this.prima.push(this.segna()); this.pezzo(); }
+  /**
+   * Un passo di lavoro: nasce un pezzo, oppure si guarda se un ostacolo si vede in tempo, in largo e in alto. Se una curva lo nasconde si rifanno più dolci
+   * gli ultimi due pezzi, con le stesse mosse; quello che è già `certo` non cambia mai, quindi ci si può volare sopra mentre il resto nasce.
+   */
+  private lavora(): void {
+    const { p } = this, oo = p.ostacoli, c = this.controllo;
+    if (!c) { this.morbido = 1; this.nuovo(); this.controllo = { i: this.visti, fino: this.fatto - GUARDA, giri: 0 }; return; }
+    if (c.i >= oo.length || oo[c.i].m > c.fino) { this.controllo = null; this.visti = c.i; this.certo = this.pezzi[this.pezzi.length - 1].da; return; }
+    this.provo = true;
+    const bene = preavviso(this, p, oo[c.i], 1.78) >= 1.99 && preavviso(this, p, oo[c.i], 0.46) >= 1.99;
+    this.provo = false;
+    if (bene || c.giri >= DOLCE.length - 1) { c.i++; return; }
+    // cambiano gli ultimi due pezzi: si riguarda anche chi stava nel primo dei due
+    this.morbido = DOLCE[++c.giri]; c.i = this.visti;
+    while (c.i > 0 && oo[c.i - 1].m >= this.certo - GUARDA) c.i--;
+    const quanti = this.prima.length;
+    this.prima[0](); this.prima.length = 0;
+    for (let i = 0; i < quanti; i++) this.nuovo();
+  }
+  /** un pezzetto di lavoro per fotogramma, molto prima che serva: così in volo non si aspetta mai */
+  avanti(s: number, quanto = 2): void { for (let i = 0; i < quanto && this.certo < s; i++) this.lavora(); }
 
   private pezzo(): void {
     const { caso, p } = this, da = this.fatto, v = p.velocita(da), arrivo = p.lungo - da < v * 9;
@@ -51,10 +92,13 @@ export class Tracciato {
       // dopo una discesa si risale, dopo una curva si cambia: mai due volte la stessa
       const buone = g.filter(([m]) => m !== this.ultima && !(m === 'picchiata' && this.pend < -0.25) && !(m === 'risalita' && this.pend > 0.25) && !(m === 'avvitamento' && this.ultima === 'dorso'));
       mossa = caso.pesato(buone, (x) => x[1] * (x[0] === 'risalita' && this.pend < -0.3 ? 4 : 1) * ((x[0] === 'curvaSx' && this.latoCurva < 0) || (x[0] === 'curvaDx' && this.latoCurva > 0) ? 0.35 : 1))[0];
+      // quello che manca da troppo tempo passa davanti
+      const f = this.fatte, manca = ([['risalita', f.su], ['picchiata', f.giu], ['curvaSx', f.sx], ['curvaDx', f.dx]] as const).filter(([m, dove]) => da - dove > VARIA && m !== this.ultima).sort((a, b) => a[1] - b[1])[0];
+      if (manca) mossa = manca[0];
     }
     const sec = da === 0 ? 2.2 : arrivo ? 12 : caso.fra(2.6, 4.4), a = Math.round((da + v * sec) / PASSO) * PASSO, L = a - da, k = this.calmo ? 0.55 : 1;
     // più si va forte più i dossi e le torsioni si allargano: davanti si deve vedere lontano uguale
-    const lento = Math.min(1, (20.5 / v) ** 2.3), DOSSO = DOSSO_MAX * lento * this.morbido, TORSIONE = TORSIONE_MAX * lento * this.morbido;
+    const lento = Math.min(1, (20.5 / v) ** 2.3), DOSSO = DOSSO_MAX * lento * this.morbido, TORSIONE = TORSIONE_MAX * lento * this.morbido, CURVA = CURVA_MAX * this.morbido;
     const q: Pezzo = { mossa, da, a, giro: 0, pend: -this.pend * 0.6, rollio: 0, capriola: 0, stretto: 0 };
     // con una rampa morbida la curvatura massima è una volta e mezza quella media
     const pieno = L / 1.5, segno = caso.si(0.5) ? 1 : -1;
@@ -63,11 +107,11 @@ export class Tracciato {
     const gira = (tot: number): void => { q.rollio = verso(Math.sign(tot) * torci); q.capriola = tot - this.capriola - (this.rollio + q.rollio); };
     switch (mossa) {
       case 'dritto': q.pend = -this.pend; q.rollio = verso(0); break;
-      case 'curvaSx': case 'curvaDx': { const s = mossa === 'curvaSx' ? 1 : -1; this.latoCurva = s; q.giro = s * Math.min(1.25, pieno * CURVA_MAX * caso.fra(0.8, 1)); q.rollio = verso(s * caso.fra(0.3, 0.6)); break; }
+      case 'curvaSx': case 'curvaDx': { const s = mossa === 'curvaSx' ? 1 : -1; this.latoCurva = s; q.giro = s * Math.min(1.25, pieno * CURVA * caso.fra(0.8, 1)); q.rollio = verso(s * caso.fra(0.3, 0.6)); break; }
       case 'picchiata': q.pend = -Math.min(this.pend + 0.85, pieno * DOSSO) * (this.calmo ? 0.6 : 1); q.giro = segno * pieno * 0.004; q.rollio = verso(segno * 0.12); break;
       case 'risalita': q.pend = Math.min(0.7 - this.pend, pieno * CONCA_MAX * 0.8) * (this.calmo ? 0.6 : 1); q.giro = segno * pieno * 0.004; q.rollio = verso(0); break;
       case 'avvitamento': if (this.calmo) q.rollio = verso(segno * 0.4); else gira(this.capriola + this.rollio + segno * Math.PI * 2); q.giro = segno * pieno * 0.005; break;
-      case 'spirale': q.giro = segno * pieno * CURVA_MAX * 0.72; q.pend = Math.max(-pieno * DOSSO * 0.5, -0.6 - this.pend); q.rollio = verso(segno * 0.42); break;
+      case 'spirale': q.giro = segno * pieno * CURVA * 0.72; q.pend = Math.max(-pieno * DOSSO * 0.5, -0.6 - this.pend); q.rollio = verso(segno * 0.42); break;
       case 'dorso': if (this.calmo) q.rollio = verso(segno * 0.35); else gira(this.capriola + this.rollio + segno * Math.PI * caso.fra(0.8, 1.05)); q.giro = -segno * pieno * 0.006; break;
       case 'gola': q.stretto = 1; q.giro = segno * pieno * 0.0075; q.rollio = verso(-segno * 0.3); break;
       case 'onde': q.giro = segno * pieno * 0.006; q.rollio = verso(segno * 0.22); break;
@@ -86,15 +130,17 @@ export class Tracciato {
       const giro = g0 + q.giro * e, cp = Math.cos(pend);
       x += -Math.sin(giro) * cp * PASSO; y += Math.sin(pend) * PASSO; z += -Math.cos(giro) * cp * PASSO;
       this.pos.push(x, y, z);
+      if (pend > 0.14) this.fatte.su = s; else if (pend < -0.14) this.fatte.giu = s;
       this.ang.push(giro, pend, r0 + q.rollio * e, q.stretto * Math.min(1, Math.min(u, 1 - u) * 4), c0 + q.capriola * e);
     }
+    if (q.giro > 0.12) this.fatte.sx = a; else if (q.giro < -0.12) this.fatte.dx = a;
     this.giro += q.giro; this.pend += q.pend; this.rollio += q.rollio; this.capriola += q.capriola;
     this.fatto = a;
   }
-  finoA(s: number): void { while (this.fatto < s) this.pezzo(); }
+  finoA(s: number): void { if (!this.provo) while (this.certo < s) this.lavora(); }
   /** angoli in un punto: direzione, pendenza, rollio, stretta, capriola */
   angoli(s: number, out: number[] = [0, 0, 0, 0, 0]): number[] {
-    this.finoA(s + 40);
+    this.finoA(s + PASSO * 2);
     const u = Math.max(0, s) / PASSO, i = Math.floor(u), f = u - i, a = this.ang;
     for (let j = 0; j < 5; j++) out[j] = a[i * 5 + j] + (a[i * 5 + 5 + j] - a[i * 5 + j]) * f;
     return out;
@@ -114,11 +160,5 @@ export class Tracciato {
     out[da + 9] = fx; out[da + 10] = fy; out[da + 11] = fz;
   }
   /** che pezzo è, in un punto */
-  pezzoIn(s: number): Pezzo { this.finoA(s + 40); let a = 0, b = this.pezzi.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (this.pezzi[m].da <= s) a = m; else b = m - 1; } return this.pezzi[a]; }
-}
-/** da mondo a chi vola: scrive in `out` la terna `t` vista dalla terna `da` (x a destra, y in alto, z indietro) */
-export function relativa(da: Terna, t: Terna, out: Terna, o = 0, i = 0): void {
-  const px = t[i] - da[0], py = t[i + 1] - da[1], pz = t[i + 2] - da[2];
-  const D = (x: number, y: number, z: number, k: number): void => { out[k] = x * da[3] + y * da[4] + z * da[5]; out[k + 1] = x * da[6] + y * da[7] + z * da[8]; out[k + 2] = -(x * da[9] + y * da[10] + z * da[11]); };
-  D(px, py, pz, o); D(t[i + 3], t[i + 4], t[i + 5], o + 3); D(t[i + 6], t[i + 7], t[i + 8], o + 6); D(t[i + 9], t[i + 10], t[i + 11], o + 9);
+  pezzoIn(s: number): Pezzo { this.finoA(s + PASSO * 2); let a = 0, b = this.pezzi.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (this.pezzi[m].da <= s) a = m; else b = m - 1; } return this.pezzi[a]; }
 }

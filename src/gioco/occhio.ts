@@ -1,16 +1,20 @@
 /** Dove sta l'obiettivo, in numeri: serve a chi disegna e alle prove che controllano che un pericolo si veda in tempo. */
-import { relativa, type Tracciato } from './tracciato';
+import { relativa } from './terna';
+import type { Tracciato } from './tracciato';
 
 export interface Occhio { x: number; y: number; z: number; /** punto guardato */ gx: number; gy: number; gz: number; rollio: number; campo: number }
 /** metri: quanto si sta dietro e sopra a chi vola, e quanto avanti si guarda */
 export const DIETRO = 6.4, SOPRA = 3.1, AVANTI = 30;
 /** quota a cui si vola, sopra al terreno */
 export const QUOTA = 1.7;
-const T = new Float32Array(12), R = new Float32Array(12), B = new Float32Array(12);
+/** fogli di brutta: chi controlla il percorso usa i suoi, perché può mettersi al lavoro mentre qualcun altro sta guardando */
+export type Brutta = readonly [Float32Array, Float32Array, Float32Array];
+export const brutta = (): Brutta => [new Float32Array(12), new Float32Array(12), new Float32Array(12)];
+const MIA = brutta();
 /**
  * L'obiettivo sta nel riferimento di chi vola (origine nel percorso, x a destra, y in alto, z indietro). Anticipa la curva guardando più avanti e si alza prima dei dossi.
  */
-export function occhio(tr: Tracciato, s: number, x: number, aspetto: number, corsa: number, out: Occhio, calmo = false): Occhio {
+export function occhio(tr: Tracciato, s: number, x: number, aspetto: number, corsa: number, out: Occhio, calmo = false, [T, R, B]: Brutta = MIA): Occhio {
   tr.terna(s, B);
   const alto = aspetto < 0.8;
   // tre punti più avanti, pesati: il centro del quadro segue la curva

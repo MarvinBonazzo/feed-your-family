@@ -5,5 +5,5 @@ export default defineConfig({
   // una copia sola di Three: gli strumenti aggiuntivi devono usare quella del renderer
   resolve: { alias: [{ find: /^three$/, replacement: 'three/webgpu' }] },
   build: { target: 'es2022', assetsInlineLimit: 2048, chunkSizeWarningLimit: 1600 },
-  server: { watch: { ignored: ['**/.venv/**', '**/.tools/**', '**/sorgenti_pesanti/**', '**/modelli_vocali/**', '**/prove/**/*.png'] } },
+  server: { watch: { ignored: ['**/.venv/**', '**/.tools/**', '**/sorgenti_pesanti/**', '**/prove/**/*.png'] } },
 });

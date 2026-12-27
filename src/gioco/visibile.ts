@@ -1,15 +1,18 @@
 /** Con quanto anticipo si vede un pericolo: si ripercorre il volo all'indietro e si guarda se la cosa sta nel quadro e se il terreno o le pareti la coprono. */
 import { CORSIE, LARGA, alteDi, spostoDi, xDi, type Ostacolo } from './regole';
-import { occhio, type Occhio } from './occhio';
-import { relativa, Tracciato } from './tracciato';
+import { brutta, occhio, type Occhio } from './occhio';
+import { relativa } from './terna';
+import type { Tracciato } from './tracciato';
 import type { Percorso } from './volo';
 
-const E: Occhio = { x: 0, y: 0, z: 0, gx: 0, gy: 0, gz: 0, rollio: 0, campo: 60 }, A = new Float32Array(12), B = new Float32Array(12), R = new Float32Array(12);
+const E: Occhio = { x: 0, y: 0, z: 0, gx: 0, gy: 0, gz: 0, rollio: 0, campo: 60 }, A = new Float32Array(12), B = new Float32Array(12), R = new Float32Array(12), SUOI = brutta();
+/** metri: l'obiettivo guarda più avanti di chi vola, quindi per giudicare un ostacolo ci vuole anche un pezzo di strada dopo */
+export const GUARDA = 46;
 /** quanto è sceso il terreno sotto al percorso in un punto (in metri, negativo) */
 export const SUOLO = 0;
 /** il punto alto `h` metri sul percorso in `m`, spostato di `lato`, si vede quando chi vola è in `s`? */
 export function siVede(tr: Tracciato, s: number, x: number, m: number, lato: number, h: number, aspetto: number): boolean {
-  occhio(tr, s, x, aspetto, 0, E);
+  occhio(tr, s, x, aspetto, 0, E, false, SUOI);
   tr.terna(s, A); tr.terna(m, B); relativa(A, B, R);
   const P = [0, 1, 2].map((k) => R[k] + R[3 + k] * lato + R[6 + k] * h), O = [E.x, E.y, E.z], F = [E.gx - O[0], E.gy - O[1], E.gz - O[2]], fl = Math.hypot(...F), f = F.map((q) => q / fl);
   // destra e su dell'obiettivo, senza rollio
@@ -31,6 +34,7 @@ export function siVede(tr: Tracciato, s: number, x: number, m: number, lato: num
 }
 /** secondi fra quando lo si comincia a vedere (e non lo si perde più) e quando può colpire */
 export function preavviso(tr: Tracciato, p: Percorso, o: Ostacolo, aspetto: number): number {
+  tr.finoA(o.m + GUARDA);
   const h = alteDi(o) * 0.8, v = p.velocita(o.m), sp = o.via ? spostoDi(o, o.m) : 0;
   let t = 0;
   for (let q = 0.4; q <= 2.6; q += 0.2) {
@@ -46,16 +50,6 @@ export function preavviso(tr: Tracciato, p: Percorso, o: Ostacolo, aspetto: numb
       if (!siVede(tr, s, x, o.m, lato, h, aspetto)) return t;
     }
     t = q;
-  }
-  return t;
-}
-
-/** Il percorso di un volo, controllato: se una curva nasconde qualcosa per troppo tempo si rifà più dolce. Il volo infinito si controlla per il primo tratto; oltre, le mosse sono già ridotte dalla velocità. */
-export function tracciatoPer(p: Percorso, calmo = false): Tracciato {
-  let t = new Tracciato(p, calmo);
-  for (const m of [0.85, 0.7, 0.55]) {
-    if (p.ostacoli.every((o) => o.m > 6000 || (preavviso(t, p, o, 1.78) >= 1.99 && preavviso(t, p, o, 0.46) >= 1.99))) break;
-    t = new Tracciato(p, calmo, m);
   }
   return t;
 }

@@ -1,7 +1,7 @@
 /**
  * Serve il gioco già compilato (cartella dist), come farebbe GitHub Pages, e fa anche da classifica locale su /api: è lo stesso codice del server vero
  * (`server/voli.ts`) con un database in un file di questo PC.
- *   node strumenti/servi.mjs [--porta 4173] [--sotto /feed-your-family/] [--apri] [--telefono]
+ *   node strumenti/servi.mjs [--porta 4173] [--sotto /feed-your-family/] [--apri] [--telefono] [--solo-sito]
  * --telefono lo rende visibile sulla rete di casa e mostra indirizzo e codice QR.
  */
 import { createServer } from 'node:http';
@@ -63,7 +63,7 @@ export const indirizzi = () => Object.entries(networkInterfaces()).flatMap(([n, 
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('strumenti/servi.mjs')) {
   const v = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? d : process.argv[i + 1]; }, tel = process.argv.includes('--telefono');
   if (!existsSync('dist/index.html')) { console.error('Manca la cartella dist: prima serve "npm run build".'); process.exit(1); }
-  const { porta } = await servi({ porta: +v('porta', 4173), sotto: v('sotto', '/'), rete: tel, classifica: await classificaLocale('classifica-locale.sqlite') });
+  const { porta } = await servi({ porta: +v('porta', 4173), sotto: v('sotto', '/'), rete: tel, classifica: process.argv.includes('--solo-sito') ? null : await classificaLocale('classifica-locale.sqlite') });
   const qui = `http://localhost:${porta}${v('sotto', '/')}`;
   if (tel) {
     const ii = indirizzi();

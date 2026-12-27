@@ -1,6 +1,9 @@
 /** Numeri a caso ripetibili: dallo stesso seme nasce sempre la stessa corsa, su ogni dispositivo. */
 export class Caso {
   private a: number;
+  /** a che punto si è: rimettendolo si rifà lo stesso pezzo di sorte */
+  get punto(): number { return this.a; }
+  set punto(a: number) { this.a = a; }
   constructor(seme: number) { this.a = seme >>> 0; }
   /** fra 0 (compreso) e 1 (escluso) */
   n(): number {

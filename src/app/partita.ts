@@ -3,8 +3,7 @@ import { AZIONI, DT, type Azione } from '../gioco/regole';
 import { Volo, type Evento, type Percorso } from '../gioco/volo';
 import { LEZIONE, genera } from '../gioco/genera';
 import { livello, type Ambiente, type CorsaId } from '../gioco/livelli';
-import type { Tracciato } from '../gioco/tracciato';
-import { tracciatoPer } from '../gioco/visibile';
+import { Tracciato } from '../gioco/tracciato';
 import type { Pilota } from '../gioco/pilota';
 
 /** Un volo tranquillo, senza ostacoli né nidi: quello che si vede dietro al menu e mentre si provano gli accessori. */
@@ -34,7 +33,7 @@ export class Partita {
   private sp = 0;
   private resto = 0;
   private coda: Azione[] = [];
-  constructor(readonly id: CorsaId, readonly seme: number, calmo = false, percorso?: Percorso) { this.volo = new Volo(percorso ?? genera(livello(id), seme)); this.tracciato = tracciatoPer(this.volo.p, calmo); }
+  constructor(readonly id: CorsaId, readonly seme: number, calmo = false, percorso?: Percorso) { this.volo = new Volo(percorso ?? genera(livello(id), seme)); this.tracciato = new Tracciato(this.volo.p, calmo); }
   premi(a: Azione): void { if (!this.volo.finito) this.coda.push(a); }
   avanza(dt: number): void {
     const c = this.volo;
@@ -54,5 +53,6 @@ export class Partita {
     const u = this.resto / DT, m = (a: number, b: number): number => a + (b - a) * u;
     this.x = m(this.xp, c.x);
     this.s = m(this.sp, c.s);
+    this.tracciato.avanti(this.s + 1100);
   }
 }

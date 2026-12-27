@@ -4,7 +4,7 @@
  */
 import { Caso } from './caso';
 import type { Ambiente } from './livelli';
-import { EFFETTI, FUSI, FUSIONI, offerte, type CartaId, type Gradi } from './poteri';
+import { EFFETTI, FUSI, FUSIONI, GRADI, offerte, type CartaId, type Gradi } from './poteri';
 import {
   COMBO, COMBO_REGOLE, DT, GESTI, LARGA, PASTI, RISCHIO, TIPI, VERMI, VOLO, dopoDi, inRotta, primaDi, xDi,
   type Azione, type Botta, type Gesto, type Ostacolo, type Verme, type VermeTipo,
@@ -260,8 +260,10 @@ export class Volo {
     return sx && dx;
   }
   private incontra(i: number, o: Ostacolo): void {
-    if (this.salvo > 0) return;
-    const j = i & (ANELLO - 1), t = TIPI[o.tipo], g = this.gradi, vento = EFFETTI.vento(g);
+    const j = i & (ANELLO - 1);
+    // passarci attraverso mentre non ci si può fare male non è una schivata
+    if (this.salvo > 0) { this.fatti[j] = ESITO.passato; this.inMezzo[j] = -9999; return; }
+    const t = TIPI[o.tipo], g = this.gradi, vento = EFFETTI.vento(g);
     if (vento && this.tVento >= vento && t.fam !== 'calamita' && t.fam !== 'animale') { this.tVento = 0; this.fatti[j] = ESITO.spazzato; this.eventi.push({ t: 'ventata', o: i }); return; }
     if (this.scudo) { this.scudo = false; this.tScudo = 0; this.salvo = VOLO.invulnerabile; this.fatti[j] = o.via ? ESITO.passato : ESITO.colpito; this.eventi.push({ t: 'parato', o: i }); return; }
     this.fatti[j] = o.via ? ESITO.passato : ESITO.colpito;
@@ -329,8 +331,8 @@ export class Volo {
     for (let i = this.primo; i < oo.length && oo[i].m < qui + this.v * 0.55; i++) if (dopoDi(oo[i]) > qui - 1 || oo[i].via) return;
     const { fusioni, poteri } = offerte(this.gradi), carte: CartaId[] = fusioni.slice(0, 2), tutti = poteri.slice();
     while (carte.length < 3 && tutti.length) {
-      // chi è già cominciato esce un po' più spesso: così si arriva in fondo e si fondono
-      const t = this.caso.pesato(tutti, (p) => (this.gradi[p] ? 2.2 : 1));
+      // chi è già cominciato esce più spesso, e ancora di più se il suo compagno è già al massimo: così chi ci punta riesce a fonderli
+      const t = this.caso.pesato(tutti, (p) => (this.gradi[p] ? 3.5 : 1) * (FUSI.some((f) => { const [a, b] = FUSIONI[f]; return (a === p && (this.gradi[b] ?? 0) >= GRADI) || (b === p && (this.gradi[a] ?? 0) >= GRADI); }) ? 3 : 1));
       carte.push(t);
       tutti.splice(tutti.indexOf(t), 1);
     }
@@ -343,6 +345,7 @@ export class Volo {
   }
   private scegli(comandi: readonly Azione[]): void {
     this.s += this.v * DT * this.tempo;
+    this.raccogli();
     this.tScelta -= DT;
     let deciso = this.tScelta <= 0;
     for (const a of comandi) {
@@ -398,8 +401,7 @@ export class Volo {
     this.comboT = COMBO_REGOLE.attesa;
     this.comboMassima = Math.max(this.comboMassima, this.comboLunga);
     this.moltMassimo = Math.max(this.moltMassimo, this.molt);
-    const schiva = m === 'perfetta' || m === 'schivata' || m === 'bestia' || m === 'filo';
-    const punti = Math.round((GESTI[m] * rischio * this.molt * EFFETTI.punti(this.gradi) * (schiva ? EFFETTI.eco(this.gradi) : 1)) / 5) * 5;
+    const punti = Math.round((GESTI[m] * rischio * this.molt * EFFETTI.punti(this.gradi)) / 5) * 5;
     this.punti += punti;
     this.eventi.push({ t: 'gesto', gesto: m, punti, molt: this.molt, rischio, o, lato });
     // vince la combo più lunga che finisce adesso
@@ -412,7 +414,7 @@ export class Volo {
       if (uguale) bella = c;
     }
     if (!bella) return;
-    const p = Math.round((bella.punti * this.molt) / 10) * 10;
+    const p = Math.round((bella.punti * this.molt * EFFETTI.eco(this.gradi)) / 10) * 10;
     this.punti += p;
     this.eventi.push({ t: 'combo', id: bella.id, punti: p });
   }

@@ -38,7 +38,7 @@ export class Hud {
   constructor(pausa: () => void, private scegli: (a: Azione) => void) {
     this.r.replaceChildren(
       el('div', { c: 'alto' },
-        el('div', { c: 'sx' }, el('div', { c: 'vita', role: 'img', 'aria-label': 'vita' }, this.vita), this.poteri),
+        el('div', { c: 'sx' }, el('div', { c: 'vita', role: 'img', 'aria-label': t().fine.vita }, this.vita), this.poteri),
         el('div', { c: 'cx' }, el('div', { c: 'barra' }, this.barra)),
         el('div', { c: 'dx' }, el('div', { c: 'punti' }, this.punti, this.molt), el('div', { c: 'vermi' }, vermino(56), this.vermi)),
         el('button', { c: 'b icona pausa-b', type: 'button', 'aria-label': t().hud.pausa, onclick: pausa }, iconcina('pausa'))),

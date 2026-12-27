@@ -14,8 +14,9 @@ prove/
 
 # Materiale di lavorazione pesante
 sorgenti_pesanti/
-modelli_vocali/
+
 *.blend1
+__pycache__/
 
 # Log e segreti
 *.log

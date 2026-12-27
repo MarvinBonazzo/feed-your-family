@@ -57,31 +57,31 @@ const pe = (modo: Modo, lunga: number, danno: number, o: Partial<Tipo> = {}): Ti
 export const TIPI = T({
   // terra
   crepa: ca('fisso', 9, 20, 'botta', { corsie: 2 }), frana: ca('sposta', 2.4, 20, 'botta'), colonna: ca('tempo', 1.8, 22, 'botta'), voragine: ca('fisso', 13, 24, 'botta'),
-  bisonte: an('gruppo', 2.6, 20), cervo: an('attraversa', 1.4, 16), orso: an('fisso', 2, 22), cinghiale: an('carica', 1.8, 18, { passo: 0.45 }), muflone: an('attraversa', 1.4, 16), rinoceronte: an('carica', 3, 22, { passo: 0.5 }),
-  albero: na('fisso', 1.2, 18, { corsie: 3 }), tronco: na('carica', 1.2, 18, { corsie: 2, passo: 0.3 }), radici: na('fisso', 1.8, 16, { corsie: 2 }), masso: na('fisso', 2, 18), ceppo: na('fisso', 1.4, 16),
+  bisonte: an('gruppo', 2.6, 20), cervo: an('attraversa', 1.4, 18), orso: an('fisso', 2, 22), cinghiale: an('carica', 1.8, 18, { passo: 0.45 }), muflone: an('attraversa', 1.4, 18), rinoceronte: an('carica', 3, 22, { passo: 0.5 }),
+  albero: na('fisso', 1.2, 18, { corsie: 3 }), tronco: na('carica', 1.2, 18, { corsie: 2, passo: 0.3 }), radici: na('fisso', 1.8, 18, { corsie: 2 }), masso: na('fisso', 2, 18), ceppo: na('fisso', 1.4, 18),
   // mare
   onda: ca('sposta', 5, 22, 'acqua'), tromba: ca('sposta', 3.2, 20, 'acqua'), geyser: ca('tempo', 1.8, 20, 'acqua'), gorgo: ca('fisso', 9, 20, 'acqua', { corsie: 2 }),
-  megattera: an('attraversa', 3, 22, { corsie: 2 }), squalo: an('carica', 2.4, 20, { passo: 0.4 }), tonni: an('gruppo', 1.6, 14), polpo: an('fisso', 2.2, 18, { corsie: 2 }), tartaruga: an('fisso', 1.6, 14), delfino: an('attraversa', 1.6, 14),
-  scoglio: na('fisso', 2.4, 18, { corsie: 2 }), alga: na('fisso', 1, 12), corallo: na('fisso', 1.6, 16, { corsie: 2 }), deriva: na('fisso', 1.4, 16, { corsie: 3 }),
+  megattera: an('attraversa', 3, 22, { corsie: 2 }), squalo: an('carica', 2.4, 20, { passo: 0.4 }), tonni: an('gruppo', 1.6, 17), polpo: an('fisso', 2.2, 18, { corsie: 2 }), tartaruga: an('fisso', 1.6, 17), delfino: an('attraversa', 1.6, 17),
+  scoglio: na('fisso', 2.4, 18, { corsie: 2 }), alga: na('fisso', 1, 17), corallo: na('fisso', 1.6, 18, { corsie: 2 }), deriva: na('fisso', 1.4, 18, { corsie: 3 }),
   // vulcano
   fontana: ca('tempo', 2, 22, 'fuoco'), lapilli: ca('tempo', 1.6, 18, 'fuoco'), nube: ca('sposta', 5, 20, 'fuoco'), fiamme: ca('fisso', 8, 20, 'fuoco', { corsie: 2 }),
-  pipistrelli: an('gruppo', 1.4, 14), lucertola: an('attraversa', 2, 18), corvi: an('carica', 1.4, 14, { passo: 0.35 }), iguana: an('fisso', 2, 18),
+  pipistrelli: an('gruppo', 1.4, 17), lucertola: an('attraversa', 2, 18), corvi: an('carica', 1.4, 17, { passo: 0.35 }), iguana: an('fisso', 2, 18),
   albero_fuoco: na('fisso', 1.2, 20, { corsie: 3, botta: 'fuoco' }), basalto: na('fisso', 2, 18, { corsie: 2 }), masso_fuoco: na('carica', 1.8, 20, { botta: 'fuoco', passo: 0.35 }),
   // ghiaccio
   valanga: ca('sposta', 5, 22, 'gelo'), grandine: ca('tempo', 1.6, 18, 'gelo'), lastra: ca('fisso', 9, 20, 'gelo', { corsie: 2 }), bufera: ca('sposta', 3.2, 18, 'gelo'),
-  orso_polare: an('fisso', 2.2, 22), tricheco: an('fisso', 2.2, 20), pinguini: an('gruppo', 1.5, 14), lupo: an('carica', 1.7, 18, { passo: 0.5 }),
+  orso_polare: an('fisso', 2.2, 22), tricheco: an('fisso', 2.2, 20), pinguini: an('gruppo', 1.5, 17), lupo: an('carica', 1.7, 18, { passo: 0.5 }),
   pino: na('fisso', 1.4, 18, { corsie: 3 }), stalattite: na('tempo', 1.3, 20, { botta: 'gelo' }), iceberg: na('fisso', 2.6, 20, { corsie: 2 }),
   // cielo in tempesta
-  tornado: ca('sposta', 4, 22, 'botta'), fulmine: ca('tempo', 1.4, 20, 'scossa'), vento: ca('fisso', 9, 18, 'botta', { corsie: 2 }), grandinata: ca('tempo', 1.6, 16, 'gelo'),
-  mucca: an('attraversa', 2.2, 18), aquila: an('carica', 1.5, 16, { passo: 0.4 }), oche: an('gruppo', 1.5, 14), civetta: an('attraversa', 1.2, 14),
-  sradicato: na('fisso', 1.6, 18, { corsie: 3 }), ramo: na('attraversa', 1, 14), covone: na('carica', 1.7, 16, { passo: 0.25 }), foglie: na('gruppo', 1.4, 12),
+  tornado: ca('sposta', 4, 22, 'botta'), fulmine: ca('tempo', 1.4, 20, 'scossa'), vento: ca('fisso', 9, 18, 'botta', { corsie: 2 }), grandinata: ca('tempo', 1.6, 18, 'gelo'),
+  mucca: an('attraversa', 2.2, 18), aquila: an('carica', 1.5, 18, { passo: 0.4 }), oche: an('gruppo', 1.5, 17), civetta: an('attraversa', 1.2, 17),
+  sradicato: na('fisso', 1.6, 18, { corsie: 3 }), ramo: na('attraversa', 1, 17), covone: na('carica', 1.7, 18, { passo: 0.25 }), foglie: na('gruppo', 1.4, 17),
   // spazio
   meteora: ca('tempo', 1.9, 22, 'fuoco'), solare: ca('sposta', 5, 22, 'fuoco'), buco: ca('fisso', 11, 24, 'botta', { corsie: 2 }), detriti: ca('sposta', 2.4, 18, 'botta'),
-  mucca_orbita: an('fisso', 2, 18), gatto: an('attraversa', 1.3, 14), balena: an('attraversa', 3, 22, { corsie: 2 }), manta: an('gruppo', 1.6, 14),
-  asteroide_albero: na('fisso', 2, 18), cristallo: na('fisso', 1.8, 18, { corsie: 2 }), anello: na('gruppo', 1.8, 16), luna: na('carica', 2, 18, { passo: 0.3 }),
+  mucca_orbita: an('fisso', 2, 18), gatto: an('attraversa', 1.3, 17), balena: an('attraversa', 3, 22, { corsie: 2 }), manta: an('gruppo', 1.6, 17),
+  asteroide_albero: na('fisso', 2, 18), cristallo: na('fisso', 1.8, 18, { corsie: 2 }), anello: na('gruppo', 1.8, 18), luna: na('carica', 2, 18, { passo: 0.3 }),
   // trascinati un po' dappertutto
-  auto: og('attraversa', 2.4, 20), tavolo: og('fisso', 1.4, 14), divano: og('attraversa', 1.8, 16), pianoforte: og('fisso', 1.8, 20), frigorifero: og('carica', 1.2, 18, { passo: 0.2 }), armadio: og('fisso', 1.3, 18), pendola: og('attraversa', 1, 14), materasso: og('attraversa', 1.6, 12), cassa: og('carica', 1.2, 14, { passo: 0.2 }), valigia: og('attraversa', 1, 12), bancone: og('fisso', 1.4, 16), betoniera: og('fisso', 1.7, 18), tavolata: og('attraversa', 2, 18, { corsie: 2 }), scala: og('attraversa', 1, 14),
-  impiegato: pe('attraversa', 1, 14), cameriere: pe('attraversa', 1, 14), invitata: pe('fisso', 1, 14), nonna: pe('attraversa', 1, 14), corridore: pe('carica', 1, 14, { passo: 0.15 }), traslocatore: pe('fisso', 1.2, 14), distratto: pe('attraversa', 1, 14), fattore: pe('fisso', 1, 14), zia: pe('attraversa', 1, 14),
+  auto: og('attraversa', 2.4, 20), tavolo: og('fisso', 1.4, 17), divano: og('attraversa', 1.8, 18), pianoforte: og('fisso', 1.8, 20), frigorifero: og('carica', 1.2, 18, { passo: 0.2 }), armadio: og('fisso', 1.3, 18), pendola: og('attraversa', 1, 17), materasso: og('attraversa', 1.6, 17), cassa: og('carica', 1.2, 17, { passo: 0.2 }), valigia: og('attraversa', 1, 17), bancone: og('fisso', 1.4, 18), betoniera: og('fisso', 1.7, 18), tavolata: og('attraversa', 2, 18, { corsie: 2 }), scala: og('attraversa', 1, 17),
+  impiegato: pe('attraversa', 1, 17), cameriere: pe('attraversa', 1, 17), invitata: pe('fisso', 1, 17), nonna: pe('attraversa', 1, 17), corridore: pe('carica', 1, 17, { passo: 0.15 }), traslocatore: pe('fisso', 1.2, 17), distratto: pe('attraversa', 1, 17), fattore: pe('fisso', 1, 17), zia: pe('attraversa', 1, 17),
 });
 export type TipoId = keyof typeof TIPI;
 

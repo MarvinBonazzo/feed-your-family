@@ -3,7 +3,7 @@
  * spostarsi. Si alternano tratti di natura e animali, respiri pieni di vermi, calamità; in fondo il gran finale. Che si passi davvero lo controllano le prove.
  */
 import { Caso } from './caso';
-import { AMBIENTI, ROBA, TAPPA, ambienteDi, aperteDi, durezzaDi, velocitaDi, type Livello } from './livelli';
+import { AMBIENTI, ROBA, TAPPA, ambienteDi, aperteDi, durezzaDi, velocitaDi, type Ambiente, type Livello } from './livelli';
 import { CORSIE, LARGA, TIPI, TUTTE, bit, lungaDi, quante, xDi, type Ostacolo, type TipoId, type Verme, type VermeTipo } from './regole';
 import type { Percorso, Tratto } from './volo';
 
@@ -12,6 +12,8 @@ const misto = (a: number, b: number, u: number): number => a + (b - a) * u;
 export const LEZIONE = 1000;
 /** secondi del gran finale, e di calma prima del nido */
 export const FINALE = 17, CALMA = 3.4;
+const FAMIGLIE = ['oggetti', 'persone', 'animali', 'natura'] as const;
+type Famiglia = (typeof FAMIGLIE)[number];
 
 /** `fino`: per le prove basta un pezzo; quello che c'è prima è identico al percorso intero. */
 export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
@@ -40,6 +42,10 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
     for (let i = 0; i <= n; i++) { const u = n ? i / n : 1, w = Math.min(1, Math.max(0, (u - 0.2) / 0.55)); verme(y0 + u * (y1 - y0), misto(xDi(c0), xDi(c1), w * w * (3 - 2 * w))); }
   };
   const vado = (y: number, c: number): void => { sicura.push([y, c]); p = c; };
+  /** chi si è già visto in questo ambiente: a due terzi della strada chi manca passa davanti, così ogni volo ha di tutto */
+  const visti = new Set<Famiglia>();
+  let visto: Ambiente | '' = '';
+  const manca = (y: number): Famiglia | undefined => { const a = ambiente(y); if (a !== visto) { visto = a; visti.clear(); } return (inf ? y % TAPPA > TAPPA * 0.6 : y > finale * 0.5) ? FAMIGLIE.find((f) => !visti.has(f)) : undefined; };
 
   /** una fila: `q` resta libera, attorno si mette quello che ci sta. Restituisce dove finisce. */
   const fila = (y: number, q: number, d: number, piena: number, solo?: 'natura' | 'vivi'): number => {
@@ -48,13 +54,14 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
     // si comincia sempre da dove si sta volando: se no non c'è niente da schivare
     let quanteNe = Math.max(1, Math.round(misto(0.8, n - 1, piena)));
     while (libere && quanteNe > 0 && giri++ < 6) {
-      const fam = solo === 'natura' ? 'natura' : solo === 'vivi' ? 'animali' : caso.pesato<['natura' | 'animali' | 'oggetti' | 'persone', number]>([['natura', 40], ['animali', 44], ['oggetti', giri > 1 ? 9 : 12], ['persone', giri > 1 ? 8 : 11]], (x) => x[1])[0];
+      const fam: Famiglia = solo === 'natura' ? 'natura' : solo === 'vivi' ? 'animali' : manca(y) ?? caso.pesato<[Famiglia, number]>([['natura', 40], ['animali', 44], ['oggetti', giri > 1 ? 9 : 12], ['persone', giri > 1 ? 8 : 11]], (x) => x[1])[0];
       const scelte = r[fam].filter(([t]) => !ripetuto(t) && t !== u2);
       if (!scelte.length) continue;
       const tipo = caso.pesato(scelte, (x) => x[1])[0], t = TIPI[tipo];
       if (t.modo === 'gruppo') {
         if (giri > 1) continue;
         fine = Math.max(fine, metti(tipo, libere, y));
+        visti.add(fam);
         break;
       }
       const cc = [0, 1, 2, 3, 4].filter((c) => libere & bit(c)), c0 = libere & bit(p) && giri === 1 ? p : caso.uno(cc);
@@ -64,6 +71,7 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
       if ((t.corsie ?? 1) > 1 && t.modo === 'attraversa' && larga < t.corsie!) continue;
       const extra: Partial<Ostacolo> = t.modo === 'attraversa' ? { verso: caso.si(0.5) ? 1 : -1, ritmo: misto(15, 10, d) * caso.fra(0.9, 1.2) } : {};
       fine = Math.max(fine, metti(tipo, mask, y + (giri > 1 ? caso.fra(0, 1.1) : 0), extra));
+      visti.add(fam);
       libere &= ~mask;
       quanteNe -= larga;
     }

@@ -4,7 +4,8 @@
  */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-import { relativa, type Tracciato } from '../gioco/tracciato';
+import { relativa } from '../gioco/terna';
+import type { Tracciato } from '../gioco/tracciato';
 const { Fn, clamp, float, floor, int, ivec2, mix, normalize, textureLoad, uniform, vec2, vec3 } = TSL as any;
 
 /** metri dietro e davanti, e ogni quanto un campione */

@@ -1,284 +1,162 @@
 {
- "armadio_b": [
-  "polyhaven.com/a/GothicCabinet_01"
+ "alberello": [
+  "polyhaven.com/a/island_tree_02"
  ],
- "armadio_c": [
-  "polyhaven.com/a/chinese_cabinet"
+ "albero": [
+  "polyhaven.com/a/tree_small_02"
+ ],
+ "albero_secco": [
+  "polyhaven.com/a/tree_small_02"
+ ],
+ "alga": [
+  "originale"
+ ],
+ "anello": [
+  "originale"
+ ],
+ "aquila": [
+  "sketchfab.com/3d-models/cd2a2d7fe1134a40a4fe65eb422fe736"
+ ],
+ "armadio": [
+  "polyhaven.com/a/vintage_cabinet_01"
  ],
  "auto": [
   "polyhaven.com/a/covered_car"
  ],
- "bancone_a": [
+ "balena": [
+  "sketchfab.com/3d-models/d24d19021c724c3a9134eebcb76b0e0f"
+ ],
+ "bancone": [
   "polyhaven.com/a/GothicCommode_01"
  ],
- "bancone_b": [
-  "polyhaven.com/a/industrial_storage_cart"
- ],
- "bancone_c": [
-  "polyhaven.com/a/metal_tool_chest"
- ],
- "barriera_a": [
-  "polyhaven.com/a/concrete_road_barrier"
- ],
- "barriera_b": [
-  "polyhaven.com/a/concrete_road_barrier_02"
+ "basalto": [
+  "originale"
  ],
  "betoniera": [
-  "modelli originali"
+  "originale"
  ],
- "calice": [
-  "modelli originali"
- ],
- "cameriera": [
-  "eyebrow002",
-  "eyelashes01",
-  "middleage_asian_female",
-  "rehmanpolanski_hair_bun_brown",
-  "teeth_base",
-  "toigo_ballet_flats",
-  "toigo_female_double-breasted_suit"
- ],
- "cameriera_t": [
-  "eyebrow002",
-  "eyelashes01",
-  "middleage_asian_female",
-  "rehmanpolanski_hair_bun_brown",
-  "teeth_base",
-  "toigo_ballet_flats",
-  "toigo_female_double-breasted_suit"
+ "bisonte": [
+  "sketchfab.com/3d-models/3c1734c020cc47fa90166a15ce585430"
  ],
  "cameriere": [
-  "eyebrow006",
-  "eyelashes01",
-  "middleage_caucasian_male",
-  "shoes03",
-  "short04",
-  "teeth_base",
-  "toigo_suit_with_dinner_jacket"
+  "MakeHuman"
  ],
- "cameriere_t": [
-  "eyebrow006",
-  "eyelashes01",
-  "middleage_caucasian_male",
-  "shoes03",
-  "short04",
-  "teeth_base",
-  "toigo_suit_with_dinner_jacket"
- ],
- "capo": [
-  "eyebrow008",
-  "eyelashes01",
-  "onlytheghosts_old_eurasian_male",
-  "rehmanpolanski_moustache_viking",
-  "shoes04",
-  "teeth_base",
-  "toigo_male_suit_tie_and_jacket"
- ],
- "capo_t": [
-  "eyebrow008",
-  "eyelashes01",
-  "onlytheghosts_old_eurasian_male",
-  "rehmanpolanski_moustache_viking",
-  "shoes04",
-  "teeth_base",
-  "toigo_male_suit_tie_and_jacket"
- ],
- "cassa_a": [
+ "cassa": [
   "polyhaven.com/a/wooden_crate_02"
  ],
- "cassa_b": [
-  "polyhaven.com/a/food_pomegranate_01",
-  "polyhaven.com/a/plastic_crate_02"
+ "cavallo": [
+  "sketchfab.com/3d-models/6b16309d6dfc4ed1978e1748ebcf4530"
+ ],
+ "ceppo": [
+  "polyhaven.com/a/tree_stump_01"
+ ],
+ "ceppo2": [
+  "polyhaven.com/a/tree_stump_02"
+ ],
+ "cervo": [
+  "sketchfab.com/3d-models/0e92e5abf0f34444922783a90472073f"
+ ],
+ "cinghiale": [
+  "sketchfab.com/3d-models/fdd9a3b960994ee3938f3ae45c2bcb37"
+ ],
+ "corallo": [
+  "originale"
  ],
  "corridore": [
-  "elvs_crude_t-shirt_male",
-  "eyebrow005",
-  "eyelashes01",
-  "middleage_asian_male",
-  "shoes06",
-  "short01",
-  "spamrakuen_sagerfrogs_glasses_02",
-  "teeth_base",
-  "toigo_wool_pants"
+  "MakeHuman"
  ],
- "corridore_t": [
-  "elvs_crude_t-shirt_male",
-  "eyebrow005",
-  "eyelashes01",
-  "middleage_asian_male",
-  "shoes06",
-  "short01",
-  "spamrakuen_sagerfrogs_glasses_02",
-  "teeth_base",
-  "toigo_wool_pants"
+ "corvo": [
+  "sketchfab.com/3d-models/d5a9b0df4da3493688b63ce42c8a83e2"
  ],
- "corridrice": [
-  "eyebrow003",
-  "eyelashes01",
-  "female_sportsuit01",
-  "ponytail01",
-  "shoes05",
-  "teeth_base",
-  "young_african_female"
+ "covone": [
+  "originale"
  ],
- "corridrice_t": [
-  "eyebrow003",
-  "eyelashes01",
-  "female_sportsuit01",
-  "ponytail01",
-  "shoes05",
-  "teeth_base",
-  "young_african_female"
+ "cristallo": [
+  "originale"
  ],
- "distratta": [
-  "eyebrow011",
-  "eyelashes01",
-  "female_elegantsuit01",
-  "middleage_african_female",
-  "spamrakuen_sagerfrogs_glasses_01",
-  "teeth_base",
-  "toigo_blunt_bob",
-  "toigo_flats"
+ "delfino": [
+  "sketchfab.com/3d-models/b621ec8894734bc79c04338edff3cd0d"
  ],
- "distratta_t": [
-  "eyebrow011",
-  "eyelashes01",
-  "female_elegantsuit01",
-  "middleage_african_female",
-  "spamrakuen_sagerfrogs_glasses_01",
-  "teeth_base",
-  "toigo_blunt_bob",
-  "toigo_flats"
+ "deriva": [
+  "polyhaven.com/a/dead_tree_trunk_02"
  ],
  "distratto": [
-  "eyebrow001",
-  "eyelashes01",
-  "male_casualsuit05",
-  "shoes05",
-  "short03",
-  "spamrakuen_tbm_glasses_frames_01",
-  "teeth_base",
-  "young_caucasian_male"
+  "MakeHuman"
  ],
- "distratto_t": [
-  "eyebrow001",
-  "eyelashes01",
-  "male_casualsuit05",
-  "shoes05",
-  "short03",
-  "spamrakuen_tbm_glasses_frames_01",
-  "teeth_base",
-  "young_caucasian_male"
- ],
- "divano_a": [
+ "divano": [
   "polyhaven.com/a/Sofa_01"
  ],
- "divano_b": [
-  "polyhaven.com/a/sofa_02"
- ],
- "divano_c": [
-  "polyhaven.com/a/painted_wooden_sofa"
- ],
- "divano_d": [
-  "polyhaven.com/a/sofa_03"
- ],
  "fattore": [
-  "culturalibre_male_boots",
-  "eyebrow008",
-  "eyelashes01",
-  "fedora01",
-  "grinsegold_beard_sigmund_wip",
-  "male_casualsuit01",
-  "old_caucasian_male",
-  "short04",
-  "teeth_base"
+  "MakeHuman"
  ],
- "fattore_t": [
-  "culturalibre_male_boots",
-  "eyebrow008",
-  "eyelashes01",
-  "fedora01",
-  "grinsegold_beard_sigmund_wip",
-  "male_casualsuit01",
-  "old_caucasian_male",
-  "short04",
-  "teeth_base"
+ "foglie": [
+  "originale"
  ],
  "frigorifero": [
-  "modelli originali"
+  "originale"
+ ],
+ "gatto": [
+  "sketchfab.com/3d-models/fc6e597a81ce4dc291dcca6a9e6888ba"
+ ],
+ "gufo": [
+  "sketchfab.com/3d-models/745c105544784b9a80bbec49cccd1580"
+ ],
+ "guglia": [
+  "originale"
+ ],
+ "iceberg": [
+  "originale"
+ ],
+ "impiegato": [
+  "MakeHuman"
  ],
  "invitata": [
-  "eyebrow010",
-  "eyelashes01",
-  "teeth_base",
-  "toigo_ballet_flats_with_bows",
-  "toigo_halter_dress_knee_length",
-  "toigo_inverted_bob",
-  "toigo_light_skin_with_natural_makeup"
+  "MakeHuman"
  ],
- "invitata_t": [
-  "eyebrow010",
-  "eyelashes01",
-  "teeth_base",
-  "toigo_ballet_flats_with_bows",
-  "toigo_halter_dress_knee_length",
-  "toigo_inverted_bob",
-  "toigo_light_skin_with_natural_makeup"
+ "komodo": [
+  "sketchfab.com/3d-models/fd320d76108d4cf2a87c863fae9454bd"
  ],
- "l_faldone": [
-  "polyhaven.com/a/binder_notebook"
+ "lastrone": [
+  "originale"
  ],
- "l_melagrana": [
-  "polyhaven.com/a/food_pomegranate_01"
+ "lucertola": [
+  "sketchfab.com/3d-models/2405fa5c4338474ebb646a21aaf81f2d"
  ],
- "l_pianta": [
-  "polyhaven.com/a/potted_plant_02"
+ "luna": [
+  "originale"
  ],
- "l_stivale": [
-  "polyhaven.com/a/rubber_boots"
+ "lupo": [
+  "sketchfab.com/3d-models/5d55506494e5460eaadf04370e07cd5c"
  ],
- "l_sturalavandini": [
-  "polyhaven.com/a/plunger"
+ "manta": [
+  "sketchfab.com/3d-models/3c017fe13dee4af1bc70e29d686dbef8"
  ],
- "l_sveglia": [
-  "polyhaven.com/a/alarm_clock_01"
- ],
- "l_torta": [
-  "polyhaven.com/a/strawberry_chocolate_cake"
- ],
- "l_valigia": [
-  "polyhaven.com/a/vintage_suitcase"
- ],
- "l_vaso": [
-  "polyhaven.com/a/ceramic_vase_01"
+ "masso": [
+  "polyhaven.com/a/boulder_01"
  ],
  "materasso": [
-  "modelli originali"
+  "originale"
  ],
- "misure": [
-  "modelli originali"
+ "megattera": [
+  "sketchfab.com/3d-models/f4912be9163a4f45b2480df8ccb8b2c6"
+ ],
+ "mucca": [
+  "sketchfab.com/3d-models/c5782e43dcf442718a25b49bed00f582"
+ ],
+ "muflone": [
+  "sketchfab.com/3d-models/d02aca356cfb4d5b9836b7c4663bd447"
  ],
  "nonna": [
-  "eyebrow012",
-  "eyelashes01",
-  "old_asian_female",
-  "rehmanpolanski_hair_bun_brown",
-  "spamrakuen_tbm_glasses_frames_01",
-  "teeth_base",
-  "toigo_fisherman_sweater",
-  "toigo_flats",
-  "toigo_long_full_skirt"
+  "MakeHuman"
  ],
- "nonna_t": [
-  "eyebrow012",
-  "eyelashes01",
-  "old_asian_female",
-  "rehmanpolanski_hair_bun_brown",
-  "spamrakuen_tbm_glasses_frames_01",
-  "teeth_base",
-  "toigo_fisherman_sweater",
-  "toigo_flats",
-  "toigo_long_full_skirt"
+ "oca": [
+  "sketchfab.com/3d-models/dc42ffc81c86480e9e7f7752fa134174"
+ ],
+ "orso": [
+  "sketchfab.com/3d-models/ce0d5eb86cf5459bb6bd20244cb44b27"
+ ],
+ "orso_polare": [
+  "sketchfab.com/3d-models/055bc4984e454927a7af7589400e1e6a"
  ],
  "pendola": [
   "polyhaven.com/a/cardboard_box_01",
@@ -286,16 +164,52 @@
   "polyhaven.com/a/vintage_suitcase"
  ],
  "pianoforte": [
-  "modelli originali"
+  "originale"
+ ],
+ "pinguino": [
+  "sketchfab.com/3d-models/2c079bc491fb4bb4942c0f87927f8d87"
+ ],
+ "pino": [
+  "polyhaven.com/a/fir_sapling_medium"
+ ],
+ "pipistrello": [
+  "sketchfab.com/3d-models/f72642a034744cf5966f29a85eba4d05"
+ ],
+ "polpo": [
+  "sketchfab.com/3d-models/ac85becda709471494d049ab346136f0"
+ ],
+ "radici": [
+  "polyhaven.com/a/root_cluster_01"
+ ],
+ "ramo": [
+  "polyhaven.com/a/dry_branches_medium_01"
+ ],
+ "rinoceronte": [
+  "sketchfab.com/3d-models/2345603eec5e4e54a293c39833684525"
+ ],
+ "roccia": [
+  "polyhaven.com/a/rock_face_02"
+ ],
+ "sasso": [
+  "originale"
+ ],
+ "satellite": [
+  "originale"
  ],
  "scala": [
   "polyhaven.com/a/ladder_sectioned_01"
  ],
- "scatola": [
-  "polyhaven.com/a/cardboard_box_01"
+ "scoglio": [
+  "polyhaven.com/a/namaqualand_boulder_05"
  ],
- "tappeto": [
-  "modelli originali"
+ "squalo": [
+  "sketchfab.com/3d-models/26553d5c257d47cdae217c269fb3da6c"
+ ],
+ "stalattite": [
+  "originale"
+ ],
+ "tartaruga": [
+  "sketchfab.com/3d-models/161e0529cd064993984fe5eee42105dc"
  ],
  "tavolata": [
   "polyhaven.com/a/brass_candleholders",
@@ -303,101 +217,31 @@
   "polyhaven.com/a/strawberry_chocolate_cake",
   "polyhaven.com/a/wine_bottles_01"
  ],
- "tavolo_a": [
+ "tavolo": [
   "polyhaven.com/a/painted_wooden_table"
  ],
- "tavolo_b": [
-  "polyhaven.com/a/dining_table"
+ "tigre": [
+  "sketchfab.com/3d-models/fc2c7fd74dd04e39935803b884c77258"
  ],
- "tavolo_c": [
-  "polyhaven.com/a/metal_office_desk"
- ],
- "telefono": [
-  "modelli originali"
- ],
- "transenna": [
-  "modelli originali"
+ "tonno": [
+  "sketchfab.com/3d-models/c5fad940863f47f784d792ca95e16b42"
  ],
  "traslocatore": [
-  "afro01",
-  "eyebrow009",
-  "eyelashes01",
-  "male_worksuit01",
-  "middleage_african_male",
-  "teeth_base",
-  "toigo_ankle_boots_male"
+  "MakeHuman"
  ],
- "traslocatore_t": [
-  "afro01",
-  "eyebrow009",
-  "eyelashes01",
-  "male_worksuit01",
-  "middleage_african_male",
-  "teeth_base",
-  "toigo_ankle_boots_male"
+ "tricheco": [
+  "sketchfab.com/3d-models/e9e3875224864854b69c14c6efb0a4a4"
  ],
- "traslocatrice": [
-  "elvs_unkempt_french_braid",
-  "eyebrow007",
-  "eyelashes01",
-  "female_casualsuit01",
-  "shoes02",
-  "teeth_base",
-  "toigo_light_skin_female_ginger"
+ "tronco": [
+  "polyhaven.com/a/dead_tree_trunk"
  ],
- "traslocatrice_t": [
-  "elvs_unkempt_french_braid",
-  "eyebrow007",
-  "eyelashes01",
-  "female_casualsuit01",
-  "shoes02",
-  "teeth_base",
-  "toigo_light_skin_female_ginger"
- ],
- "tubo": [
-  "modelli originali"
- ],
- "vassoio": [
-  "modelli originali"
+ "valigia": [
+  "polyhaven.com/a/vintage_suitcase"
  ],
  "zia": [
-  "eyebrow004",
-  "eyelashes01",
-  "old_caucasian_female",
-  "spamrakuen_sagerfrogs_glasses_04",
-  "teeth_base",
-  "toigo_camisole_dress_with_full_skirt",
-  "toigo_curled_under_bob",
-  "toigo_flats"
+  "MakeHuman"
  ],
- "zia_t": [
-  "eyebrow004",
-  "eyelashes01",
-  "old_caucasian_female",
-  "spamrakuen_sagerfrogs_glasses_04",
-  "teeth_base",
-  "toigo_camisole_dress_with_full_skirt",
-  "toigo_curled_under_bob",
-  "toigo_flats"
- ],
- "zio": [
-  "eyebrow008",
-  "eyelashes01",
-  "old_caucasian_male",
-  "rehmanpolanski_moustache_viking",
-  "shoes01",
-  "short04",
-  "teeth_base",
-  "toigo_male_double-breasted_suit"
- ],
- "zio_t": [
-  "eyebrow008",
-  "eyelashes01",
-  "old_caucasian_male",
-  "rehmanpolanski_moustache_viking",
-  "shoes01",
-  "short04",
-  "teeth_base",
-  "toigo_male_double-breasted_suit"
+ "zolla": [
+  "originale"
  ]
 }
