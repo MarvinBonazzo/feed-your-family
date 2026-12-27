@@ -130,7 +130,11 @@ def da(nome, w=None, d=None, h=None, rot=0, pos=(0, 0, 0), k=None, tieni=None, f
 def pianoforte():
     L, ot, av, fe, ro = lacca(), vernice('ottone', (.62, .43, .16), (.4, .3, .15), .2, .28, .3), nodi('avorio', (.86, .83, .74), .22)[0], lacca('nero', (.02, .02, .02)), stoffa('feltro', (.35, .02, .03), 300, .2)
     W = 1.5; pp = [(-.74, .03), (.74, .03), (.75, .42), (.74, .7)] + [(.42 + .3 * math.cos(t) ** 1.0 - .1 * t, .72 + .62 * math.sin(t * .98)) for t in [i * .19 for i in range(1, 7)]] + [(-.02, 1.52), (-.25, 1.6), (-.52, 1.6), (-.7, 1.5), (-.75, 1.3)]
-    o = [estrudi(pp, .66, .98, L, .015), estrudi([(x * .96, .05 + (y - .03) * .97) for x, y in pp], .955, .985, vernice('ghisa', (.55, .4, .14), (.3, .22, .1), .15, .35, .4), .004)]
+    o = [estrudi(pp, .66, .98, L, .015), estrudi([(x * .96, .05 + (y - .03) * .97) for x, y in pp], .955, .985, nodi('fondo', (.05, .035, .025), .7)[0], .004)]
+    gh, ac = vernice('ghisa', (.42, .27, .07), (.2, .13, .05), .15, .35, .35), acciaio('corde', (.62, .56, .46)); dentro = lambda x: 1.5 - max(0, x + .1) * 1.05
+    o += [scatola(0, .5, .984, 1.36, .07, .02, gh, .006)] + [cil((x, .5, .992), (x - .06, dentro(x) - .1, .992), .016, gh) for x in (-.66, -.36, -.06, .24, .52)]
+    for i in range(44): x = -.64 + i * 1.24 / 43; o.append(cil((x, .47, 1.0), (x - .06, max(.62, dentro(x) - .12), 1.0), .0032, ac))
+    o += [scatola(-.64 + i * 1.24 / 21, .585, 1.002, .04, .035, .022, fe, .003, 1) for i in range(22)]
     co = estrudi([(x * 1.01, y) for x, y in pp if y > .28] + [(-.755, .3), (.755, .3)][:0], 0, .022, L, .006); co.data.transform(Matrix.Translation((-.75, 0, .985)) @ Matrix.Rotation(math.radians(-34), 4, 'Y') @ Matrix.Translation((.75, 0, 0))); o.append(co)
     o.append(cil((.62, .75, .97), (.36, .78, 1.62), .012, L)); o += [scatola(0, -.02, .64, 1.48, .2, .08, L, .012), scatola(-.72, -.02, .72, .05, .2, .1, L, .02), scatola(.72, -.02, .72, .05, .2, .1, L, .02), scatola(0, .1, .74, 1.4, .03, .2, L, .006), scatola(0, -.035, .725, 1.38, .006, .012, ro, 0)]
     n = 36
@@ -244,11 +248,11 @@ def scala():
     for x in a: x.data.transform(Matrix.Translation(-c)); y = x.copy(); y.data = x.data.copy(); col.objects.link(y); a2.append(y); x.data.transform(Matrix.Translation((-L * .43, 0, .02))); y.data.transform(Matrix.Translation((L * .43, .05, -.02)))
     return a + a2, 1024, 5000
 def vassoio():
-    m, v = acciaio('argento', (.72, .72, .7)), nodi('bollicine', (.82, .62, .28), .08)[0]; b = nodi('vetro', (.8, .84, .84), .05)[0]; o = [tornio([(0, .0), (.19, .0), (.205, .012), (.212, .014), (.205, .018), (.188, .006), (0, .005)], m, 40)]
-    for x, y in ((-.07, .05), (.08, .06), (0, -.07), (.1, -.05), (-.11, -.05)): o += [tornio([(0, 0), (.028, .001), (.029, .004), (.004, .01), (.0035, .075), (.018, .09), (.024, .13), (.022, .175), (.0215, .175), (.022, .13), (0, .092)], b, 14, None, (x, y, .006)), tornio([(0, .094), (.017, .096), (.021, .13), (.021, .15), (0, .15)], v, 12, None, (x, y, .006))]
+    m, v = acciaio('argento', (.72, .72, .7)), nodi('bollicine', (.82, .62, .28), .08)[0]; b = nodi('vetro', (.66, .7, .7), .05)[0]; o = [tornio([(0, .0), (.19, .0), (.205, .012), (.212, .014), (.205, .018), (.188, .006), (0, .005)], m, 40)]
+    for x, y in ((-.07, .05), (.08, .06), (0, -.07), (.1, -.05), (-.11, -.05)): o += [tornio([(0, 0), (.028, .001), (.029, .004), (.004, .01), (.0035, .075), (.012, .084)], b, 14, None, (x, y, .006)), tornio([(.012, .084), (.018, .09), (.024, .13), (.0235, .15), (0, .15)], v, 14, None, (x, y, .006)), tornio([(.0235, .15), (.022, .178), (.0212, .178), (.0225, .151)], b, 14, None, (x, y, .006))]
     return o, 512, 1800
 def telefono(): n, s = nodi('scocca', (.03, .03, .035), .25)[0], nodi('schermo', (.45, .62, .8), .08)[0]; return [scatola(0, 0, 0, .074, .008, .152, n, .008, 3), scatola(0, -.0042, .006, .066, .001, .14, s, 0)], 256, 200
-def calice(): return [tornio([(0, 0), (.032, .001), (.034, .004), (.005, .012), (.004, .09), (.02, .105), (.027, .15), (.024, .21), (.0235, .21), (.026, .15), (0, .108)], nodi('vetro', (.85, .88, .88), .05)[0], 16), tornio([(0, .11), (.019, .112), (.0245, .15), (.0235, .18), (0, .18)], nodi('bollicine', (.85, .63, .28), .08)[0], 14)], 256, 500
+def calice(): return [tornio([(0, 0), (.032, .001), (.034, .004), (.005, .012), (.004, .09), (.013, .099)], nodi('vetro', (.66, .7, .7), .05)[0], 16), tornio([(.013, .099), (.02, .105), (.027, .15), (.0258, .178), (0, .178)], nodi('bollicine', (.85, .6, .22), .08)[0], 18), tornio([(.0258, .178), (.024, .212), (.0232, .212), (.025, .179)], nodi('orlo', (.74, .78, .78), .05)[0], 18)], 256, 500
 D = lambda *a, **k: (lambda: (da(*a, **k), 1024, 6000))
 COSE = dict(pianoforte=pianoforte, betoniera=betoniera, frigorifero=frigorifero, transenna=transenna, materasso=materasso, tavolata=tavolata, cassa_a=cassa_a, cassa_b=cassa_b, pendola=pendola, tappeto=tappeto, tubo=tubazione, scala=scala, vassoio=vassoio, telefono=telefono, calice=calice,
     tavolo_a=D('painted_wooden_table', w=1.56, d=.98, h=.78), tavolo_b=D('dining_table', w=1.56, d=.98, h=.78), tavolo_c=D('metal_office_desk', w=1.56, d=.92, h=.78), divano_a=D('Sofa_01', w=1.6, d=.86, h=.86, rot=0), divano_b=D('sofa_02', w=1.62, d=.9, h=.8), divano_c=D('painted_wooden_sofa', w=1.62, d=.86, h=.92), divano_d=D('sofa_03', w=1.66, d=.95, h=.82),

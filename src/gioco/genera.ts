@@ -25,6 +25,8 @@ export const LEZIONE = 1000;
 export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
   const caso = new Caso(seme), velocita = velocitaDi(l), durezza = durezzaDi(l), aperte = aperteDi(l);
   const ostacoli: Ostacolo[] = [], vestiti: { corsia: number; m: number }[] = [];
+  /** corsie da cui può passare la via sicura: aperte lì, e già aperte da quando bisogna mettersi in posizione */
+  const passabili = (y: number): readonly [number, number] => { const [a, b] = aperte(y), [a0, b0] = aperte(y - velocita(y) * 0.75); return [Math.max(a, a0), Math.min(b, b0)]; };
   const roba = Object.entries(l.roba) as [TipoId, number][];
   const diClasse = (...c: Classe[]): [TipoId, number][] => roba.filter(([t]) => c.includes(TIPI[t].classe));
   const SOPRA = diClasse('sopra'), SOTTO = diClasse('sotto'), MURI = diClasse('muro'), GENTE = diClasse('persona'), LANCI = diClasse('lancio');
@@ -68,8 +70,8 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
     const passo = misto(0.98, 0.58, d);
     // di quante corsie ci si può spostare in questo tempo, con un attimo per capirlo
     const lontano = Math.max(1, Math.min(2, Math.floor((passo - 0.24) / 0.2)));
-    const scelte = [...tutte].filter((c) => Math.abs(c - p) <= lontano), q = caso.pesato(scelte, (c) => (c === p ? misto(1.6, 0.9, d) : 1.5));
-    let fine = m, ripresa = 0;
+    const [pa, pb] = passabili(m), scelte = [...tutte].filter((c) => c >= pa && c <= pb && Math.abs(c - p) <= lontano), q = caso.pesato(scelte, (c) => (c === p ? misto(1.6, 0.9, d) : 1.5));
+    let fine = m, ripresa = 0, arrivo = q;
     const modulo = d > 0.12 && caso.si(0.16) ? caso.uno(['trampolino', 'autostrada', 'corridoio', 'doppio'] as const) : '';
     if (modulo === 'trampolino' && SOPRA.some(([t]) => TIPI[t].modo === 'rimbalza')) {
       // si rimbalza, e chi arriva dopo passa sotto ai piedi: oppure ci si salta sopra
@@ -91,9 +93,11 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
       // tre file strette fra due muri, con una sola cosa da fare per fila
       for (let i = 0; i < 3; i++) {
         const y = m + i * v * misto(1.15, 0.86, d), t = i === 1 && SOTTO.length ? scegli(SOTTO) : scegli(SOPRA.filter(([x]) => TIPI[x].modo === 'scavalca'));
-        const n = corsieDi({ tipo: t } as Ostacolo), da = Math.max(a, Math.min(b - n + 1, q));
+        // le corsie possono aprirsi o chiudersi a metà del corridoio: contano quelle aperte alla fila, non all'inizio
+        const [a1, b1] = aperte(y), [a2, b2] = passabili(y), via = Math.max(a2, Math.min(b2, arrivo)), n = corsieDi({ tipo: t } as Ostacolo), da = Math.max(a1, Math.min(b1 - n + 1, via));
         fine = metti(t, da, y);
-        for (let c = a; c <= b; c++) if ((c < da || c >= da + n) && caso.si(0.85)) metti(scegli(MURI), c, y + 0.1);
+        for (let c = a1; c <= b1; c++) if ((c < da || c >= da + n) && caso.si(0.85)) metti(scegli(MURI), c, y + 0.1);
+        arrivo = via;
       }
       ripresa = 0.34;
     } else if (modulo === 'doppio' && SOTTO.length) {
@@ -128,7 +132,7 @@ export function genera(l: Livello, seme: number, fino = l.lungo): Percorso {
       vestiti.push({ corsia: c, m: m - v * 0.42 });
       ultimoVestito = m;
     }
-    p = q;
+    p = arrivo;
     daRespiro++;
     const respiro = daRespiro > 7 && caso.si(0.3);
     if (respiro) daRespiro = 0;

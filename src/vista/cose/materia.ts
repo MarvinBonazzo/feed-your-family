@@ -1,7 +1,7 @@
 /** Luce e materiali delle cose vere. Il mondo attorno è carta bianca: la luce è quella di uno studio fotografico, morbida e con un lato scuro. */
 import * as THREE from 'three/webgpu';
 import * as TSL from 'three/tsl';
-const { agxToneMapping, cameraPosition, color, float, fog, length, mix, normalView, positionViewDirection, positionWorld, smoothstep, texture, uniform, vec3, vec4, dot, clamp, pow, cameraViewMatrix, saturation, uv } = TSL as any;
+const { agxToneMapping, bumpMap, cameraPosition, color, float, fog, length, mix, normalView, normalWorld, positionViewDirection, positionWorld, smoothstep, texture, uniform, vec3, vec4, dot, clamp, pow, cameraViewMatrix, saturation, uv } = TSL as any;
 
 /** direzione del sole, uguale per tutti */
 export const VERSO_SOLE = new THREE.Vector3(-0.72, 0.66, 0.34).normalize();
@@ -71,7 +71,14 @@ export function materialePersona(t: { colore: THREE.Texture; rilievo?: THREE.Tex
   return m;
 }
 export function materialeCapelli(t: THREE.Texture, campioni: number): THREE.MeshStandardNodeMaterial {
-  const m = vero(new THREE.MeshStandardNodeMaterial({ map: t, roughness: 0.46, side: THREE.DoubleSide, alphaTest: 0.42 }));
+  const m = vero(new THREE.MeshStandardNodeMaterial({ map: t, side: THREE.DoubleSide, alphaTest: 0.42 }));
+  // ciocche, non plastica: il chiaroscuro del disegno si rafforza, il riflesso si spezza lungo i capelli e sotto resta buio
+  const c = texture(t, uv()) as any, media = (texture(t, uv()) as any).level(4.5), lume = vec3(0.3, 0.59, 0.11), ciocca = clamp(dot(c.rgb, lume).add(0.012).div(dot(media.rgb, lume).add(0.012)), 0.3, 1.9) as any;
+  const giu = smoothstep(-0.7, 0.75, (normalWorld as any).y) as any;
+  m.colorNode = vec4(c.rgb.mul(pow(ciocca, 0.9)).mul((mix as any)(0.5, 1, giu)), c.a);
+  m.roughnessNode = clamp(float(1.04).sub(ciocca.mul(0.26)), 0.6, 0.98) as any;
+  m.normalNode = (bumpMap as any)(c.r, float(0.5));
+  m.aoNode = (mix as any)(0.45, 1, giu.mul(clamp(ciocca, 0.4, 1)));
   m.alphaToCoverage = campioni > 0;
   return m;
 }

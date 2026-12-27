@@ -90,6 +90,84 @@ via = set(via); vic = [[] for _ in corpo.data.vertices]
 for e in corpo.data.edges: a, b = e.vertices; vic[a].append(b); vic[b].append(a)
 for _ in range(3): via = {i for i in via if all(j in via for j in vic[i])}
 bm = bmesh.new(); bm.from_mesh(corpo.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in via], context='VERTS'); bm.to_mesh(corpo.data); bm.free(); print('CORPO COPERTO', len(via))
+# ------------------------------------------------------------ giacche e maglie: orlo dritto, staccato dai pantaloni, che non segue una gamba sola
+def isole(o):
+    v = [-1] * len(o.data.vertices); vic = [[] for _ in v]; n = 0
+    for e in o.data.edges: a, b = e.vertices; vic[a].append(b); vic[b].append(a)
+    for i in range(len(v)):
+        if v[i] >= 0: continue
+        pila = [i]; v[i] = n
+        while pila:
+            for j in vic[pila.pop()]:
+                if v[j] < 0: v[j] = n; pila.append(j)
+        n += 1
+    return np.array(v), n
+def blocchi(o): return [o.data.vertices] if not o.data.shape_keys else [k.data for k in o.data.shape_keys.key_blocks]
+if R.get('orlo'):
+    sopra_n, sotto_n, gonfio, segue, margine, dentro, fondo = R['orlo']; so = next(o for o in pezzi if sopra_n in fonte(o)); st = next(o for o in pezzi if sotto_n in fonte(o))
+    P = np.array([v.co for v in so.data.vertices]); isola, n = isole(so); scelte = []
+    for i in range(n):
+        q = P[isola == i]; largo = q[:, 0].max() - q[:, 0].min(); print('ISOLA', i, len(q), 'z', round(q[:, 2].min() / ALTO, 3), round(q[:, 2].max() / ALTO, 3), 'largo', round(largo, 2))
+        # la giacca: parte dalle spalle e finisce ai fianchi
+        if q[:, 2].max() > ALTO * .74 and ALTO * .4 < q[:, 2].min() < ALTO * .62 and largo > .3: scelte.append(i)
+    # bottoni e taschini si spostano insieme alla stoffa
+    for i in range(n):
+        q = P[isola == i]
+        if len(q) < 400 and ALTO * .5 < q[:, 2].min() and q[:, 2].max() < ALTO * .72: scelte.append(i)
+    giacca = np.isin(isola, scelte); busto = giacca & (np.abs(P[:, 0]) < ALTO * .15)
+    # quanto scende l'orlo, giro giro: si raddrizza sulla sua altezza piu' comune
+    ang = np.arctan2(P[:, 0], -(P[:, 1] - P[busto][:, 1].mean())); basso = {}
+    for k in range(-18, 18): z = P[busto & (np.floor(ang / np.pi * 18) == k)][:, 2]; basso[k] = z.min() if len(z) else np.nan
+    orli = np.array([basso[k] for k in range(-18, 18)]); orlo = float(np.nanmedian(orli)); print('ORLO', round(orlo, 3), 'da', round(float(np.nanmin(orli)), 3), 'a', round(float(np.nanmax(orli)), 3))
+    orli = np.where(np.isnan(orli), orlo, orli); fascia = .2; nuovi = P.copy()
+    for i in np.where(busto)[0]:
+        t = (ang[i] / np.pi * 18 + 18 - .5) % 36; a = int(t); b0 = orli[a] * (1 - t + a) + orli[(a + 1) % 36] * (t - a); su = orlo + fascia; z = P[i][2]
+        if z >= su: continue
+        k = (su - z) / max(1e-4, su - b0); nuovi[i][2] = su - min(1.05, k) * fascia
+        # verso l'orlo la stoffa si stacca dal corpo
+        f = min(1, max(0, k)) ** 1.5 * gonfio; d = np.array([P[i][0], P[i][1] - P[busto][:, 1].mean()]); d /= max(1e-4, np.linalg.norm(d)); nuovi[i][:2] += d * f
+    D = nuovi - P
+    for b in blocchi(so):
+        for i in np.where(np.abs(D).sum(1) > 0)[0]: b[i].co = Vector(b[i].co) + Vector(D[i])
+    so.data.update()
+    # l'orlo segue in parte le due cosce, passando dolcemente dall'una all'altra: mai una gamba sola
+    g = {n: so.vertex_groups.get(n) or so.vertex_groups.new(name=n) for n in ('pelvis', 'thigh_l', 'thigh_r')}
+    for i in np.where(busto)[0]:
+        a = min(1, max(0, (orlo + fascia - nuovi[i][2]) / fascia)); a = a * a * (3 - 2 * a)
+        if a <= 0: continue
+        s = min(1, max(0, .5 + nuovi[i][0] / .26)); s = s * s * (3 - 2 * s)
+        for q, w in [(q.group, q.weight) for q in so.data.vertices[int(i)].groups]: so.vertex_groups[q].add([int(i)], w * (1 - a), 'REPLACE')
+        for n, w in (('pelvis', 1 - segue), ('thigh_l', segue * s), ('thigh_r', segue * (1 - s))): g[n].add([int(i)], w * a, 'ADD')
+    # quello che sta sotto alla giacca non si vede e non deve spuntare
+    fa = [tuple(p.vertices) for p in so.data.polygons if all(giacca[i] for i in p.vertices)]; albero = BVHTree.FromPolygons([Vector(c) for c in nuovi], fa); st.data.update(); via = []
+    for v in st.data.vertices:
+        if (st is so and giacca[v.index]) or v.co.z < orlo + margine or abs(v.co.x) > ALTO * .14: continue
+        n = Vector((v.co.x, v.co.y - float(P[busto][:, 1].mean()), 0)).normalized()
+        if v.co.z < ALTO * .62 and albero.ray_cast(v.co - n * fondo, n, .15 + fondo)[0] is not None: via.append(v.index)
+    bm = bmesh.new(); bm.from_mesh(st.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in via], context='VERTS'); bm.to_mesh(st.data); bm.free(); print('SOTTO ALLA GIACCA', len(via))
+    # il resto dei pantaloni, vicino all'orlo, rientra un po'
+    cy = float(P[busto][:, 1].mean()); lati = isole(st)[0] if st is so else None; Q = [v.co.copy() for v in st.data.vertices]; larghe = {i for i in set(lati.tolist()) if min(Q[j].z for j in np.where(lati == i)[0]) < ALTO * .2} if st is so else None
+    for i, c in enumerate(Q):
+        if (st is so and lati[i] not in larghe) or not orlo - .05 < c.z < orlo + .2 or abs(c.x) > ALTO * .14: continue
+        k = min(1, (c.z - orlo + .05) / .06) * dentro; d = Vector((c.x, c.y - cy, 0)).normalized() * k
+        for b in blocchi(st): b[i].co = Vector(b[i].co) - d
+    # vicino all'orlo le due stoffe si muovono insieme: i pantaloni prendono il movimento del punto di giacca piu' vicino
+    from mathutils.kdtree import KDTree
+    lati2, gi = (isole(so) if st is so else (None, 0)); buoni = [v.index for v in so.data.vertices if v.co.z < orlo + fascia and abs(v.co.x) < ALTO * .16 and (st is not so or lati2[v.index] not in larghe)]
+    kd = KDTree(len(buoni)); [kd.insert(so.data.vertices[i].co, i) for i in buoni]; kd.balance(); nomi = {x.index: x.name for x in so.vertex_groups}; piani = []
+    for v in st.data.vertices:
+        if (st is so and lati2[v.index] not in larghe) or v.co.z < orlo - .11 or abs(v.co.x) > ALTO * .14: continue
+        b = min(1, (v.co.z - orlo + .11) / .11); b = b * b * (3 - 2 * b); w = {}
+        for _, j, dist in kd.find_n(v.co, 4):
+            for q in so.data.vertices[j].groups: w[nomi[q.group]] = w.get(nomi[q.group], 0) + q.weight / (dist + .01)
+        piani.append((v.index, b, w, [(q.group, q.weight) for q in v.groups]))
+    for i, b, w, vecchi in piani:
+        for q, p in vecchi: st.vertex_groups[q].add([i], p * (1 - b), 'REPLACE')
+        tot = sum(w.values()) or 1
+        for nome_g, p in w.items(): (st.vertex_groups.get(nome_g) or st.vertex_groups.new(name=nome_g)).add([i], p / tot * b, 'ADD')
+    print('INSIEME', len(piani))
+    # sotto a giacca e pantaloni il corpo non serve: tolto dalle caviglie al petto
+    bm = bmesh.new(); bm.from_mesh(corpo.data); via = [v for v in bm.verts if ALTO * .16 < v.co.z < ALTO * .68 and abs(v.co.x) < ALTO * .13]; print('CORPO SOTTO', len(via)); bmesh.ops.delete(bm, geom=via, context='VERTS'); bm.to_mesh(corpo.data); bm.free()
 if R.get('liscia'):
     # le maglie aderenti non devono segnare il corpo: sul petto la stoffa si tende liscia
     for o in pezzi:

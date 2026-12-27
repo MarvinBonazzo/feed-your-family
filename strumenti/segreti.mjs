@@ -1,5 +1,6 @@
 /** Cerca password, chiavi e dati personali nei file del repository e in tutta la sua cronologia. Uso: node strumenti/segreti.mjs */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 30 });
 const REGOLE = [
   ['chiave privata', /-----BEGIN [A-Z ]*PRIVATE KEY/], ['token GitHub', /\bgh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}/], ['chiave Amazon', /\bAKIA[0-9A-Z]{16}\b/], ['chiave Google', /\bAIza[0-9A-Za-z_-]{35}\b/],
@@ -15,10 +16,12 @@ export function controlla() {
   trovati.clear();
   // ogni versione di ogni file mai salvato, anche se poi tolto
   const oggetti = git('rev-list', '--objects', '--all').split('\n').filter((r) => r.includes(' ')).map((r) => [r.slice(0, 40), r.slice(41)]);
+  // solo i file: una cartella che si chiama .github non si può leggere come testo
+  const tipi = new Map(execFileSync('git', ['cat-file', '--batch-check=%(objectname) %(objecttype)'], { input: oggetti.map(([id]) => id).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1 << 30 }).split('\n').map((r) => r.split(' ')));
   for (const [, f] of oggetti) if (FILE.test(f)) trovati.add(`file da non pubblicare: ${f}`);
-  const testi = oggetti.filter(([, f]) => /\.(ts|js|mjs|cjs|json|md|html|css|py|sh|bat|ps1|yml|yaml|txt|svg|webmanifest|toml)$|(^|\/)\.git\w+$/.test(f) && !/package-lock\.json$/.test(f));
+  const testi = oggetti.filter(([id, f]) => tipi.get(id) === 'blob' && /\.(ts|js|mjs|cjs|json|md|html|css|py|sh|bat|ps1|yml|yaml|txt|svg|webmanifest|toml)$|(^|\/)\.git\w+$/.test(f) && !/package-lock\.json$/.test(f));
   for (const [id, f] of testi) guarda(f, git('cat-file', 'blob', id));
-  for (const f of git('ls-files', '-m', '-o', '--exclude-standard').split('\n').filter((x) => /\.(ts|mjs|json|md|html|css|py|sh|bat|ps1|yml)$/.test(x))) { try { guarda(f, execFileSync('git', ['show', `:${f}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })); } catch { /* non ancora nel repository */ } }
+  for (const f of git('ls-files', '-m', '-o', '--exclude-standard').split('\n').filter((x) => /\.(ts|mjs|json|md|html|css|py|sh|bat|ps1|yml)$/.test(x))) { try { guarda(f, readFileSync(f, 'utf8')); } catch { /* tolto dal disco */ } }
   for (const r of git('log', '--all', '--format=%an|%ae|%cn|%ce').split('\n').filter(Boolean)) { const [, ae, , ce] = r.split('|'); for (const e of [ae, ce]) if (!LECITA.test(e)) trovati.add('un commit porta un indirizzo di posta che non è quello noreply'); }
   guarda('i messaggi dei commit', git('log', '--all', '--format=%B'));
   return { oggetti: testi.length, trovati: [...trovati] };
