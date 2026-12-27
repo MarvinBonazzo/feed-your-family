@@ -182,7 +182,7 @@ export class Regia {
   private nudo(dt: number, ora: (x: number) => boolean): void {
     const { E, t, eroe } = this, a = this.occhio.camera.aspect;
     eroe.visibile = true;
-    // frena, si volta verso di noi, capisce, si copre, se ne va di lato
+    // frena, si volta verso di noi, capisce, si copre, cerca un angolo dove sparire e non lo trova
     if (t < 0.7) {
       const u = 1 - (1 - t / 0.7) ** 2;
       E.z = this.da.z - 3.6 * u;
@@ -198,9 +198,9 @@ export class Regia {
       eroe.faccia = t < 1.25 ? { occhi: 'aperti', bocca: 0, ciglia: 0 } : { occhi: 'spalancati', bocca: 0.9, ciglia: 0.9 };
     } else {
       // passettini laterali, dignitosissimi
-      const lato = this.x0 > 0 ? 1 : -1, k = tra(t, 2.5, 3), q = Math.sin(t * 17);
-      E.x += lato * dt * 1.15 * k * (t > 7 ? 0 : 1);
-      tmp.copia(VERGOGNA).metti('cosciaS', -0.1 - 0.16 * q, -0.95, -0.24).metti('cosciaD', 0.1 - 0.16 * q, -0.95, -0.24).metti('guarda', lato * -0.3, 0, -0.95);
+      const via = Math.cos((t - 2.5) * 0.9 + 0.2) * (this.x0 > 0 ? 1 : -1), forza = Math.min(1, Math.abs(via) * 1.8), q = Math.sin(t * 17) * forza;
+      E.x += via * dt * 0.62 * tra(t, 2.5, 3);
+      tmp.copia(VERGOGNA).metti('cosciaS', -0.1 - 0.16 * q, -0.95, -0.24).metti('cosciaD', 0.1 - 0.16 * q, -0.95, -0.24).metti('guarda', Math.sin(t * 1.3) * 0.4, 0, -0.95);
       E.passo(tmp, dt, 14);
       eroe.faccia = { occhi: 'spalancati', bocca: 0.25, ciglia: 1 };
     }

@@ -11,4 +11,4 @@ export function parla(l: Lingua): void { L = l; document.documentElement.lang = 
 export const linguaDelBrowser = (): Lingua => ((navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase().startsWith('it') ? 'it' : 'en');
 /** mette i valori al posto di {x} */
 export const con = (s: string, v: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
-export const numero = (n: number): string => Math.round(n).toLocaleString(L === 'it' ? 'it-IT' : 'en-GB');
+export const numero = (n: number): string => Math.round(n).toLocaleString(L === 'it' ? 'it-IT' : 'en-GB', { useGrouping: 'always' });

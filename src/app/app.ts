@@ -91,6 +91,11 @@ export class App implements Palcoscenico {
     addEventListener('pointerdown', () => suono.sveglia(), { capture: true });
     addEventListener('keydown', () => suono.sveglia(), { capture: true });
     addEventListener('popstate', () => { this.guardia = false; if (this.stato === 'corsa') this.pausa(); else if (this.schermi.dove !== 'menu') { if (!this.schermi.indietro()) this.alMenu(); } if (this.schermi.dove !== 'menu') this.proteggi(); });
+    // nel camerino si gira col dito
+    let mx = 0;
+    window.addEventListener('pointerdown', (e) => { const v = this.vetrina; if (!v || this.schermi.dove !== 'armadio' || (e.target as HTMLElement).closest('.armadio, button')) return; v.tenuto = true; mx = e.clientX; });
+    window.addEventListener('pointermove', (e) => { const v = this.vetrina; if (!v?.tenuto) return; v.mano += (e.clientX - mx) * 0.012; mx = e.clientX; });
+    for (const n of ['pointerup', 'pointercancel'] as const) addEventListener(n, () => { if (this.vetrina) this.vetrina.tenuto = false; });
     if (this.q.has('fps')) this.hud.misura('…');
     await this.palcoMenu(Schermi.tocca());
     // il primo livello si scarica mentre si sceglie
@@ -283,7 +288,7 @@ export class App implements Palcoscenico {
     const a = this.amata, v = this.vista!;
     if (!a) return;
     // resta sempre un po' più avanti: aspetta se ci si attarda, allunga se ci si avvicina
-    const gap = a.s - p.s, meta = 30 + Math.min(12, p.s / 200);
+    const gap = a.s - p.s, meta = 24 + Math.min(12, p.s / 200);
     if (a.corsa.s < this.amataFino - 4) { let resto = Math.min(gap < 0 ? 0.6 : 0.1, dt * p.lento * Math.max(0.35, Math.min(gap < meta - 8 ? 3 : 1.6, 1 + (meta - gap) * 0.07))); while (resto > 0) { a.avanza(Math.min(resto, 1 / 30)); resto -= 1 / 30; } }
     if (this.amataFino - a.corsa.s < 260 && !this.chiede && this.guida) { this.chiede = true; this.guida.postMessage({ ancora: true }); const f = this.amataFino, w = this.guida, t0 = setInterval(() => { if (this.amataFino !== f || this.guida !== w) { this.chiede = false; clearInterval(t0); } }, 200); }
     v.davanti = gap > 6 ? { corsa: a.corsa, x: a.x, y: a.y, s: a.s } : null;

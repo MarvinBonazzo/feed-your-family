@@ -192,7 +192,7 @@ export class Schermi {
     const T = t(), fatte = COMBO.filter((c) => dati.combo[c.id]).length;
     this.metti('combo', torna, el('div', { c: 'pieno' }, this.testata(T.combo, torna, el('span', { c: 'soldi' }, con(T.scoperte, { a: fatte, b: COMBO.length }))), el('div', { c: 'scorre' }, el('div', { c: 'elenco' }, ...COMBO.map((c) => {
       const n = dati.combo[c.id] ?? 0;
-      return el('div', { c: `combo ${n ? 'fatta' : ''}` }, el('b', {}, n ? T.nomi[c.id] : '? ? ?'), el('div', { c: 'mm' }, c.mosse.map((m: Mossa) => T.mosse[m]).join(' → ')), el('div', { c: 'mm' }, n ? `+${numero(c.punti)} · ${con(T.volte, { n })}` : T.segreta));
+      return el('div', { c: `combo ${n ? 'fatta' : ''}` }, el('b', {}, n ? T.nomi[c.id] : '? ? ?'), el('div', { c: 'mm' }, c.mosse.map((m: Mossa) => T.mosse[m]).join(' → ')), el('div', { c: 'mm' }, n ? `+${numero(c.punti)} · ${n === 1 ? T.unaVolta : con(T.volte, { n })}` : T.segreta));
     })))));
   }
   // ---------------------------------------------------------------- impostazioni
@@ -254,7 +254,7 @@ export class Schermi {
     this.metti('fine', null, el('div', { c: `fine foglio ${nuova ? '' : 'ferma'}` }, el('h2', {}, vince ? T.bacio : T.nudo), punti, r.nuovo ? el('div', {}, el('span', { c: 'evidenzia grosso' }, T.nuovoRecord)) : null,
       el('dl', {}, el('dt', {}, T.comboMax), el('dd', {}, e.combo), ...(vince ? [el('dt', {}, T.vestiti), el('dd', {}, `${e.vestiti}/${CAPI.length}`)] : [el('dt', {}, T.distanza), el('dd', {}, `${numero(e.metri)} ${T.metri}`)]), el('dt', {}, T.alPortafoglio), el('dd', { c: 'soldi', style: 'justify-content:end' }, monetina(), numero(dati.saldo))),
       r.sblocca ? el('div', {}, el('span', { c: 'evidenzia' }, con(T.sbloccato, { x: T.corsa[r.sblocca] }))) : null,
-      r.combo.length ? el('div', { c: 'piccolo' }, `${T.comboNuove}: ${r.combo.map((c) => T.nomi[c]).join(', ')}`) : null,
+      r.combo.length ? el('div', { c: 'piccolo nuove' }, `${T.comboNuove}: ${r.combo.map((c) => T.nomi[c]).join(', ')}`) : null,
       r.carica ? f : r.detto ? this.caricato(r) : null,
       el('div', { c: 'bott' }, dopo, riprova, bottone(T.menuC, () => this.p.alMenu())), el('div', { c: 'riga' }, bottone(T.classifica, () => void this.classifica(r.corsa, () => this.fine()), 'tenue'), bottone(T.negozio, () => this.p.alMenu('armadio'), 'tenue'), cond)));
     if (nuova) { const da = performance.now(), T0 = 900, conta = (): void => { if (!punti.isConnected) return; const u = Math.min(1, (performance.now() - da) / T0); punti.textContent = numero(e.punti * (1 - (1 - u) ** 3)); if (u < 1) requestAnimationFrame(conta); }; conta(); }

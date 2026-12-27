@@ -45,6 +45,8 @@ export class Vetrina {
   private gira = 0;
   /** giro dato col dito */
   mano = 0;
+  /** il dito lo sta tenendo: smette di girare da solo */
+  tenuto = false;
   private sp = { x: 0, y: 0 };
   private oc = new THREE.Vector3(0, 1.4, 5);
   private mi = new THREE.Vector3(0, 1, 0);
@@ -71,7 +73,11 @@ export class Vetrina {
     if (this.tq > 1 / 7) { this.tq %= 1 / 7; this.q++; }
     const k = 1 - Math.exp(-dt * 5);
     // inquadratura
-    if (prova) { this.oc.lerp(v.set(this.omini[chi].a.x, 1.35, 4.3), k); this.mi.lerp(v.set(this.omini[chi].a.x, 0.92, 0), k); this.fov += ((alto ? 38 : 34) - this.fov) * k; }
+    if (prova) {
+      // tutto intero, dal cappello alle scarpe, nello spazio che il pannello lascia libero
+      const f = alto ? 38 : 34, d = 2.25 / (Math.max(0.3, 1 - this.pannello.y) * 2 * Math.tan((f * Math.PI) / 360));
+      this.oc.lerp(v.set(this.omini[chi].a.x, 1 + d * 0.09, Math.max(4.3, d)), k); this.mi.lerp(v.set(this.omini[chi].a.x, 0.96, 0), k); this.fov += (f - this.fov) * k;
+    }
     else { this.oc.lerp(v.set(0.4, 1.5, alto ? 5.6 : 4.9), k); this.mi.lerp(v.set(0, alto ? 1.0 : 1.12, 0), k); this.fov += ((alto ? 46 : 40) - this.fov) * k; }
     this.sp.x += (this.pannello.x - this.sp.x) * k; this.sp.y += (this.pannello.y - this.sp.y) * k;
     cam.position.copy(this.oc); cam.up.set(0, 1, 0); cam.lookAt(this.mi); cam.fov = this.fov;
@@ -82,7 +88,7 @@ export class Vetrina {
     this.cartelli.aggiorna(0, 0, cam.position.x, this.q, dt);
     this.segni.via();
     this.fase = (this.fase + dt * 1.55) % 1;
-    this.gira += dt * 0.9;
+    if (!this.tenuto) this.gira += dt * 0.9;
     this.omini.forEach((w, i) => {
       const a = w.a, lato = i ? 1 : -1;
       a.x += ((prova ? (i === chi ? 0 : lato * 4.2) : lato * 0.62) - a.x) * k;
