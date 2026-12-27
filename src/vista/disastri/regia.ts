@@ -94,9 +94,9 @@ export class Disastri {
   azzera(): void { this.nuvole.azzera(); this.gocce.azzera(); this.segni.azzera(); this.fatte.clear(); this.giorno.setRGB(1, 1, 1); this.ultimi.length = 0; this.lampoA = 0; }
 
   // ---------------------------------------------------------------- un fotogramma
-  inizia(s: number, t: number, dt: number, quadro: number, camera: THREE.Camera): void {
+  inizia(s: number, x: number, t: number, dt: number, quadro: number, camera: THREE.Camera): void {
     this.s = s; this.t = t; this.dt = dt; this.quadro = quadro; this.scossa = 0; this.peso = 0; this.muro = null; this.meta.setRGB(0, 0, 0); this.caldo = 0;
-    this.sbuffi.inizia(); this.bozze.inizia(quadro); this.vortici.inizia(); this.onda?.inizia(); this.sole?.inizia(); this.abisso?.inizia(); for (const b of this.buchi.values()) b.inizia(quadro % 5);
+    this.sbuffi.inizia(); this.sbuffi.eroe = x; this.bozze.inizia(quadro); this.vortici.inizia(); this.onda?.inizia(); this.sole?.inizia(); this.abisso?.inizia(); for (const b of this.buchi.values()) b.inizia(quadro % 5);
     this.fulmini.quadro = quadro; this.fulmini.inizia(camera);
   }
   private lampoA = 0;
@@ -143,7 +143,8 @@ export class Disastri {
   apri(f: Fondo, q: Istante, xa: number, xb: number, da: number, db: number, apre: number, segno: number, prof: number): void { this.buco(f).metti(xa, xb, da - this.s, db - this.s, apre, segno, caso(q.o.seme, xa), prof); }
   /** il muro che sta di fianco a chi vola, se c'è: l'obiettivo deve restare dalla sua parte */
   muro: { x: number; verso: number } | null = null;
-  parete(plasma: boolean, x: number, verso: number, da: number, db: number, alta: number, vita: number, seme: number, lontano = false): void { if (!lontano && vita > 0.3 && da - this.s < 13 && db - this.s > -3) this.muro = { x, verso }; this.muroDi(plasma).metti(x, verso, da - this.s, db - this.s, alta, vita, seme, lontano); }
+  ripara(x: number, verso: number, da: number, a: number, vita: number): void { if (vita > 0.3 && da - this.s < 13 && a - this.s > -3) this.muro = { x, verso }; }
+  parete(plasma: boolean, x: number, verso: number, da: number, db: number, alta: number, vita: number, seme: number, lontano = false): void { if (!lontano) this.ripara(x, verso, da, db, vita); this.muroDi(plasma).metti(x, verso, da - this.s, db - this.s, alta, vita, seme, lontano); }
   /** quello che sollevano animali e cose quando toccano terra */
   spara(tipo: Effetto, m: number, x: number, y: number, f: number): void {
     if (Math.random() > this.k + 0.25) return;
@@ -215,6 +216,7 @@ const nuvolaglia = (c1: Tinta, c2: Tinta, alta: number, fine: Fine, dentro: (d: 
   const { x, verso } = bordo(q), v = liscio(0.18, 0.72, q.vita), da = q.o.m, a = da + lungaDi(q.o), qui = Math.max(da, q.s - 3), fin = Math.min(a, q.s + 62), P = 4.4, neve = c1[0] > 0.9;
   if (q.vita < 0.9) for (let i = 0; i < 2; i++) d.bozze.metti(q.o.tipo, x + verso * (3.4 + i * 5), -0.2, da + 1 + i * 2.4 - d.s, 8.5, alta * (0.8 + i * 0.25), q.vita, caso(q.o.seme, i), fine, { specchio: i > 0 });
   if (v <= 0.02) return;
+  d.ripara(x, verso, da, a, v);
   const capo = (m: number): number => liscio(da - 1, da + 5, m) * liscio(a + 2, a - 6, m);
   for (let i = Math.floor(qui / P); i * P < fin; i++) {
     const m = i * P, k = capo(m) * v;

@@ -193,7 +193,7 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 #hud .combo-nome b { font-weight: 400; color: var(--rosso); }
 #hud .combo-nome i { font-style: normal; font-size: .6em; margin-left: .5em; color: var(--blu); }
 @keyframes nome { 0% { transform: scale(1.9) rotate(-6deg); opacity: 0; } 12% { transform: scale(1) rotate(-2deg); opacity: 1; } 82% { transform: scale(1.02) rotate(-1.6deg); opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
-#hud .pensiero { position: absolute; left: 50%; bottom: calc(3.4vh + var(--sb)); transform: translateX(-50%); width: max-content; max-width: min(640px, calc(100% - 32px)); text-align: center; text-wrap: balance; font: 400 clamp(19px, 4.3vmin, 27px)/1.2 Mano, sans-serif; paint-order: stroke fill; -webkit-text-stroke: .3em var(--carta); opacity: 0; transition: opacity .3s; }
+#hud .pensiero { position: absolute; left: 50%; bottom: calc(3.4vh + var(--sb)); transform: translateX(-50%); width: max-content; max-width: min(860px, calc(100% - 28px)); text-align: center; text-wrap: balance; font: 400 clamp(23px, 5.2vmin, 38px)/1.14 Mano, sans-serif; paint-order: stroke fill; -webkit-text-stroke: .3em var(--carta); opacity: 0; transition: opacity .3s; }
 #hud .pensiero.si { opacity: 1; }
 #hud .pensiero.si span { display: inline-block; animation: parola .22s both; }
 @keyframes parola { from { transform: translateY(7px) rotate(4deg); opacity: 0; } }
@@ -242,3 +242,4 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 #velo canvas { width: min(70vw, 420px); height: auto; }
 @media (prefers-reduced-motion: reduce) { #velo { transition: opacity .2s; } #velo.via { transform: none; opacity: 0; } }
 html.ridotto #hud * { animation-duration: .01s !important; }
+@media (max-width: 350px) { #hud .pensiero { font-size: 20px; } }

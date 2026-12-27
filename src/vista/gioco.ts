@@ -178,7 +178,7 @@ export class VistaVolo {
     this.quinte.aggiorna(c.p, s, palco.camera, this.t, this.quadro, dt, c.stato === 'nido' ? Math.max(48, palco.q.lontano * (1 - this.tNido * 0.6)) : palco.q.lontano);
     this.avvisi.inizia(this.quadro % 5);
     this.compagnia.inizia(this.t, this.quadro);
-    this.disastri.inizia(s, this.t, ora, this.quadro, palco.camera);
+    this.disastri.inizia(s, p.x, this.t, ora, this.quadro, palco.camera);
     let vicino = 0;
     this.attori.aggiorna(c, s, this.t, ora, this.quadro, palco.q.lontano * 0.8, (q) => { if (q.esito < 1 && q.manca < 1.5 && q.manca > -lungaDi(q.o) / q.v) vicino = 1; if (q.esito < 2 && q.manca > -0.6 - lungaDi(q.o) / q.v) this.avvisi.segna(q.o, s, q.v); });
     this.avvisi.fine();

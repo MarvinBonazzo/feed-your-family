@@ -89,9 +89,10 @@ export class Sbuffi {
   /** `u` = a che punto è la sequenza, 0..1 (se è un ciclo, qualsiasi numero) */
   mostra(quale: Sequenza, d: number, x: number, y: number, alta: number, u: number, o: Come = {}, larga = 0): void {
     if (this.n >= this.max || d < -5 || (o.alfa ?? 1) < 0.01) return;
+    const raro = d < 1.6 ? 1 - Math.min(1, (1.6 - d) / 1.8) * 0.9 * Math.min(1, Math.max(0, (alta * 0.75 + 1 - Math.abs(x - this.eroe)) / 1.2)) : 1;
     const s = SEQUENZE[quale], f = s.ciclo ? (u - Math.floor(u)) * s.n : Math.min(0.999, Math.max(0, u)) * (s.n - 1), i = Math.floor(f) % s.n, j = s.ciclo ? (i + 1) % s.n : Math.min(s.n - 1, i + 1), w = 0.5 / s.c, h = 1 / 3 / s.r, ox = (s.q % 2) * 0.5, oy = Math.floor(s.q / 2) / 3, k = this.n++ * K, D = this.d, c = o.c ?? [0.5, 0.48, 0.46], sp = o.specchio ? 1 : 0;
     D[k] = x; D[k + 1] = y; D[k + 2] = d; D[k + 3] = (larga || alta * s.a) * (sp ? -1 : 1);
-    D[k + 4] = alta; D[k + 5] = o.gira ?? 0; D[k + 6] = o.base ?? 0; D[k + 7] = o.alfa ?? 1;
+    D[k + 4] = alta; D[k + 5] = o.gira ?? 0; D[k + 6] = o.base ?? 0; D[k + 7] = (o.alfa ?? 1) * raro;
     D[k + 8] = ox + (i % s.c) * w; D[k + 9] = oy + Math.floor(i / s.c) * h; D[k + 10] = ox + (j % s.c) * w; D[k + 11] = oy + Math.floor(j / s.c) * h;
     D[k + 12] = w; D[k + 13] = h; D[k + 14] = f - Math.floor(f); D[k + 15] = (x * 0.37 + y * 0.71) % 1;
     D[k + 16] = c[0]; D[k + 17] = c[1]; D[k + 18] = c[2]; D[k + 19] = Math.min(0.998, (o.arde ?? 0) / 10) + Math.round((o.lume ?? 0) * 10);
@@ -103,6 +104,8 @@ export class Sbuffi {
     for (let i = 0; i < n; i++) { const a = q[i] * K; for (let j = 0; j < K; j++) o[i * K + j] = d[a + j]; }
     this.g.instanceCount = n; this.mesh.visible = n > 0; this.b.clearUpdateRanges(); this.b.addUpdateRange(0, n * K); this.b.needsUpdate = true;
   }
+  /** dove sta chi vola: gli sbuffi che gli finiscono davanti all'obiettivo si diradano */
+  eroe = 0;
   get piene(): number { return this.n; }
   libera(): void { this.g.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }
