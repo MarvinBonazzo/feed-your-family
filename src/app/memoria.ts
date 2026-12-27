@@ -1,6 +1,6 @@
 /** Quello che resta sul dispositivo: scelte, saldo, vestiti, record. Niente altro, e niente che dica chi sei. */
 import type { CorsaId } from '../gioco/livelli';
-import type { Lingua } from '../vista/temi/tipi';
+import type { Lingua } from '../vista/mondo/tipi';
 import type { Parte, Posto, Sesso } from '../vista/vestiti/atlante';
 
 export type Chi = 'io' | 'amata';

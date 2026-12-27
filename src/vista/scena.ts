@@ -17,9 +17,9 @@ export interface Qualita {
   anisotropia: number;
 }
 export const QUALITA: Record<Livello, Qualita> = {
-  bassa: { id: 'bassa', dpr: 1.35, ombre: 0, sfoca: false, lontano: 74, campioni: 0, gag: 288, anisotropia: 2 },
-  media: { id: 'media', dpr: 1.9, ombre: 1024, sfoca: false, lontano: 88, campioni: 4, gag: 384, anisotropia: 4 },
-  alta: { id: 'alta', dpr: 2, ombre: 2048, sfoca: true, lontano: 104, campioni: 4, gag: 512, anisotropia: 8 },
+  bassa: { id: 'bassa', dpr: 1.35, ombre: 0, sfoca: false, lontano: 130, campioni: 0, gag: 288, anisotropia: 2 },
+  media: { id: 'media', dpr: 1.9, ombre: 1024, sfoca: false, lontano: 165, campioni: 4, gag: 384, anisotropia: 4 },
+  alta: { id: 'alta', dpr: 2, ombre: 2048, sfoca: true, lontano: 210, campioni: 4, gag: 512, anisotropia: 8 },
 };
 export const telefono = (): boolean => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 /** Senza provare non si sa: si parte prudenti e poi si misura. */
@@ -31,9 +31,11 @@ export function qualitaIniziale(): Livello {
 
 export class Palco {
   readonly scena = new THREE.Scene();
-  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.12, 260);
+  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.15, 420);
   /** quanto sfocano i bordi, 0..1 */
   readonly corsa = uniform(0);
+  /** quale dei disegni alternati si vede adesso */
+  tremito = 0;
   /** velo rosso-inchiostro dopo un colpo */
   readonly botta = uniform(0);
   largo = 1;

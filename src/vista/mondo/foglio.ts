@@ -6,6 +6,8 @@ export type Stile = { w?: number; c?: string; a?: number; storto?: number; fitto
 export const INK = '#4a4652';
 export class Foglio {
   readonly p: Penna;
+  /** ci sono parole: questo disegno non si può specchiare */
+  scritto = false;
   private k: number;
   private w: number;
   /** `alto` in punti, `metri` = altezza vera: la linea resta spessa uguale in ogni disegno */
@@ -61,13 +63,14 @@ export class Foglio {
   }
   /** testo di un cartello, preso dalle parole nella lingua scelta; va a capo dove c'è | e si stringe se non ci sta in `largo` */
   t(id: string, x: number, y: number, alta: number, c = INK, largo = 0): this {
+    this.scritto = true;
     const righe = this.parole(id).split('|');
     if (largo) { const w = Math.max(...righe.map((r) => this.p.misura(r, alta * this.k))) / this.k; if (w > largo) { y -= (alta * (1 - largo / w)) * 0.35; alta *= largo / w; } }
     righe.forEach((r, i) => this.p.scritta(r, x * this.k, (y + i * alta * 1.05) * this.k, alta * this.k, { c, centro: true, storta: 0.12 }));
     return this;
   }
   /** scritta uguale in tutte le lingue */
-  segno(s: string, x: number, y: number, alta: number, c = INK): this { this.p.scritta(s, x * this.k, y * this.k, alta * this.k, { c, centro: true, storta: 0.14 }); return this; }
+  segno(s: string, x: number, y: number, alta: number, c = INK): this { this.scritto = true; this.p.scritta(s, x * this.k, y * this.k, alta * this.k, { c, centro: true, storta: 0.14 }); return this; }
   /** un tizio disegnato da chi non sa disegnare i tizi: `y` è dove poggia i piedi */
   tizio(x: number, y: number, h: number, o: { c?: string; braccia?: 'su' | 'giu' | 'largo'; su?: number; vestito?: boolean } = {}): this {
     const r = h * 0.17, b = o.braccia ?? 'giu', t = y - h + r;

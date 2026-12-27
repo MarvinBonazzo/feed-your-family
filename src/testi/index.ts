@@ -1,4 +1,4 @@
-import type { Lingua } from '../vista/temi/tipi';
+import type { Lingua } from '../vista/mondo/tipi';
 import { it, type Testi } from './it';
 import { en } from './en';
 export type { Testi, Lingua };
