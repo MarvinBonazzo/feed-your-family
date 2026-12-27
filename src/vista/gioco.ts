@@ -93,6 +93,7 @@ export class VistaCorsa {
     this.terra.aggiorna(palco.camera.position.x, -s, this.quadro % 5, [qui[1], qui[2]], [poi[1], poi[2]], k + 1 < L.corsie.length ? -(poi[0] - o) : -1e6);
     this.cartelli.aggiorna(p.s, o, palco.camera.position.x, this.quadro, dt);
     const r = this.regia, amata = this.aspetta;
+    this.cartelli.festa.value = r?.mondo ?? 0;
     this.cose.piedi = r ? [[r.E.x, r.E.z, r.E.y]] : [[p.x, -s, p.y]];
     if (r?.tipo === 'bacio') this.cose.piedi.push([r.A.x, r.A.z, r.A.y]);
     else if (!r && this.amata.visibile) this.cose.piedi.push(this.davanti && p.corsa.p.lungo + ARRIVO - p.s > 70 ? [this.davanti.x, o - this.davanti.s, this.davanti.y] : [amata.x, amata.z, 0]);

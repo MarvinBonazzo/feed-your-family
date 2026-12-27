@@ -130,7 +130,8 @@ def pianoforte():
     o += [scatola(0, .36, .985, .7, .02, .24, L, .008, 2, (math.radians(-14), 0, 0)), scatola(-.13, .325, 1.0, .24, .004, .3, nodi('carta', (.85, .83, .77), .8)[0], 0, 1, (math.radians(-14), 0, 0)), scatola(.13, .325, 1.0, .24, .004, .3, nodi('carta2', (.88, .86, .8), .8)[0], 0, 1, (math.radians(-14), 0, 0))]
     return o, 1024, 7000
 def betoniera():
-    a, g, z, c, n = vernice('arancio', (.82, .27, .03), ruggine=True, usura=.62, sporco=.7), gomma(), vernice('grigio', (.2, .21, .22), ruggine=True, usura=.6), cemento(), vernice('motore', (.05, .16, .34), usura=.45)
+    # verde e non arancione: l'arancione in gioco vuol dire "qui si salta"
+    a, g, z, c, n = vernice('verde', (.05, .3, .17), ruggine=True, usura=.62, sporco=.7), gomma(), vernice('grigio', (.2, .21, .22), ruggine=True, usura=.6), cemento(), vernice('motore', (.05, .16, .34), usura=.45)
     asse = Vector((0, -.62, .55)).normalized(); o = [tornio([(.17, -.5), (.3, -.48), (.44, -.28), (.47, -.1), (.47, .1), (.4, .26), (.27, .5), (.245, .52), (.225, .5), (.25, .44), (.36, .22), (.42, .05), (.42, -.1), (0, -.3)], a, 44, asse, (0, .72, .98))]
     o.append(tornio([(.476, -.02), (.5, -.02), (.5, .03), (.476, .03)], z, 60, asse, Vector((0, .72, .98)) + asse * -.05)); o += [tornio([(0, 0), (.35, .0), (.36, .02), (0, .05)], c, 30, asse, Vector((0, .72, .98)) + asse * .16)]
     for i in range(48): t = i / 48 * 2 * math.pi; p = Vector((math.cos(t) * .505, math.sin(t) * .505, 0)); q = asse.to_track_quat('Z', 'Y'); s = scatola(0, 0, -.018, .02, .02, .036, z, 0); s.data.transform(Matrix.Translation(Vector((0, .72, .98)) + asse * -.045 + q @ p) @ q.to_matrix().to_4x4() @ Matrix.Rotation(t, 4, 'Z')); o.append(s)

@@ -37,7 +37,9 @@ async function carica(nome: string, piena: boolean, salto: number): Promise<Ogge
     // una passata di pennarello sul bordo dove si mettono le mani, tremolante come tutto il resto
     const p = positionLocal as any, onda = sin(p.x.mul(9)).mul(0.012).add(sin(p.x.mul(23).add(1.3)).mul(0.006)), su = smoothstep(float(salto - 0.1), float(salto - 0.085), p.y.add(onda)), davanti = step(FONDO[nome] ?? -0.34, p.z), alto = step(0.35, (normalLocal as any).y.add((normalLocal as any).z.max(0)));
     const k = su.mul(davanti).mul(alto).mul(nome === 'auto' ? step(p.y, float(salto + 0.07)) : float(1)).mul(0.92);
-    segno = { colore: vec3(accento), k }; ruv = mix(ruv, float(0.7), k); met = met.mul(float(1).sub(k));
+    // passate storte, una sull'altra: si vede che è pennarello e non una striscia di colore
+    const tratto = sin(p.x.mul(41).add(p.z.mul(67)).add(p.y.mul(90)).add(sin(p.x.mul(7)).mul(2.2))).mul(0.5).add(0.5), secco = smoothstep(0.86, 1, tratto);
+    segno = { colore: vec3(accento).mul(float(0.84).add(tratto.mul(0.2))), k: k.mul(float(1).sub(secco.mul(0.55))) }; ruv = mix(ruv, float(0.7), k); met = met.mul(float(1).sub(k));
   }
   vero(m, segno);
   m.colorNode = vec4(col, 1);

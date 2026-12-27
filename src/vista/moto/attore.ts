@@ -41,5 +41,7 @@ export class Attore {
     if (g[cav * 3 + 1] < min) arto(g, G.ancaS + l, G.ginocchioS + l, cav, MISURE.coscia, MISURE.stinco, g[cav * 3], min, g[cav * 3 + 2]);
     g[pun * 3] = g[cav * 3] + ox; g[pun * 3 + 1] = Math.max(this.y + 0.03, g[cav * 3 + 1] + oy); g[pun * 3 + 2] = g[cav * 3 + 2] + oz;
   }
+  /** sposta tutto il corpo, anche i giunti già calcolati */
+  sposta(x: number, y: number, z: number): void { this.x += x; this.y += y; this.z += z; for (let i = 0; i < NG; i++) { this.g[i * 3] += x; this.g[i * 3 + 1] += y; this.g[i * 3 + 2] += z; } }
   giunto(k: keyof typeof G): [number, number, number] { const i = G[k] * 3; return [this.g[i], this.g[i + 1], this.g[i + 2]]; }
 }

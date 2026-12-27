@@ -169,6 +169,10 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 @keyframes gran { 0% { transform: scale(2) rotate(-7deg); opacity: 0; } 14% { transform: scale(1) rotate(-2.4deg); opacity: 1; } 80% { transform: scale(1.03) rotate(-2deg); opacity: 1; } 100% { transform: scale(1.03) translateY(-18px); opacity: 0; } }
 /* durante la lezione le mosse si leggono più in basso, sotto al comando da fare */
 #hud:has(.lezione:not([hidden])) .grido { top: 47%; }
+/* sotto al nome di una combo resta solo il moltiplicatore, mai due scritte una sull'altra */
+#hud:has(.gran:not([hidden])) .grido { top: calc(var(--st) + clamp(78px, 17.5vmin, 128px) + clamp(40px, 10.4vmin, 78px)); }
+#hud:has(.gran:not([hidden])) .mossa { display: none; }
+@media (orientation: portrait) { #hud .strada { top: calc(18px + var(--st) + clamp(46px, 11vmin, 74px)); } #hud .grido, #hud .gran { top: calc(var(--st) + 92px); } #hud:has(.gran:not([hidden])) .grido { top: calc(var(--st) + 140px); } }
 #hud .lezione { position: absolute; left: 0; right: 0; top: 21%; display: grid; justify-items: center; gap: 8px; }
 #hud .lezione .cosa { font-size: clamp(32px, 9vmin, 62px); line-height: 1; background: linear-gradient(transparent 8%, var(--giallo) 8% 92%, transparent 92%); padding: .04em .35em; }
 #hud .lezione .tasti { display: flex; gap: 10px; }

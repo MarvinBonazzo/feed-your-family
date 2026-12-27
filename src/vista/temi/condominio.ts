@@ -7,7 +7,7 @@ export const condominio: Tema = {
   strada: (p, w, h) => {
     corsie(p, w, h, ['#f2ded6', '#ead3ca', '#efdacf', '#ead3ca', '#f2ded6'], { riga: '#96716a' });
     // crepe con la lava che fa capolino
-    for (let i = 0; i < 9; i++) { let x = w * (0.06 + p.caso.n() * 0.88), y = 70 + i * (h / 9.6); const v: [number, number][] = [[x, y]]; for (let k = 0; k < 4; k++) { x += (p.caso.n() - 0.5) * 80; y += 14 + p.caso.n() * 18; v.push([x, y]); } p.linea(v, { c: '#f6b08a', w: 13 }); p.linea(v, { c: '#e2673a', w: 5 }); }
+    for (let i = 0; i < 9; i++) { let x = w * (0.06 + p.caso.n() * 0.88), y = 70 + i * (h / 9.6); const v: [number, number][] = [[x, y]]; for (let k = 0; k < 4; k++) { x += (p.caso.n() - 0.5) * 80; y += 14 + p.caso.n() * 18; v.push([x, y]); } p.linea(v, { c: '#d9a59a', w: 12 }); p.linea(v, { c: '#8f3038', w: 4 }); }
   },
   orizzonte: (f) => {
     f.f([330, 74, 440, 20, 470, 26, 500, 18, 620, 74], '#e8c4b4').m([440, 20, 456, 30, 470, 24, 486, 32, 500, 18], { c: LAVA, w: 3 }).m([462, 28, 456, 46, 466, 58], { c: LAVA, w: 3 }).m([488, 28, 498, 44, 494, 60], { c: LAVA, w: 3 });

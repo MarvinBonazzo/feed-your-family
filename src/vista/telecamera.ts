@@ -27,7 +27,7 @@ export class Telecamera {
   /** campo visivo verticale: in piedi si allarga, perché le corsie devono starci tutte */
   private base(): { fov: number; alta: number; dietro: number; giu: number; avanti: number } {
     const a = this.camera.aspect, u = sat((1.35 - a) / 0.9); // 0 = schermo largo, 1 = telefono dritto
-    return { fov: 56 + 14 * u, alta: 3.05 + 1.25 * u, dietro: 5.1 + 1.75 * u, giu: 1.05 - 0.1 * u, avanti: 8.5 + 1.5 * u };
+    return { fov: 56 + 14 * u, alta: 3.05 + 0.85 * u, dietro: 5.1 + 0.95 * u, giu: 1.05 + 0.3 * u, avanti: 8.5 + 1.5 * u };
   }
   segui(x: number, y: number, z: number, v: number, fase: number, terra: boolean, dt: number): void {
     this.tempo += dt;

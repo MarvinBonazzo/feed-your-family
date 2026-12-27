@@ -1,4 +1,5 @@
 /** Le figure dello sfondo: tutte su un foglio solo, disegnate due volte perché tremino, e messe in piedi ai lati della strada in un'unica passata. */
+import SBORDI from '../temi/sbordi.json';
 import * as THREE from 'three/webgpu';
 /** sfumato ma disegnato con le cose piene, per primo: così nessuno che sta davanti ne viene coperto */
 const FONDALE = { transparent: false, blending: THREE.CustomBlending, depthWrite: false, depthTest: false, fog: false } as const;
@@ -18,6 +19,8 @@ export class Cartelli {
   readonly tempo = uniform(0);
   private foglio: THREE.CanvasTexture;
   private orizzonte: THREE.CanvasTexture;
+  /** 1 = tutto il mondo di carta saltella */
+  readonly festa = uniform(0);
   private celle: { u: number; v: number; du: number; dv: number }[] = [];
   private pos = new Float32Array(MAX * 12);
   private ang = new Float32Array(MAX * 16);
@@ -40,15 +43,15 @@ export class Cartelli {
     this.largoFoglio = 1 / col;
     const t = tela.getContext('2d')!, m = lato * 0.03;
     tema.gag.forEach((g, i) => {
-      const cx = ((i * 2) % col) * lato, cy = Math.floor((i * 2) / col) * lato, k = Math.min((lato - 2 * m) / g.w, (lato - 2 * m) / g.h), w = g.w * k, h = g.h * k;
+      const cx = ((i * 2) % col) * lato, cy = Math.floor((i * 2) / col) * lato, [bs, bt, bd, bg] = this.bordo(g), W = g.w + bs + bd, H = g.h + bt + bg, k = Math.min((lato - 2 * m) / W, (lato - 2 * m) / H), w = W * k, h = H * k;
       this.celle.push({ u: (cx + (lato - w) / 2 - m * 0.8) / tela.width, v: (cy + (lato - h) / 2 - m * 0.8) / tela.height, du: (w + m * 1.6) / tela.width, dv: (h + m * 1.6) / tela.height });
       for (const q of [0, 1]) this.lavoro.push(() => {
         t.save();
         t.beginPath();
         t.rect(cx + q * lato, cy, lato, lato);
         t.clip();
-        t.translate(cx + q * lato + (lato - w) / 2, cy + (lato - h) / 2);
-        g.disegna(new Foglio(t, (100 * g.w) / g.h, h, g.h, i * 131 + q * 7 + 3, parole));
+        t.translate(cx + q * lato + (lato - w) / 2 + bs * k, cy + (lato - h) / 2 + bt * k);
+        g.disegna(new Foglio(t, (100 * g.w) / g.h, g.h * k, g.h, i * 131 + q * 7 + 3, parole));
         t.restore();
       });
     });
@@ -77,15 +80,16 @@ export class Cartelli {
     mat.positionNode = Fn(() => {
       const p = attribute('position', 'vec3') as any, x = an.x, y = an.y, q = floor(T.mul(5).add(fase.mul(7))); // si muove a scatti, come un cartone povero
       const w = T.mul(2.6).add(fase.mul(6.28)), r = sin(floor(w.mul(3)).div(3)).mul(0.09).mul(e(1)).add(q.mul(0.35).mul(e(5)));
-      const salto = abs(sin(floor(w.mul(4)).div(4))).mul(0.32).mul(e(2)), va = sin(T.mul(0.55).add(fase.mul(6.28))).mul(1.3).mul(e(3)), k = sin(floor(w.mul(4)).div(4)).mul(0.055).mul(e(4)).add(1);
+      const salto = abs(sin(floor(w.mul(4)).div(4))).mul(0.32).mul(e(2)), evviva = abs(sin(floor(T.mul(9).add(fase.mul(19))).mul(0.9))).mul(this.festa).mul(0.55), va = sin(T.mul(0.55).add(fase.mul(6.28))).mul(1.3).mul(e(3)), k = sin(floor(w.mul(4)).div(4)).mul(0.055).mul(e(4)).add(1);
       const cx = x.mul(k), cy = y.mul(k);
-      return vec3(p.x.add(cx.mul(cos(r)).sub(cy.mul(sin(r)))).add(va), p.y.add(cx.mul(sin(r))).add(cy.mul(cos(r))).add(salto), p.z);
+      return vec3(p.x.add(cx.mul(cos(r)).sub(cy.mul(sin(r)))).add(va), p.y.add(cx.mul(sin(r))).add(cy.mul(cos(r))).add(salto).add(evviva), p.z);
     })();
     const vuv = varying(attribute('uv', 'vec2') as any) as any, Q = this.quadro;
     mat.fragmentNode = Fn(() => {
       const c = texture(this.foglio, vec2(vuv.x.add(fract(Q.mul(0.5)).mul(2).mul(du)), vuv.y)), d = length(positionWorld.xz.sub(cameraPosition.xz));
       // lontano sbiadisce nella carta, vicinissimo si toglie di mezzo
-      return vec4(c.rgb, c.a.mul(smoothstep(float(lontano), float(lontano * 0.62), d)).mul(smoothstep(1.2, 3.2, d)).mul(0.94));
+      // il colore sbiadisce, ma la carta resta coprente: attraverso un cartello non si vede quello dietro
+      return vec4(mix(vec3(0.985, 0.975, 0.945), c.rgb, smoothstep(float(lontano), float(lontano * 0.62), d).mul(0.94)), c.a.mul(smoothstep(float(lontano), float(lontano * 0.9), d)).mul(smoothstep(1.2, 3.2, d)));
     })();
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.frustumCulled = false;
@@ -110,7 +114,7 @@ export class Cartelli {
     this.cielo.add(o);
     const cc = this.tema.gag.map((g, i) => [g, i] as const).filter(([g]) => g.dove === 'cielo');
     cc.forEach(([g, i], j) => {
-      const c = this.celle[i], geo = new THREE.PlaneGeometry(g.w, g.h), uv = geo.attributes.uv as THREE.BufferAttribute;
+      const c = this.celle[i], [bs, bt, bd, bg] = this.bordo(g), geo = new THREE.PlaneGeometry(g.w + bs + bd, g.h + bt + bg).translate((bd - bs) / 2, (bt - bg) / 2, 0), uv = geo.attributes.uv as THREE.BufferAttribute;
       uv.setXY(0, c.u, c.v); uv.setXY(1, c.u + c.du, c.v); uv.setXY(2, c.u, c.v + c.dv); uv.setXY(3, c.u + c.du, c.v + c.dv);
       const mt = new THREE.MeshBasicNodeMaterial({ ...FONDALE });
       mt.colorNode = Fn(() => { const u = attribute('uv', 'vec2') as any, x = texture(this.foglio, vec2(u.x.add(fract(Q.mul(0.5)).mul(2).mul(this.largoFoglio)), u.y)); return vec4(x.rgb, x.a.mul(0.92)); })();
@@ -123,6 +127,8 @@ export class Cartelli {
     });
   }
 
+  /** di quanti metri il disegno esce dal suo riquadro: sinistra, sopra, destra, sotto. Le misure le fa `strumenti/immagini/sbordi.mjs` */
+  private bordo(g: Gag): readonly number[] { const b = (SBORDI as Record<string, Record<string, number[]>>)[this.tema.id]?.[g.id], m = Math.max(g.w, g.h); return b ? b.map((x) => x * m) : [0, 0, 0, 0]; }
   private pesca(dove: string): number { const m = this.mazzi[dove]; if (!m?.length) return -1; const k = this.caso.int(0, Math.max(0, Math.ceil(m.length / 2) - 1)), g = m.splice(k, 1)[0]; m.push(g); return g; }
   private metti(g: number, x: number, m: number, scala = 1): void {
     if (g < 0) return;
@@ -152,11 +158,11 @@ export class Cartelli {
     this.posti.sort((p, q) => q.m - p.m);
     const n = Math.min(MAX, this.posti.length), salta = this.posti.length - n;
     for (let i = 0; i < n; i++) {
-      const p = this.posti[i + salta], g = this.tema.gag[p.g], c = this.celle[p.g], w = (g.w * p.scala * 1.05) / 2, h = g.h * p.scala * 1.05, tipo = MOTI.indexOf(g.moto ?? 'fermo'), z = -(p.m - origine);
+      const p = this.posti[i + salta], g = this.tema.gag[p.g], c = this.celle[p.g], [bs, bt, bd, bg] = this.bordo(g), e = p.scala * 1.05, w = (g.w * e) / 2, h = g.h * e, tipo = MOTI.indexOf(g.moto ?? 'fermo'), z = -(p.m - origine);
       for (let k = 0; k < 4; k++) {
         const d = k & 1, a = k < 2 ? 1 : 0, j = i * 4 + k;
         this.pos[j * 3] = p.x; this.pos[j * 3 + 1] = p.y - 0.03 * h; this.pos[j * 3 + 2] = z;
-        this.ang[j * 4] = d ? w : -w; this.ang[j * 4 + 1] = a * h; this.ang[j * 4 + 2] = tipo; this.ang[j * 4 + 3] = p.fase;
+        this.ang[j * 4] = d ? w + bd * e : -w - bs * e; this.ang[j * 4 + 1] = a ? h + bt * e : -bg * e; this.ang[j * 4 + 2] = tipo; this.ang[j * 4 + 3] = p.fase;
         this.uv[j * 2] = c.u + (d ? c.du : 0); this.uv[j * 2 + 1] = c.v + (a ? 0 : c.dv);
       }
     }

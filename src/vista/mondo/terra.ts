@@ -1,6 +1,6 @@
 /** Il foglio su cui si corre: carta da quaderno, strada pennarellata, bordi che tremano. Un piano solo, che resta sotto a chi corre. */
 import * as THREE from 'three/webgpu';
-import { Fn, float, fwidth, mix, positionWorld, sin, smoothstep, texture, uniform, vec2, vec3, vec4, abs, min, step } from 'three/tsl';
+import { Fn, float, fwidth, mix, positionWorld, sin, smoothstep, texture, uniform, vec2, vec3, vec4, abs, min, max, fract, step } from 'three/tsl';
 import { Penna, CARTA } from '../penna';
 import { CORSIE, LARGA } from '../../gioco/regole';
 import type { Tema } from '../temi/tipi';
@@ -57,7 +57,10 @@ export class Terra {
       const aa = fwidth(lat).mul(0.75).add(0.002), dentro = smoothstep(a.sub(aa), a.add(aa), lat).mul(smoothstep(b.add(aa), b.sub(aa), lat));
       const via = texture(strada, vec2(lat.div(CORSIE * LARGA).add(0.5), s.div(PASSO_STRADA))).rgb;
       const d = min(abs(lat.sub(a)), abs(lat.sub(b))), w = float(0.062).mul(sin(s.mul(2.3).add(quadro.mul(1.7))).mul(0.22).add(1)), riga = smoothstep(w.add(aa), w.sub(aa), d);
-      const c = mix(mix(base, via, dentro), vec3(0.055, 0.05, 0.07), riga.mul(0.86));
+      // cordolo a strisce fuori dai bordi: passando dà il ritmo, e più si corre più sfreccia
+      const oltre = max(a.sub(lat), lat.sub(b)), largo = float(0.3), cord = smoothstep(float(0), aa, oltre).mul(smoothstep(largo.add(aa), largo.sub(aa), oltre)), passoC = s.div(2.4).add(oltre.mul(0.22)), fc = fwidth(passoC).mul(0.75).add(0.002), t1 = abs(fract(passoC).sub(0.5)), scuro = smoothstep(float(0.25).sub(fc), float(0.25).add(fc), t1);
+      const lontana = smoothstep(0.05, 0.4, fc), tinta = mix(vec3(0.985, 0.975, 0.945), vec3(0.34, 0.31, 0.42), mix(scuro, float(0.5), lontana).mul(0.72)), orlo = smoothstep(float(0.035).add(aa), float(0.035).sub(aa), abs(oltre.sub(largo)));
+      const c = mix(mix(mix(mix(base, via, dentro), tinta, cord), vec3(0.055, 0.05, 0.07), orlo.mul(0.5)), vec3(0.055, 0.05, 0.07), riga.mul(0.86));
       void step;
       return vec4(nebbia(c), 1);
     })();

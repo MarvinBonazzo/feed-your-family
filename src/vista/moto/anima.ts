@@ -119,6 +119,8 @@ export class Animatore {
       m.metti('avamD', 0.25 * this.lato, 0.75 + Math.sin(u * 20) * 0.12, -0.6).metti('collo', Math.sin(u * 16) * 0.05, 1, 0);
       if (c.attacca) m.metti(this.lato > 0 ? 'cosciaD' : 'cosciaS', 0.1 * this.lato, 0.34, -1);
       m.h = SCIVOLA.h + 0.02;
+      // di sbieco, come sulla terra battuta: da dietro si vedono le gambe che aprono la strada
+      m.gira(0, 0, this.lato * 0.75);
       // rialzarsi comincia un attimo prima della fine
       if (u > 0.5) { this.corsa(this.tmp, v); m.verso(this.tmp, liscio((u - 0.5) / 0.16)); terra = u > 0.56; }
     } else if (c.modo === 'sale') {
@@ -169,6 +171,11 @@ export class Animatore {
     // ---- il corpo intero: si inclina di lato e in avanti con il suo peso
     const r = this.rollio.passo(Math.max(-0.42, Math.min(0.42, vx * 0.034)), dt), b = this.becco.passo(terra ? 0.05 + v * 0.0085 : 0, dt), sc = this.schiaccia.passo(0, dt);
     this.tmp.copia(this.posa).gira(b, r, r * 0.7);
+    // cambiando corsia parte prima il busto, le gambe spingono dall'altra parte e la testa resta dritta
+    if (terra) {
+      const { d } = this.tmp, su = (o: OssoId, x: number): void => { d[OSSO[o] * 3] += x; };
+      su('vita', r * 0.35); su('torace', r * 0.45); su('collo', -r * 1.05); su('cosciaS', -Math.max(0, r) * 0.9); su('cosciaD', Math.max(0, -r) * 0.9); this.tmp.norma();
+    }
     this.tmp.giunti(this.g);
     const base = terra ? y : y, h = this.posa.h + sc * (terra ? 1 : 0.2);
     for (let i = 0; i < NG; i++) { this.g[i * 3] += x; this.g[i * 3 + 1] += base + h; this.g[i * 3 + 2] -= s; }
@@ -189,9 +196,25 @@ export class Animatore {
 
   private corsa(m: Posa, v: number): void {
     ripresa('corsa').a(this.fase, m);
-    // più va forte, più la falcata si allunga e le braccia tirano
+    const { d } = m, i = (o: OssoId): number => OSSO[o] * 3, z = (o: OssoId): number => d[i(o) + 2];
+    // più va forte, più la falcata si allunga
     const k = 1 + Math.min(0.5, (v - 6) * 0.045);
-    for (const o of ['cosciaS', 'cosciaD', 'omeroS', 'omeroD'] as const) m.d[OSSO[o] * 3 + 2] *= k;
+    for (const o of ['cosciaS', 'cosciaD'] as const) d[i(o) + 2] *= k;
+    // La ripresa dal vero, vista da dietro, è un palo: qui si apre come la disegnerebbe un animatore. Gomiti larghi, un pugno su e uno giù, spalle che girano contro le anche.
+    const a = Math.max(-1, Math.min(1, (z('cosciaS') - z('cosciaD')) * 0.85)), b = Math.max(-1, Math.min(1, (Math.max(0, z('stincoS')) - Math.max(0, z('stincoD'))) * 1.2));
+    const va = (o: OssoId, x: number, y: number, q: number, w: number): void => { const n = i(o), l = Math.hypot(x, y, q); d[n] += (x / l - d[n]) * w; d[n + 1] += (y / l - d[n + 1]) * w; d[n + 2] += (q / l - d[n + 2]) * w; };
+    for (const [l, g] of [['S', -1], ['D', 1]] as const) {
+      const co = i(`coscia${l}`), st = i(`stinco${l}`), piega = Math.max(0, d[st + 2]), f = liscio((a * -g + 1) / 2), q = (x: number, y: number): number => x + (y - x) * f;
+      d[co] = g * (0.13 + 0.12 * piega); d[st] = g * (0.02 + 0.34 * piega); d[i(`piede${l}`)] = g * (0.16 + 0.3 * piega);
+      va(`omero${l}`, g * q(0.8, 0.62), q(-0.42, -0.72), q(0.62, -0.42), 0.8);
+      va(`avam${l}`, g * q(0.34, 0.16), q(-0.92, 0.9), q(-0.12, -0.5), 0.85);
+      va(`mano${l}`, g * q(0.2, 0.05), q(-0.9, 0.95), q(-0.2, -0.3), 0.85);
+    }
+    const gs = 0.52 * a, ga = -0.24 * a;
+    va('spallaS', -Math.cos(gs), -0.1 + 0.16 * b, -Math.sin(gs), 1); va('spallaD', Math.cos(gs), -0.1 - 0.16 * b, Math.sin(gs), 1);
+    va('ancaS', -Math.cos(ga), -0.1 - 0.12 * b, -Math.sin(ga), 1); va('ancaD', Math.cos(ga), -0.1 + 0.12 * b, Math.sin(ga), 1);
+    va('petto', Math.sin(gs), 0, -Math.cos(gs), 1);
+    d[i('vita')] += 0.13 * b; d[i('torace')] -= 0.03 * b; d[i('collo')] -= 0.1 * b;
     m.h += 0.015 * k;
     m.norma();
   }
@@ -208,7 +231,7 @@ export class Animatore {
     if (e.t === 'salto') this.parte(this.salti % 3 === 1 ? 'raccolto2' : this.salti % 3 === 2 ? 'spaccata' : 'raccolto', c.y > 0.5 ? 0.85 : 0.65);
     else if (e.t === 'scivola') this.lato = this.lato > 0 ? -1 : 1;
     else if (e.t === 'atterra') {
-      this.schiaccia.v -= 2.6;
+      this.schiaccia.v -= 4.8;
       if (this.stato === 'aria-giu' || this.posa.d[OSSO.vita * 3 + 1] < 0.35) this.pezzo = { id: 'capriola', da: 0.36, a: 0.94, dura: 0.46, t: 0 };
     } else if (e.t === 'colpo') {
       this.pezzo = { id: 'inciampo', da: 0.1, a: 0.95, dura: 0.85, t: 0 };
