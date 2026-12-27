@@ -36,16 +36,16 @@ export class Telecamera {
     this.xPrima = x;
     this.x = verso(this.x, x * largo, 9, dt);
     this.y = verso(this.y, y * 0.5, y > this.y ? 7 : 11, dt);
-    this.inclina = verso(this.inclina, Math.max(-1, Math.min(1, vx / 12)) * 0.035 * this.scosse, 8, dt);
-    this.campo = verso(this.campo, sat((v - 5.5) / 13) * 15, 2.5, dt);
+    this.inclina = verso(this.inclina, Math.max(-1, Math.min(1, vx / 12)) * 0.062 * this.scosse, 8, dt);
+    this.campo = verso(this.campo, sat((v - 5.5) / 12) * 18, 2.5, dt);
     this.urto = Math.max(0, this.urto - dt * 2.8);
     this.spinta = Math.max(0, this.spinta - dt * 3.2);
-    const t = this.tempo, u2 = this.urto * this.urto * this.scosse, passo = terra ? Math.sin(fase * Math.PI * 4) * 0.022 * this.scosse : 0, trema = (n: number): number => Math.sin(t * (51 + n * 17) + n) * u2;
+    const t = this.tempo, u2 = this.urto * this.urto * this.scosse, passo = terra ? -Math.abs(Math.sin((fase + 0.4) * Math.PI * 2)) * 0.075 * this.scosse * sat(v / 9) : 0, onda = terra ? Math.sin((fase + 0.15) * Math.PI * 2) * this.scosse * sat(v / 9) : 0, trema = (n: number): number => Math.sin(t * (51 + n * 17) + n) * u2;
     const vento = Math.sin(t * 13.7) * 0.004 * sat((v - 13) / 8) * this.scosse;
-    this.occhio.set(this.x + trema(1) * 0.16, b.alta + this.y + passo + trema(2) * 0.13, z + b.dietro - this.spinta * 0.5);
+    this.occhio.set(this.x + onda * 0.035 + trema(1) * 0.16, b.alta + this.y + passo + trema(2) * 0.13, z + b.dietro - this.spinta * 0.5);
     this.mira.set(this.x * 0.96 + x * 0.04 + vento, b.giu + this.y * 0.82, z - b.avanti);
     c.fov = b.fov + this.campo + this.spinta * 5 * this.scosse;
-    this.guarda(-this.inclina + trema(3) * 0.03);
+    this.guarda(-this.inclina + onda * 0.0045 + trema(3) * 0.03);
   }
   /** inquadratura decisa da chi racconta */
   ferma(ox: number, oy: number, oz: number, mx: number, my: number, mz: number, fov: number, gira = 0): void { this.occhio.set(ox, oy, oz); this.mira.set(mx, my, mz); this.camera.fov = fov; this.guarda(gira); }

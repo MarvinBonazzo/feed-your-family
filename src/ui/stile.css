@@ -170,13 +170,14 @@ input[type=text] { font: 400 22px/1 Mano, sans-serif; color: inherit; background
 #hud .grido .molt i { display: block; height: 4px; width: 90px; margin: 3px auto 0; background: var(--rosso); border-radius: 3px; transform-origin: center; }
 #hud .grido .colpetto { animation: colpetto .24s cubic-bezier(.2, 1.7, .4, 1); }
 @keyframes colpetto { from { transform: scale(1.55) rotate(-5deg); opacity: .2; } }
-#hud .gran { position: absolute; left: 0; right: 0; top: calc(var(--st) + clamp(78px, 17.5vmin, 128px)); text-align: center; font-size: clamp(30px, 8vmin, 60px); line-height: 1; }
-#hud .gran span { display: inline-block; background: linear-gradient(transparent 8%, var(--giallo) 8% 92%, transparent 92%); padding: .06em .4em; animation: gran 1.35s both; }
+#hud .gran { position: absolute; left: 0; right: 0; top: calc(var(--st) + clamp(78px, 17.5vmin, 128px)); text-align: center; font-size: clamp(22px, 5.4vmin, 40px); line-height: 1; }
+#hud .gran span { display: inline-block; background: linear-gradient(transparent 8%, var(--giallo) 8% 92%, transparent 92%); padding: .06em .4em; animation: gran 1.15s both; }
+#hud .gran b { font-weight: 400; font-size: .78em; margin-left: .45em; color: #b3271f; }
 @keyframes gran { 0% { transform: scale(2) rotate(-7deg); opacity: 0; } 14% { transform: scale(1) rotate(-2.4deg); opacity: 1; } 80% { transform: scale(1.03) rotate(-2deg); opacity: 1; } 100% { transform: scale(1.03) translateY(-18px); opacity: 0; } }
 /* durante la lezione le mosse si leggono più in basso, sotto al comando da fare */
 #hud:has(.lezione:not([hidden])) .grido { top: 47%; }
 /* sotto al nome di una combo resta solo il moltiplicatore, mai due scritte una sull'altra */
-#hud:has(.gran:not([hidden])) .grido { top: calc(var(--st) + clamp(78px, 17.5vmin, 128px) + clamp(40px, 10.4vmin, 78px)); }
+#hud:has(.gran:not([hidden])) .grido { top: calc(var(--st) + clamp(78px, 17.5vmin, 128px) + clamp(31px, 7.4vmin, 56px)); }
 #hud:has(.gran:not([hidden])) .mossa { display: none; }
 @media (orientation: portrait) { #hud .strada { top: calc(18px + var(--st) + clamp(46px, 11vmin, 74px)); } #hud .grido, #hud .gran { top: calc(var(--st) + 92px); } #hud:has(.gran:not([hidden])) .grido { top: calc(var(--st) + 140px); } }
 #hud .lezione { position: absolute; left: 0; right: 0; top: 21%; display: grid; justify-items: center; gap: 8px; }

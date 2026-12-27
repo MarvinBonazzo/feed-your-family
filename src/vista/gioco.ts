@@ -17,6 +17,7 @@ import type { Luce } from './cose/materia';
 import { Bordi } from './mondo/bordi';
 import { Regia, SALUTA, type Esito } from './regia';
 import { Schizzi } from './schizzi';
+import { Cuorone } from './cuorone';
 import { Attore } from './moto/attore';
 import type { Corsa } from '../gioco/corsa';
 import type { Capo } from '../gioco/regole';
@@ -31,6 +32,7 @@ export class VistaCorsa {
   readonly amata: Omino;
   readonly animaAmata = new Animatore();
   readonly schizzi = new Schizzi();
+  readonly cuorone = new Cuorone();
   /** la scena in corso, se si è arrivati da qualche parte */
   regia: Regia | null = null;
   /** la persona amata che corre davanti: solo nella corsa infinita */
@@ -57,16 +59,16 @@ export class VistaCorsa {
     this.eroe = new Omino(eroe);
     this.amata = new Omino(amata);
     this.amata.visibile = false;
-    this.radice.add(this.terra.mesh, this.terra.ombra, this.cartelli.cielo, this.cartelli.mesh, this.bordi.gruppo, this.cose.gruppo, this.eroe.mesh, this.amata.mesh, this.schizzi.mesh);
+    this.radice.add(this.terra.mesh, this.terra.ombra, this.cartelli.cielo, this.cartelli.mesh, this.bordi.gruppo, this.cose.gruppo, this.eroe.mesh, this.amata.mesh, this.schizzi.mesh, this.cuorone.mesh);
     palco.scena.add(this.radice);
   }
   private aperte(m: number, cc: readonly (readonly [number, number, number])[]): readonly [number, number] { let r = cc[0]; for (const c of cc) if (m >= c[0] - 4) r = c; return [r[1], r[2]]; }
 
-  nuova(p: Partita): void { this.cartelli.azzera(); this.cose.nuova(p.corsa.p.ostacoli, p.corsa.p.vestiti); this.origine = 0; this.occhio.azzera(p.x); this.regia = null; this.schizzi.via(); this.eroe.censura = 0; this.eroe.faccia = { occhi: 'aperti', bocca: 0, ciglia: 0 }; this.amata.visibile = this.amata.mesh.visible = false; this.aspetta.posa.copia(SALUTA); }
+  nuova(p: Partita): void { this.cartelli.azzera(); this.cose.nuova(p.corsa.p.ostacoli, p.corsa.p.vestiti); this.origine = 0; this.occhio.azzera(p.x); this.regia = null; this.cuorone.mesh.visible = false; this.schizzi.via(); this.eroe.censura = 0; this.eroe.faccia = { occhi: 'aperti', bocca: 0, ciglia: 0 }; this.amata.visibile = this.amata.mesh.visible = false; this.aspetta.posa.copia(SALUTA); }
   /** fa partire il bacio o la sconfitta */
   recita(tipo: Esito, p: Partita): Regia {
     const s = p.s - this.origine;
-    this.eroe.visibile = true;
+    this.eroe.visibile = true; this.eroe.scia = 0;
     this.amata.visibile = this.amata.mesh.visible = tipo === 'bacio';
     return (this.regia = new Regia(tipo, p.id, this.eroe, this.amata, this.occhio, this.schizzi, { posa: this.anima.posa, x: p.x, y: p.y, z: -s, fase: this.anima.fase }, 0, -s - ARRIVO, this.suona));
   }
@@ -104,9 +106,14 @@ export class VistaCorsa {
     this.cose.aggiorna(p, o, dt, palco.camera);
     this.luce.segui(-s);
     this.schizzi.passo(dt, palco.camera);
-    if (this.regia) { this.regia.passo(dt); return; }
+    if (r) {
+      r.passo(dt);
+      if (r.tipo === 'bacio') { if (r.finale > 0) this.cose.festeggia(r.E.x * 0.5 + r.A.x * 0.5, r.A.z); this.cuorone.aggiorna(r.E.x * 0.5 + r.A.x * 0.5, 1.95, r.A.z - 3, 5.4, r.finale, r.t, palco.camera); }
+      return;
+    }
     this.lontana(p, o, dt);
     this.eroe.visibile = c.salvo <= 0 || c.stato !== 'corre' || Math.floor(c.salvo * 14) % 2 === 0;
+    this.eroe.scia = c.modo === 'terra' || c.modo === 'sopra' ? Math.min(1, Math.max(0, (v - 6.5) / 5)) : 0;
     this.eroe.disegna(this.anima.g, this.anima.guarda, this.anima.petto, palco.camera, dt);
   }
   /** la persona amata: ferma al traguardo a salutare, oppure in corsa più avanti */
@@ -131,5 +138,5 @@ export class VistaCorsa {
     g.position.set(p.x, p.y + y, -s);
     this.cose.volanti.lancia(g, new THREE.Vector3(d * (1.6 + Math.random()), 5.6, -v * 0.62), new THREE.Vector3(1.5, 2 * d, 5 * d), 0.12, 2.6, 0.8);
   }
-  libera(): void { this.palco.scena.remove(this.radice); this.terra.libera(); this.bordi.libera(); this.cartelli.libera(); this.eroe.libera(); this.amata.libera(); this.radice.remove(this.cose.gruppo); }
+  libera(): void { this.palco.scena.remove(this.radice); this.terra.libera(); this.bordi.libera(); this.cartelli.libera(); this.eroe.libera(); this.amata.libera(); this.cuorone.libera(); this.radice.remove(this.cose.gruppo); }
 }

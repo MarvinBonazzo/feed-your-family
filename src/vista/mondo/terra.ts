@@ -60,10 +60,10 @@ export class Terra {
       // cordolo a strisce fuori dai bordi: passando dà il ritmo, e più si corre più sfreccia
       const oltre = max(a.sub(lat), lat.sub(b)), largo = float(0.3), cord = smoothstep(float(0), aa, oltre).mul(smoothstep(largo.add(aa), largo.sub(aa), oltre)), passoC = s.div(2.4).add(oltre.mul(0.22)), fc = fwidth(passoC).mul(0.75).add(0.002), t1 = abs(fract(passoC).sub(0.5)), scuro = smoothstep(float(0.25).sub(fc), float(0.25).add(fc), t1);
       const lontana = smoothstep(0.05, 0.4, fc), tinta = mix(vec3(0.985, 0.975, 0.945), vec3(0.34, 0.31, 0.42), mix(scuro, float(0.5), lontana).mul(0.72)), orlo = smoothstep(float(0.035).add(aa), float(0.035).sub(aa), abs(oltre.sub(largo)));
-      // tratti di pennarello di traverso: scorrono sotto ai piedi e fanno sentire quanto si va
-      const passoT = s.add(sin(lat.mul(1.7)).mul(0.1)).div(2.6), ft = fwidth(passoT).mul(0.8).add(0.002), t2 = abs(fract(passoT).sub(0.5)), tratto = smoothstep(float(0.034).add(ft), float(0.034).sub(ft).max(0), t2).mul(smoothstep(0.3, 0.06, ft)).mul(dentro).mul(sin(lat.mul(5.3).add(floor(passoT).mul(2.4))).mul(0.5).add(0.62).clamp(0, 1)), via2 = mix(via, via.mul(0.46), tratto.mul(0.85));
+      // colpi di pennarello lunghi e sottili, nel senso di marcia: scorrono sotto ai piedi e fanno sentire quanto si va
+      const col = lat.div(0.47).add(40), colonna = floor(col), caso = fract(sin(colonna.mul(12.9898)).mul(43758.5453)), passoT = s.div(caso.mul(2.4).add(4.2)).add(caso.mul(7)), giro = floor(passoT), caso2 = fract(sin(colonna.mul(78.233).add(giro.mul(37.719))).mul(24634.6345));
+      const lungo = abs(fract(passoT).sub(0.5)).div(caso2.mul(0.13).add(0.07)), fc2 = fwidth(col).mul(0.8).add(0.002), centro = abs(fract(col).sub(caso.mul(0.4).add(0.3)).add(sin(s.mul(0.9).add(caso.mul(20))).mul(0.03))), grosso = float(0.055).mul(smoothstep(1.05, 0.55, lungo)), tratto = smoothstep(grosso.add(fc2), grosso.sub(fc2).max(0), centro).mul(step(lungo, 1.05)).mul(step(0.42, caso2)).mul(smoothstep(0.3, 0.08, fc2)).mul(dentro), via2 = mix(via, via.mul(0.5), tratto.mul(0.8));
       const c = mix(mix(mix(mix(base, via2, dentro), tinta, cord), vec3(0.055, 0.05, 0.07), orlo.mul(0.5)), vec3(0.055, 0.05, 0.07), riga.mul(0.86));
-      void step;
       return vec4(nebbia(c), 1);
     })();
     const g = new THREE.PlaneGeometry(220, 260);

@@ -54,8 +54,8 @@ export class Hud {
     this.grido.hidden = false;
     this.tG = 1.5;
   }
-  combo(nome: string): void { this.codaGran.push(nome); if (this.tGran <= 0) this.prossima(); }
-  private prossima(): void { const n = this.codaGran.shift(); if (!n) { this.gran.hidden = true; return; } this.gran.replaceChildren(el('span', {}, n)); this.gran.hidden = false; this.grido.hidden = true; this.tGran = 1.35; }
+  combo(nome: string, punti = 0): void { this.codaGran.push(punti ? `${nome}|+${numero(punti)}` : nome); if (this.tGran <= 0) this.prossima(); }
+  private prossima(): void { const n = this.codaGran.shift(); if (!n) { this.gran.hidden = true; return; } const [a, b] = n.split('|'); this.gran.replaceChildren(el('span', {}, a, b ? el('b', {}, b) : '')); this.gran.hidden = false; this.grido.hidden = true; this.tGran = 1.15; }
   /** `resta`: quanto manca alla fine della combo, 0..1 */
   passo(dt: number, resta: number): void {
     if (this.tGran > 0 && (this.tGran -= dt) <= 0) this.prossima();

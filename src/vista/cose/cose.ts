@@ -75,10 +75,42 @@ export class Cose {
     let n = 0;
     const tot = cose.size + chi.size, uno = (): void => { fatto?.(++n / tot); };
     await Promise.all([...[...cose].map(async ([k, s]) => { this.oggetti.set(k, await oggetto(k, this.piena, s)); uno(); }), ...[...chi].map(async (p) => { this.modelli.set(p, await persona(p, this.piena, this.campioni)); uno(); })]);
-    for (const p of chi) { const v = this.ferme.get(p) ?? []; while (v.length < 2) v.push(new Persona(p, this.modelli.get(p)!)); this.ferme.set(p, v); }
+    for (const p of chi) { const v = this.ferme.get(p) ?? []; while (v.length < 5) v.push(new Persona(p, this.modelli.get(p)!)); this.ferme.set(p, v); }
     this.teliLiberi = roba.includes('striscione') ? [0, 1, 2].map(() => striscione(scritta, tinta, LARGA * 2 - 0.25, TIPI.striscione.alto)) : [];
     this.teli = [...this.teliLiberi];
   }
+  /** chi è venuto a vedere il bacio: le persone vere incontrate per strada */
+  private platea: { q: Persona; x: number; z: number; da: number; modo: 'batte' | 'saluta' | 'litiga'; t: number }[] = [];
+  /** arrivano di corsa da dietro e dai lati, si mettono in semicerchio e applaudono; due non sono d'accordo */
+  festeggia(x: number, z: number): void {
+    if (this.platea.length) return;
+    this.scenaX = x; this.scenaZ = z;
+    const posti = [[-1.5, -1.5], [1.62, -1.35], [-2.3, -1.1], [2.45, -1.75], [-3.15, -2], [3.25, -1.05]], tutti = [...this.ferme.keys()], no = tutti.filter((p) => LANCIATORI.includes(p)), va2 = tutti.filter((p) => !LANCIATORI.includes(p)), giro = Math.floor(Math.random() * va2.length), si = [...va2.slice(giro), ...va2.slice(0, giro)], chi = [...si, ...no];
+    // al terzo e al quarto posto chi protesta, se nel livello c'è
+    if (no.length && si.length > 2) { chi.splice(chi.indexOf(no[0]), 1); chi.splice(2, 0, no[0]); }
+    posti.forEach(([dx, dz], i) => { const p = chi[i % chi.length]; if (!p) return; const q = this.chiama(p), l = Math.sign(dx); this.gruppo.add(q.gruppo); this.platea.push({ q, x: x + dx, z: z + dz, da: x + dx * 1.2 + l * (2.6 + (i >> 1) * 0.5), modo: LANCIATORI.includes(p) ? 'litiga' : i % 3 === 2 ? 'saluta' : 'batte', t: -(i % 2) * 0.12 - (i >> 1) * 0.16 }); q.gruppo.position.set(x + dx * 1.2 + l * 9, 0, z + dz); });
+  }
+  private pubblico(dt: number, camera: THREE.Camera): void {
+    for (const w of this.platea) {
+      const { q } = w, g = q.gruppo, u = Math.min(1, Math.max(0, (w.t += dt) / 0.95)), k = 1 - (1 - u) ** 2, x = w.da + (w.x - w.da) * k, l = Math.sign(w.x - w.da);
+      g.position.set(x, 0, w.z);
+      const meta = u < 1 ? (l * Math.PI) / 2 : l * 0.55, gira = 1 - Math.exp(-dt * 8);
+      if (w.t < 0) g.rotation.y = meta; else g.rotation.y += (meta - g.rotation.y) * gira;
+      if (u < 1) q.passo((2 * (1 - u) * Math.abs(w.x - w.da)) / 0.95); else q.fai(w.modo === 'litiga' ? 'litiga' : 'saluta', 0.3);
+      q.viso(w.modo === 'litiga' ? { rabbia: 0.9 } : { sorriso: 1 });
+      q.guarda(this.scenaX, 1.4, this.scenaZ, true);
+      q.aggiorna(dt, Math.min(12, Math.abs(g.position.z - camera.position.z)));
+      this.segni.ombra(x, w.z, 0.35, 0.3, 0.6, true);
+      if (w.modo === 'batte' && u >= 1) {
+        // le mani si aprono e si richiudono davanti al petto
+        g.updateMatrixWorld(true);
+        const t = q.ossa.get('upperarm_l')!.getWorldPosition(v1), r = q.ossa.get('upperarm_r')!.getWorldPosition(v2), mx = (t.x + r.x) / 2, my = (t.y + r.y) / 2 - 0.2, mz = (t.z + r.z) / 2, a = g.rotation.y, ap = 0.03 + 0.17 * Math.abs(Math.sin(w.t * 13.5 + w.x * 3)) ** 0.8, fx = Math.sin(a) * 0.43, fz = Math.cos(a) * 0.43, sx = Math.cos(a) * ap, sz = -Math.sin(a) * ap, e = Math.min(1, (w.t - 0.95) * 3);
+        if (e > 0) { q.afferra('l', mx + fx + sx, my + (1 - e) * -0.4, mz + fz + sz); q.afferra('r', mx + fx - sx, my + (1 - e) * -0.4, mz + fz - sz); }
+      }
+    }
+  }
+  private scenaX = 0;
+  private scenaZ = 0;
   /** durante la prova nascosta: anche i segni a terra e la traiettoria dei lanci */
   private provino = false;
   /** una copia di tutto davanti all'obiettivo: così la scheda video prepara i programmi prima che si cominci */
@@ -97,6 +129,8 @@ export class Cose {
   nuova(oo: readonly Ostacolo[], vv: readonly { corsia: number; m: number }[]): void {
     this.oo = oo; this.vv = vv; this.provino = false;
     for (const i of [...this.vive.keys()]) this.toglie(i);
+    for (const w of this.platea) { this.gruppo.remove(w.q.gruppo); this.ferme.get(w.q.id)!.push(w.q); }
+    this.platea = [];
     for (const c of this.capi.values()) this.gruppo.remove(c.o);
     this.capi.clear();
     this.volanti.via();
@@ -152,10 +186,25 @@ export class Cose {
     for (let i = c.daQui; i < this.oo.length && this.oo[i].m < s + 96; i++) if (!this.vive.has(i)) this.nasce(i);
     for (const w of this.vive.values()) this.anima(w, p, s, dt, zc);
     for (const [x, zz, y] of this.piedi) this.segni.scarabocchio(x, zz, y);
-    if (this.provino) { this.segni.croce(0, -8, 0.5); this.segni.ombra(1, -8, 1, 1); this.segni.traccia.punto(0, 0.5, -8, 0.1, true); }
+    this.pubblico(dt, camera);
+    if (c.stato === 'corre') this.davanti(p, s, camera);
+    if (this.provino) { this.segni.insegna.metti(0, 1, -8, 0.5, 1, 0, 1, camera); this.segni.croce(0, -8, 0.5); this.segni.ombra(1, -8, 1, 1); this.segni.traccia.punto(0, 0.5, -8, 0.1, true); }
     this.segni.fine();
     this.volanti.passo(dt, c.v * 0.25);
     this.vestiti(p, s, dt, camera);
+  }
+  /** il primo ostacolo nella corsia di chi corre: il suo segno sta anche in alto, dove la testa non lo copre */
+  private davanti(p: Partita, s: number, camera: THREE.Camera): void {
+    const c = p.corsa;
+    for (let i = c.daQui; i < this.oo.length; i++) {
+      const o = this.oo[i], t = TIPI[o.tipo], quando = (o.m - s) / Math.max(1, c.v), x = latoDi(o, s);
+      if (quando > 2.4 || o.m - s > 60) return;
+      if (quando < 0.16 || t.classe === 'lancio' || c.esito(i) !== 0 || Math.abs(x - xDi(c.corsia)) > (corsieDi(o) * LARGA) / 2 - 0.3) continue;
+      const w = this.vive.get(i); if (!w || w.caduta) continue;
+      const [col, riga, k] = ({ sopra: [0, 0, 1], sotto: [3, 0, 1], muro: [1, 0, 0.86], persona: [2, 1, 0.86] } as Record<string, [number, number, number]>)[t.classe], d = avantiDi(o, s) - s, nasce = Math.min(1, (2.4 - quando) * 4) * Math.min(1, (quando - 0.16) * 9), molla = Math.abs(Math.sin(this.tempo * 7)) * 0.13;
+      this.segni.insegna.metti(corsieDi(o) > 1 ? xDi(c.corsia) : x, (t.classe === 'persona' ? 2.2 : t.classe === 'muro' ? Math.max(1.9, t.alto + 0.35) : t.classe === 'sotto' ? t.alto + 1.05 : t.alto + 0.75) + molla * (col === 3 ? -1 : 1) + d * 0.012, -(avantiDi(o, s) - this.origine), (0.72 + d * 0.026) * k, col, riga, nasce, camera);
+      return;
+    }
   }
   private anima(w: Viva, p: Partita, s: number, dt: number, zc: number): void {
     const { o } = w, t = TIPI[o.tipo], v = p.corsa.v, z = -(avantiDi(o, s) - this.origine), x = latoDi(o, s), dist = Math.abs(z - zc), quando = (o.m - s) / Math.max(1, v);
@@ -267,7 +316,7 @@ export class Cose {
     if (!w || w.caduta || TIPI[w.o.tipo].classe !== 'persona') return;
     w.caduta = true;
     const q = w.gente[0], mossa = v3.set(0, 0, (TIPI[w.o.tipo].passo ?? 0) * v), f = Math.min(1.35, v / 12);
-    const [ux, uy, uz, alto] = { volante: [verso * 0.6, 2.6, -8.5 * f, 0.72], atterramento: [verso * 1.2, 0.6, -5.2 * f, 0.02], spinta: [verso * 5, 1.1, -2.2 * f, 0.78], laterale: [verso * 7.2, 2, -2 * f, 0.55], trampolino: [0, -2.4, -2.5 * f, 0.95], urto: [verso * 1.8, 1, -4.4 * f, 0.6] }[come] as [number, number, number, number];
+    const [ux, uy, uz, alto] = { volante: [verso * 1.4, 4.3, -9.5 * f, 0.72], atterramento: [verso * 1.2, 0.6, -5.2 * f, 0.02], spinta: [verso * 6.4, 2.1, -2.4 * f, 0.78], laterale: [verso * 8.4, 3.4, -2.2 * f, 0.55], trampolino: [0, -2.4, -2.5 * f, 0.95], urto: [verso * 1.8, 1, -4.4 * f, 0.6] }[come] as [number, number, number, number];
     q.colpisci(mossa.clone(), new THREE.Vector3(ux, uy, uz), alto);
     if (w.mano) {
       if (w.attrezzo === 'vassoio' || w.attrezzo === 'calice') this.suona('vetro', w.x / 6);

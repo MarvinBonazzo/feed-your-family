@@ -9,6 +9,7 @@ import { scordaOggetti } from '../vista/cose/oggetti';
 import { scordaPersone } from '../vista/cose/gente';
 import { TEMI } from '../vista/temi';
 import type { Tema } from '../vista/temi/tipi';
+import { G } from '../vista/moto/pose';
 import { Vestiario } from '../vista/vestiti/vestiario';
 import { volantino } from '../vista/vestiti/figurina';
 import { Schermi, type Palcoscenico, type Risultato } from '../ui/schermi';
@@ -355,7 +356,7 @@ export class App implements Palcoscenico {
     if (c.modo === 'sopra' && o) suono.fai(o.tipo === 'auto' ? 'lamiera' : 'passo_legno', 0.6); else suono.fai(`passo_${v.tema.passo}` as Effetto, 0.5, { lato: this.conta % 2 ? 0.12 : -0.12 });
     const d = this.fogliAmbo!.io.aspetti[5];
     // un pizzico di polvere a ogni passo: più si va forte, più resta indietro
-    if (!d.passi && c.modo === 'terra') v.schizzi.fai('sbuffo', 1, p.x + (this.conta % 2 ? 0.12 : -0.12), 0.07, v.origine - p.s + 0.3, { v: new THREE.Vector3(0, 0.5, c.v * 0.12), sparso: 0.35, lato: 0.07 + c.v * 0.003, vita: 0.24, cresce: 1.6 });
+    if (!d.passi && c.modo === 'terra') v.schizzi.fai('sbuffo', 1, p.x + (this.conta % 2 ? 0.12 : -0.12), 0.07, v.origine - p.s + 0.3, { v: new THREE.Vector3(0, 0.5, c.v * 0.12), sparso: 0.4, lato: 0.1 + c.v * 0.005, vita: 0.3, cresce: 1.7 });
     if (d.passi) v.schizzi.fai(d.passi, 1, p.x, p.y + 0.08, v.origine - p.s + 0.25, { sparso: 0.5, lato: 0.24, vita: 0.6 });
     if (d.scia) v.schizzi.fai(d.scia, 1, p.x, p.y + 0.95, v.origine - p.s + 0.4, { v: new THREE.Vector3(0, 0.35, 0.8), sparso: 0.4, lato: 0.26, vita: 0.7 });
   }
@@ -375,7 +376,7 @@ export class App implements Palcoscenico {
         this.voce.evento('mossa', e.mossa, c.molt);
         break;
       }
-      case 'combo': dati.combo[e.id] = (dati.combo[e.id] ?? 0) + 1; if (dati.combo[e.id] === 1) this.nuoveCombo.push(e.id); h.combo(t().nomi[e.id]); suono.fai('nome', 0.8); v.schizzi.fai('stella', 6, p.x, p.y + 1.5, z, { sparso: 2.4, lato: 0.26, vita: 0.9, peso: 3 }); break;
+      case 'combo': dati.combo[e.id] = (dati.combo[e.id] ?? 0) + 1; if (dati.combo[e.id] === 1) this.nuoveCombo.push(e.id); h.combo(t().nomi[e.id], e.punti); suono.fai('nome', 0.8); v.schizzi.fai('stella', 6, p.x, p.y + 1.5, z, { sparso: 2.4, lato: 0.26, vita: 0.9, peso: 3 }); break;
       case 'finecombo': h.finecombo(); break;
       case 'colpo': {
         const { io } = this.fogliAmbo!;
@@ -401,12 +402,19 @@ export class App implements Palcoscenico {
     else if (m === 'rimbalzo') suono.fai('molla', 0.8);
     else if (m === 'tetto') suono.fai(o?.tipo === 'auto' ? 'lamiera' : 'legno', 0.8);
     else if (m === 'schivata') { suono.fai('schivata', 0.6); if (d) v.schizzi.fai('riga', 3, p.x + Math.sign(d.x - p.x) * 0.5, 1.1, z, { v: new THREE.Vector3(0, 0, 3), sparso: 0.6, lato: 0.3, vita: 0.35 }); }
-    else if (m === 'volante' || m === 'laterale') { suono.fai('calcio', 1); suono.fai('cade', 0.7, { tono: 0.9 }); p.ferma = 0.075; if (d) v.schizzi.fai('botto', 1, d.x, 1.35, d.z + 0.3, { sparso: 0, lato: 0.95, vita: 0.3 }); }
-    else if (m === 'spinta') { suono.fai('spinta', 0.9); p.ferma = 0.04; if (d) v.schizzi.fai('botto', 1, d.x, 1.25, d.z + 0.3, { sparso: 0, lato: 0.6, vita: 0.25 }); }
+    else if (m === 'volante' || m === 'laterale') { suono.fai('calcio', 1); suono.fai('cade', 0.7, { tono: 0.9 }); p.ferma = 0.075; this.scoppia(v, m === 'volante' ? [G.puntaD, G.cavigliaD] : [G.puntaD, G.puntaS], d, 1.05, 0.34); }
+    else if (m === 'spinta') { suono.fai('spinta', 0.9); p.ferma = 0.04; this.scoppia(v, [G.manoS, G.manoD], d, 0.7, 0.28); }
     else if (m === 'atterramento') { suono.fai('spinta', 0.9); suono.fai('cade', 0.8); p.ferma = 0.055; if (d) v.schizzi.fai('botto', 1, d.x, 0.35, d.z + 0.3, { sparso: 0, lato: 0.7, vita: 0.28 }); }
     else if (m === 'trampolino') { suono.fai('balzo', 0.9); suono.fai('calcio', 0.6); p.ferma = 0.05; if (d) v.schizzi.fai('botto', 1, d.x, 1.7, d.z, { sparso: 0, lato: 0.7, vita: 0.28 }); }
   }
-  private rumoreScena(n: string): void { const m: Record<string, Effetto> = { bacio: 'bacio', bacetto: 'bacetto', balzo: 'balzo', vergogna: 'vergogna' }; if (m[n]) suono.fai(m[n], 0.9); }
+  /** lo scoppio sta dove si tocca davvero, dietro a chi colpisce e davanti a chi le prende; ai lati volano due stelline */
+  private scoppia(v: VistaCorsa, punti: readonly number[], d: THREE.Vector3 | null, lato: number, vita: number): void {
+    if (!d) return;
+    const { g } = v.anima, dx = d.x, dz = d.z, i = punti.reduce((a, b) => (Math.hypot(g[a * 3] - dx, g[a * 3 + 2] - dz) <= Math.hypot(g[b * 3] - dx, g[b * 3 + 2] - dz) ? a : b)), x = g[i * 3] * 0.55 + dx * 0.45, y = Math.max(0.6, g[i * 3 + 1]), z = Math.max(g[i * 3 + 2] - 0.12, dz + 0.32);
+    v.schizzi.fai('botto', 1, x, y, z, { sparso: 0, lato, vita });
+    v.schizzi.fai('stella', 3, x, y + 0.1, z, { sparso: 2.6, lato: 0.2, vita: 0.6, peso: 5 });
+  }
+  private rumoreScena(n: string): void { const m: Record<string, Effetto> = { bacio: 'bacio', bacetto: 'bacetto', balzo: 'balzo', vergogna: 'vergogna', applauso: 'applauso' }; if (m[n]) suono.fai(m[n], 0.9); }
 
   // ---------------------------------------------------------------- la lezione
   private insegna(p: Partita): void {

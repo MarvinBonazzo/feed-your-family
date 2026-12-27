@@ -32,6 +32,14 @@ def pennarello(sec=0.22, seme=1):
 def smack():
     n = int(0.16 * SR); t = np.arange(n) / SR; x = np.sin(2 * np.pi * np.cumsum(700 + 1900 * np.minimum(1, t / 0.035) ** 2) / SR) * np.exp(-((t - 0.035) / 0.018) ** 2) + fisso(np.random.default_rng(4).standard_normal(n), [1200, 7000], 'band') * np.exp(-((t - 0.04) / 0.012) ** 2) * 0.5; return x * 0.8
 def respiro(sec=0.5, dentro=True, seme=1): n = int(sec * SR); u = np.linspace(0, 1, n); x = np.random.default_rng(seme).standard_normal(n); return fisso(x, [600, 3000] if dentro else [350, 2000], 'band') * np.sin(np.pi * u ** (0.7 if dentro else 0.45)) ** 2 * 0.4
+def applauso(sec=3.4, mani=9):
+    """nove persone che battono le mani, ognuna col suo ritmo: ogni colpo è un soffio corto"""
+    r = np.random.default_rng(31); n = int(sec * SR); o = np.zeros(n + SR); m = int(0.045 * SR); t = np.arange(m) / SR
+    for _ in range(mani):
+        p, x, f, v = r.uniform(0.17, 0.25), r.uniform(0, 0.5), r.uniform(900, 1700), r.uniform(0.5, 1)
+        while x < sec:
+            i = int(x * SR); c = fisso(r.standard_normal(m), [f * 0.7, f * 2.6], 'band') * np.exp(-t / 0.0085) * np.minimum(1, t / 0.0006); o[i:i + m] += c * v * r.uniform(0.7, 1); x += p * r.uniform(0.9, 1.1)
+    u = np.arange(n) / n; x = o[:n] * np.minimum(1, u * 6) * np.minimum(1, (1 - u) * 2.4); return x / np.abs(x).max() * 0.75
 P = lambda *v, giu=None, su=None, tono=1.0, vol=0.7: [vero(x, 0.24, vol, tono * k, giu, su) for x in v for k in (1.0, 1.09)]
 S = {
     'passo_strada': P('k:stone01', 's:sfx100v2_footstep_01', 's:sfx100v2_footstep_02'),
@@ -56,7 +64,7 @@ S = {
     **{f'su{i}': [pizzico(69 + n, 0.12, 5200, 'quadra') * 0.7] for i, n in enumerate((0, 3, 5, 7, 10, 12, 15, 17, 19, 22))},
     'tocco': [pennarello(0.09, 2), pennarello(0.08, 5)], 'riga': [pennarello(0.24, 1), pennarello(0.28, 4)], 'foglio': [vero('a:paper_01', 0.4, 0.6), vero('a:paper_03', 0.45, 0.6)],
     'moneta': [pizzico(88, 0.07, 7000, 'vetro') * 0.7], 'compra': [nota([81, 85, 88, 93], 0.5)], 'no': [insieme((0, pizzico(52, 0.1, 1500, 'quadra')), (0.11, pizzico(49, 0.16, 1300, 'quadra')))], 'sblocca': [nota([69, 73, 76, 81, 88], 0.8)],
-    'bacetto': [smack() * 0.6], 'bacio': [insieme((0, smack()), (0.09, campana(88, 1.4) * 0.35))], 'vergogna': [insieme((0, vero('a:plop_01', 0.3, 0.8)), (0.1, solista(57, 0.35, 64, 'quadra', 1500) * 0.6))], 'balzo': [insieme((0, vero('a:spring_06', 0.7, 0.4, 0.7)), (0, fruscio(0.7, 600, 5000, 1.4, 8) * 0.4))],
+    'applauso': [applauso()], 'bacetto': [smack() * 0.6], 'bacio': [insieme((0, smack()), (0.09, campana(88, 1.4) * 0.35))], 'vergogna': [insieme((0, vero('a:plop_01', 0.3, 0.8)), (0.1, solista(57, 0.35, 64, 'quadra', 1500) * 0.6))], 'balzo': [insieme((0, vero('a:spring_06', 0.7, 0.4, 0.7)), (0, fruscio(0.7, 600, 5000, 1.4, 8) * 0.4))],
     'fiato': [respiro(0.42, True, 1), respiro(0.5, False, 2), respiro(0.4, True, 3), respiro(0.46, False, 4)], 'freccia': [insieme((0, pizzico(81, 0.09, 6000, 'vetro')), (0.09, pizzico(86, 0.14, 6000, 'vetro')))],
 }
 def ciclo(sec, f):

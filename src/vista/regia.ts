@@ -47,7 +47,7 @@ export class Regia {
   t = 0;
   /** da quando si possono mostrare i punti */
   get pronta(): boolean { return this.t > this.dura; }
-  private dura = 5.6;
+  private dura = 6.7;
   private fase = 0;
   private da = { x: 0, y: 0, z: 0 };
   private cx = 0;
@@ -70,6 +70,8 @@ export class Regia {
   }
   private inquadra(ox: number, oy: number, oz: number, mx: number, my: number, mz: number, fov: number, k: number, dt: number): void {
     if (this.vicino > 0) { const q = this.vicino, l = this.labbra, z = 1 - 0.46 * q, dx = ox - mx, dy = oy - my, dz = oz - mz; mx += (l[0] - mx) * q; my += (l[1] - 0.13 - my) * q; ox = mx + dx * z; oy = my + dy * z; oz = mz + dz * z; k = Math.max(k, 3.6 * q); }
+    // finito il primo piano ci si allontana: c'è tutto un mondo che applaude
+    const l2 = tra(this.finale * 4, 2.2, 3.6); ox = mx + (ox - mx) * (1 + 0.3 * l2); oz = mz + (oz - mz) * (1 + 0.36 * l2); oy += 0.12 * l2; my += 0.1 * l2;
     const a = this.occhio.camera.aspect, w = a < 1 ? 1.3 + (1 - a) * 0.5 : 1, u = 1 - Math.exp(-k * dt), { o, m } = this.cam;
     o.lerp(v.set(mx + (ox - mx) * w, oy, mz + (oz - mz) * w), u);
     m.lerp(v.set(mx, my, mz), u);
@@ -89,6 +91,8 @@ export class Regia {
     E.affanno = 1;
     E.passo(meta, dt, 16);
   }
+  /** a che punto è il gran finale: il cuore dietro, la gente che arriva */
+  finale = 0;
   /** quanto esulta il mondo di carta, 0..1 */
   mondo = 0;
   /**
@@ -105,7 +109,7 @@ export class Regia {
     E.sposta(c, 0, z); A.sposta(-c, 0, -z);
     // si guardano, un po' voltati verso chi guarda: di profilo stretto la faccia sparirebbe
     const f = E.giunto('testa'), b = A.giunto('testa'), dx = b[0] - f[0], ddy = b[1] - f[1], q = Math.hypot(dx, ddy) || 1;
-    for (const [o, m] of [[E, 1], [A, -1]] as const) { o.guarda[0] += ((m * dx) / q - o.guarda[0]) * w; o.guarda[1] += ((m * ddy) / q - o.guarda[1]) * w; o.guarda[2] += (0.5 - o.guarda[2]) * w; }
+    for (const [o, m] of [[E, 1], [A, -1]] as const) { o.guarda[0] += ((m * dx) / q - o.guarda[0]) * w; o.guarda[1] += ((m * ddy) / q - o.guarda[1]) * w; o.guarda[2] += (0.8 - o.guarda[2]) * w; }
     this.labbra = [(f[0] + b[0]) / 2, (f[1] + b[1]) / 2, (f[2] + b[2]) / 2];
   }
   private labbra: [number, number, number] = [0, 0, 0];
@@ -210,7 +214,7 @@ export class Regia {
       kE = 7; kA = 5.5; B = 3.35;
       if (ora(T + 1.55)) { const m = A.giunto('manoD'); this.schizzi.fai('cuore', 3, m[0], m[1] + 0.1, cz, { lato: 0.16, vita: 1.2 }); this.suono('bacetto'); }
       this.inquadra(cx - 0.6 + tra(s, 2.2, 3.4) * 0.8, 1.1 + 0.35 * tra(s, 2.2, 3.4), cz + 4.1 - 0.7 * tra(s, 0.4, 1.6) + 1.3 * tra(s, 2.2, 3.2), cx, 0.98 + 0.3 * tra(s, 2.2, 3.4), cz, 36, 2.4, dt);
-      this.dura = 6.6;
+      this.dura = 7.7;
     } else if (this.id === 'fattoria') {
       // due passi di ballo e un casqué
       if (s < 0.35) { tmpE.copia(FIATONE).verso(RITTO, 0.5); } else if (s < 1.9) { const q = Math.sin((s - 0.35) * 8.1); tmpE.copia(TENDE).metti('cosciaS', -0.1, -0.9, -0.42 * q).metti('cosciaD', 0.1, -0.9, 0.42 * q); tmpA.copia(TENDE).metti('cosciaS', -0.1, -0.9, 0.42 * q).metti('cosciaD', 0.1, -0.9, -0.42 * q); const m = Math.sin((s - 0.35) * 4) * 0.012; E.x += m; A.x += m; } else { tmpE.copia(REGGE); tmpA.copia(CASQUE); }
@@ -229,7 +233,7 @@ export class Regia {
     } else {
       // sessanta chilometri: non hanno più fiato. Prima si siedono sulla fronte l'uno dell'altra, poi tutto il resto
       if (s < 1.6) { tmpE.copia(FIATONE); tmpA.copia(FIATONE); } else if (s < 3) { tmpE.copia(CUORE_MANO); tmpA.copia(CUORE_MANO); } else { tmpE.copia(CINGE); tmpA.copia(s > 4.4 ? PIEDINO : AL_COLLO); }
-      kE = kA = 4; B = 3.7; this.dura = 8; vitaE = nucaA = tra(s, 3.1, 3.7); pari = 0;
+      kE = kA = 4; B = 3.7; this.dura = 8.9; vitaE = nucaA = tra(s, 3.1, 3.7); pari = 0;
       this.inquadra(cx, 1.36, cz + 5 - 1.2 * tra(s, 1.5, 6), cx, 1.08, cz, 37, 1.6, dt);
     }
     if (vitaE > 0) { this.posaMano(E, 1, A, 'vita', 0.06, 0.02, 0.12, vitaE); this.posaMano(E, 0, A, 'vita', 0.08, 0.08, -0.12, vitaE); }
@@ -251,6 +255,10 @@ export class Regia {
     if (vicini > 0) this.unisci(vicini, dt, pari, this.id === 'aeroporto' ? 0.15 : undefined);
     this.vicino = tra(s, B - 0.55, B + 0.1) * (1 - tra(s, B + 1.5, B + 2.5));
     baciano(s > B - 0.2);
+    this.finale = sat((s - B - 0.1) / 3.4) ** 0.8;
+    // chi abbraccia sta sotto, chi è abbracciata sopra: due maniche non si mescolano mai. Il cuore fra le bocche lo disegna uno solo
+    amata.davanti = 0.13; eroe.cuore = s > B ? Math.min(1, (s - B) * 5) * (1 + 0.35 * Math.max(0, 1 - (s - B) * 2.2)) : 0;
+    if (ora(T + B + 0.75)) this.suono('applauso');
     if (ora(T + B)) { this.suono('bacio'); const h = this.labbra; for (const l of [-1, 1]) this.schizzi.fai('cuore', 6, h[0] + l * 0.55, h[1] + 0.25, cz - 0.6, { sparso: 1.5, lato: 0.27, vita: 2, v: v.set(l * 1.1, 1.1, 0).clone() }); }
     this.mondo = tra(s, B, B + 0.3) * (1 - 0.65 * tra(s, B + 2.6, B + 4));
     if (s > B) { this.cuoricini(dt, 0.42, this.labbra[0] + (Math.random() < 0.5 ? -0.6 : 0.6), this.labbra[1] + 0.2); if (s < B + 3.4) this.attorno(dt); }
