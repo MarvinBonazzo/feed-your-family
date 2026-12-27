@@ -8,7 +8,7 @@ export const aeroporto: Tema = {
     corsie(p, w, h, ['#ece8dc', '#e3dfd2', '#dbe3ee', '#e3dfd2', '#ece8dc'], { riga: '#8b8574' });
     // sassi ai lati, tappeto mobile in mezzo
     for (let i = 0; i < 40; i++) { const c = p.caso.uno([0, 1, 3, 4]), x = ((c + 0.15 + p.caso.n() * 0.7) * w) / 5, y = 40 + p.caso.n() * (h - 80); p.linea(p.giro(x, y, 22 + p.caso.n() * 16, 15), { c: '#bdb7a5', w: 3.5, chiuso: true }); }
-    for (let i = 0; i < 8; i++) { const y = (i + 0.5) * (h / 8); p.linea([[w * 0.45, y + 20], [w * 0.5, y - 14], [w * 0.55, y + 20]], { c: '#a9bcd6', w: 7 }); }
+    for (let i = 0; i < 8; i++) { const y = (i + 0.5) * (h / 8); p.linea([[w * 0.41, y], [w * 0.59, y + 3]], { c: '#a9bcd6', w: 6 }).linea([[w * 0.41, y + 14], [w * 0.59, y + 16]], { c: '#c3d0e2', w: 4 }); }
   },
   orizzonte: (f) => {
     f.m([0, 72, 160, 62, 320, 70, 620, 66, 800, 60, 950, 72]);

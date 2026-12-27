@@ -167,6 +167,7 @@ export class Cose {
         q.guarda(p.x, 1.45 + p.y, -(s - this.origine), quando > 0.02 && quando < (w.attrezzo === 'telefono' ? 0.62 : 2.1));
         if (quando < 0.75 && quando > 0) q.viso({ spavento: Math.min(1, (0.75 - quando) * 2.2) });
         this.segni.ombra(x, z, 0.35, 0.3, 0.6, true);
+        if (quando > 0) this.segni.scoppio(x, z + 1.15, 0.92);
       }
       q.aggiorna(dt, dist);
       if (w.mano) this.inMano(w, q);
@@ -184,10 +185,11 @@ export class Cose {
         q.gruppo.rotation.y = 0;
         q.passo((t.passo ?? 0) * v);
         q.aggiorna(dt, dist);
+        this.regge(q, o.tipo, g, dist);
         this.segni.ombra(x + lato * l, z - 0.52, 0.35, 0.3, 0.6, true);
       });
       this.segni.ombra(x, z - 0.1, corre * LARGA - 0.8, 0.2, 0.3);
-      for (let i = 0; i < corre; i++) this.segni.frecciaGiu(x + (i - (corre - 1) / 2) * LARGA, z + 1.5, 0.95);
+      for (let i = 0; i < corre; i++) this.segni.frecciaGiu(x + (i - (corre - 1) / 2) * LARGA, z + 1.7, 0.95);
       return;
     }
     g.position.set(x, 0, z);
@@ -196,7 +198,15 @@ export class Cose {
     g.scale.y += ((fresco ? 0.8 : 1) - g.scale.y) * Math.min(1, dt * (fresco ? 40 : 9));
     const largo = Math.min(LARGA - 0.2, 1.55), prof = Math.min(t.lunga, 5.2);
     this.segni.ombra(x, z - prof / 2, largo, prof, 0.66);
-    if (t.classe === 'sopra') this.segni.freccia(x, z + 1.35, 0.95);
+    if (t.classe === 'sopra') this.segni.freccia(x, z + 1.55, 0.95); else this.segni.croce(x, z + 1.2, 0.9);
+  }
+  /** le mani di chi porta stanno davvero sotto a quello che porta */
+  private regge(q: Persona, tipo: TipoId, g: THREE.Object3D, dist: number): void {
+    if (dist > 45 || q.crollo) return;
+    const sotto = tipo === 'tappeto' ? 0.23 : tipo === 'tubo' ? 0.13 : 0.35, p = q.gruppo.position, x = p.x;
+    q.gruppo.updateMatrixWorld(true);
+    // una mano avanti e una indietro, coi palmi in su
+    q.afferra('r', x - 0.2, g.position.y - sotto, g.position.z - 0.07); q.afferra('l', x + 0.2, g.position.y - sotto, g.position.z - 0.07);
   }
   /** quello che hanno in mano segue la mano, ma il vassoio resta dritto e il telefono guarda la faccia */
   private inMano(w: Viva, q: Persona): void {
@@ -236,7 +246,13 @@ export class Cose {
       if (u > 1.04) { w.caduta = true; this.suona('tonfo', x / 6); w.gruppo = w.gruppo.filter((k) => k !== g); this.volanti.lancia(g, v1.set((x - w.x) / T, vy - 9.8 * tt, (zb - w.z) / T), v2.set(8, 3, 6 * lato), 0.12, 2.4); w.mano = null; const c = w.copie.pop()!, n = w.attrezzo; w.attrezzo = ''; void c; void n; }
     }
     void s; void dt; void v;
-    if (quando < 3.1 && quando > -0.05) this.segni.bersaglio(x, zb, 1.25 + Math.max(0, quando - 0.5) * 0.12 + Math.sin(this.tempo * 14) * 0.05, Math.min(1, (3.1 - quando) * 3));
+    if (quando < 3.1 && quando > -0.05) {
+      const giu = o.tipo === 'lancio_alto', nasce = Math.min(1, (3.1 - quando) * 3);
+      this.segni.bersaglio(x, zb, 1.35 + Math.max(0, quando - 0.5) * 0.12 + Math.sin(this.tempo * 14) * 0.05, nasce, giu);
+      // la strada che farà, a puntini che corrono dalla mano al bersaglio
+      const x0 = w.x, z0 = w.z, y0 = (w as { y?: number }).y ?? 1.6, vy = (y - y0 + 4.9 * VOLO * VOLO) / VOLO, fatto = Math.max(0, (tc - RILASCIO) / VOLO), passo = (this.tempo * 1.5) % 1;
+      for (let i = 0; i < 13; i++) { const u = (i + passo) / 13; if (u < fatto + 0.03) continue; const tt = u * VOLO; this.segni.traccia.punto(x0 + (x - x0) * u, Math.max(0.1, y0 + vy * tt - 4.9 * tt * tt), z0 + (zb - z0) * u, 0.055 * nasce * Math.min(1, u * 8, (1 - u) * 8 + 0.3), giu); }
+    }
   }
 
   // ---------------------------------------------------------------- quando ci si tocca

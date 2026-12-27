@@ -69,6 +69,7 @@ export class Regia {
     eroe.faccia = { occhi: 'aperti', bocca: 0.5, ciglia: 0.3 };
   }
   private inquadra(ox: number, oy: number, oz: number, mx: number, my: number, mz: number, fov: number, k: number, dt: number): void {
+    if (this.vicino > 0) { const q = this.vicino, l = this.labbra, z = 1 - 0.46 * q, dx = ox - mx, dy = oy - my, dz = oz - mz; mx += (l[0] - mx) * q; my += (l[1] - 0.13 - my) * q; ox = mx + dx * z; oy = my + dy * z; oz = mz + dz * z; k = Math.max(k, 3.6 * q); }
     const a = this.occhio.camera.aspect, w = a < 1 ? 1.3 + (1 - a) * 0.5 : 1, u = 1 - Math.exp(-k * dt), { o, m } = this.cam;
     o.lerp(v.set(mx + (ox - mx) * w, oy, mz + (oz - mz) * w), u);
     m.lerp(v.set(mx, my, mz), u);
@@ -94,10 +95,12 @@ export class Regia {
    * Porta le due teste a un soffio l'una dall'altra, sulla stessa linea: si spostano i corpi interi, mai solo la testa.
    * `pari`: quanto la testa di chi è arrivato può stare più in alto; senza, l'altezza resta quella della posa.
    */
-  private unisci(w: number, dt: number, pari?: number): void {
+  private unisci(w: number, dt: number, pari?: number, tetto?: number): void {
     const { E, A } = this, e = E.giunto('testa'), a = A.giunto('testa'), D = 2 * MISURE.testa + 0.026, lato = a[0] < e[0] ? -1 : 1, k = 1 - Math.exp(-dt * (1.5 + w * w * 26)) * 1;
     let dy = a[1] - e[1];
     if (pari !== undefined) { const su = (dy + pari) * k; E.sposta(0, su, 0); dy -= su; }
+    // chi sta più in alto si abbassa finché le bocche si possono incontrare
+    if (tetto !== undefined && dy > tetto) { const giu = (dy - tetto) * k; A.sposta(0, -giu, 0); dy -= giu; }
     const vuole = lato * Math.sqrt(Math.max(0.03, D * D - Math.min(dy * dy, D * D * 0.8))), c = (a[0] - e[0] - vuole) * 0.5 * k * sat(w * 1.5), z = (a[2] - e[2]) * 0.5 * k;
     E.sposta(c, 0, z); A.sposta(-c, 0, -z);
     // si guardano, un po' voltati verso chi guarda: di profilo stretto la faccia sparirebbe
@@ -106,6 +109,8 @@ export class Regia {
     this.labbra = [(f[0] + b[0]) / 2, (f[1] + b[1]) / 2, (f[2] + b[2]) / 2];
   }
   private labbra: [number, number, number] = [0, 0, 0];
+  /** quanto si è addosso alle due facce, 0..1: solo attorno al momento del bacio */
+  private vicino = 0;
   /** appoggia una mano su un punto del corpo dell'altro */
   private posaMano(chi: Attore, l: 0 | 1, su: Attore, dove: keyof typeof G, dx: number, dy: number, dz: number, w: number): void { const p = su.giunto(dove); chi.mani[l] = w > 0.01 ? { x: p[0] + dx, y: p[1] + dy, z: p[2] + dz, w } : null; }
   private cuoricini(dt: number, ogni: number, x = this.cx, y = 1.75, d: 'cuore' | 'bolla' | 'fiore' | 'stella' | 'nota' = 'cuore'): void { if ((this.cuori -= dt) < 0) { this.cuori = ogni; this.schizzi.fai(d, 1, x + (Math.random() - 0.5) * 0.5, y, this.cz - 0.4, { v: v.set(0, 0.55, 0).clone(), sparso: 0.35, lato: 0.24, vita: 2.2, gira: 0.8 }); } }
@@ -195,12 +200,12 @@ export class Regia {
       kE = 9; kA = 6; B = 2.75; if (u >= 1) { pari = 0; E.y += Math.sin(t * 1.6) * 0.0006; }
       eroe.corda = u > 0.3 ? [E.x + 0.25, 1.6 + 5.2 * tra(u, 0.3, 0.8), cz - 0.3] : null;
       if (ora(T + 0.56)) { this.schizzi.fai('sbuffo', 9, cx - 0.5, 0.1, cz, { sparso: 2, lato: 0.3, vita: 1.4 }); this.suono('balzo'); }
-      { const k = tra(s, 0.2, 1.1); this.inquadra(cx + 0.5 * Math.sin(s * 0.4), 1.5 + 0.3 * k, cz + 4.6 + 1.5 * k, cx + 0.05, 1.1 + 0.72 * k, cz, 39, 4, dt); }
+      { const k = tra(s, 0.2, 1.1); const mz2 = cx + ((E.x + A.x) / 2 - cx) * k; this.inquadra(mz2 + 0.4 * Math.sin(s * 0.4), 1.5 + 0.3 * k, cz + 4.6 + 0.95 * k, mz2, 1.1 + 0.6 * k, cz, 39, 4, dt); }
     } else if (this.id === 'condominio') {
       // in ginocchio, un bacio sulla mano; poi ci si alza e il bacio è quello vero
       if (s < 0.4) tmpE.copia(FIATONE); else if (s < 2.5) { tmpE.copia(INGINOCCHIATO); if (s > 1.2) tmpE.metti('collo', 0, 0.7, -0.7); tmpA.copia(MANO_BACIATA); } else { tmpE.copia(MANI_GIUNTE); tmpA.copia(MANI_GIUNTE); pari = 0; const w = tra(s, 2.6, 3.1), a = E.giunto('spallaD'), b = A.giunto('spallaS'), x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2 - 0.2; for (const o of [E, A]) for (const l of [0, 1]) if (o === A || l === 1) o.mani[l] = { x, y: y + (l ? 0.012 : -0.012), z: cz + ((o === E) === (l === 1) ? 0.13 : -0.05), w };
         // piovono lapilli: si apre l'ombrello e si continua
-        const h = E.giunto('testa'); E.mani[0] = { x: h[0] + 0.12, y: h[1] - 0.02, z: cz - 0.2, w: tra(s, 2.7, 3.2) }; eroe.ombrello = tra(s, 3, 3.3) * (1 + 0.12 * Math.sin(Math.min(1, (s - 3) / 0.6) * Math.PI)); if (ora(T + 3.05)) this.suono('balzo'); }
+        const h = E.giunto('testa'); E.mani[0] = { x: h[0] - 0.3, y: h[1] - 0.06, z: cz + 0.1, w: tra(s, 2.7, 3.2) }; eroe.sporge = 0.36; eroe.ombrello = tra(s, 3, 3.3) * (1 + 0.12 * Math.sin(Math.min(1, (s - 3) / 0.6) * Math.PI)); if (ora(T + 3.05)) this.suono('balzo'); }
       if (s > 0.6 && s < 2.4) { const m = A.giunto('manoD'); E.x += (m[0] - 0.27 - E.giunto('testa')[0]) * (1 - Math.exp(-dt * 6)); A.guarda[1] = 0; E.mani[1] = { x: m[0] - 0.03, y: m[1] - 0.05, z: m[2], w: tra(s, 0.8, 1.2) * (1 - tra(s, 2.1, 2.4)) }; } else if (s < 2.5) E.mani[1] = null;
       kE = 7; kA = 5.5; B = 3.35;
       if (ora(T + 1.55)) { const m = A.giunto('manoD'); this.schizzi.fai('cuore', 3, m[0], m[1] + 0.1, cz, { lato: 0.16, vita: 1.2 }); this.suono('bacetto'); }
@@ -243,7 +248,8 @@ export class Regia {
     tmpE.metti('guarda', 0.5, 0, -0.86); tmpA.metti('guarda', -0.5, 0, -0.86);
     E.passo(tmpE, dt, kE); A.passo(tmpA, dt, kA);
     const vicini = tra(s, this.id === 'aeroporto' ? 0.35 : B - 0.75, B);
-    if (vicini > 0) this.unisci(vicini, dt, pari);
+    if (vicini > 0) this.unisci(vicini, dt, pari, this.id === 'aeroporto' ? 0.15 : undefined);
+    this.vicino = tra(s, B - 0.55, B + 0.1) * (1 - tra(s, B + 1.5, B + 2.5));
     baciano(s > B - 0.2);
     if (ora(T + B)) { this.suono('bacio'); const h = this.labbra; for (const l of [-1, 1]) this.schizzi.fai('cuore', 6, h[0] + l * 0.55, h[1] + 0.25, cz - 0.6, { sparso: 1.5, lato: 0.27, vita: 2, v: v.set(l * 1.1, 1.1, 0).clone() }); }
     this.mondo = tra(s, B, B + 0.3) * (1 - 0.65 * tra(s, B + 2.6, B + 4));

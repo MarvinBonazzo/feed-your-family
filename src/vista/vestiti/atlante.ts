@@ -49,7 +49,7 @@ export interface CapoVestito {
   disegno?: Disegno;
   festa?: Festa;
 }
-export interface Aspetto { sesso: Sesso; texture: THREE.Texture; forme: Forme; capelli?: (a: Attrezzi) => void; cappello?: (a: Attrezzi) => void; viso?: (a: Attrezzi) => void; schiena?: CapoVestito['schiena']; scia?: Disegno; passi?: Disegno; festa?: Festa }
+export interface Aspetto { sesso: Sesso; texture: THREE.Texture; forme: Forme; capelli?: (a: Attrezzi) => void; cappello?: (a: Attrezzi) => void; copre?: boolean; visiera?: boolean; viso?: (a: Attrezzi) => void; schiena?: CapoVestito['schiena']; scia?: Disegno; passi?: Disegno; festa?: Festa }
 
 /** Tinta di pennarello: piatta, con qualche passata più scura e i segni della punta. */
 export function tinta(p: Penna, w: number, h: number, c: string, o: { righe?: number; angolo?: number } = {}): void {
@@ -60,6 +60,8 @@ export function tinta(p: Penna, w: number, h: number, c: string, o: { righe?: nu
   p.colora([[-8, -8], [w + 8, -8], [w + 8, h + 8], [-8, h + 8]], '#8f8a9c', { w: 17, fitto: o.righe ?? 1.5, alfa: 0.16, angolo: o.angolo ?? -1.1, fuori: 0 });
   t.restore();
 }
+/** cappelli da cui i capelli spuntano comunque */
+const APERTI = new Set(['m_c_corona', 'f_c_fiori', 'f_c_gatta', 'f_c_tiara']);
 /** Mette insieme i capi, dal più interno al più esterno. */
 export class Guardaroba {
   readonly tela: HTMLCanvasElement;
@@ -80,11 +82,11 @@ export class Guardaroba {
     t.globalAlpha = 1;
     t.fillStyle = '#fff';
     t.fillRect(0, 0, LATO, LATO);
-    let cappello: Aspetto['cappello'], n = 1;
+    let cappello: Aspetto['cappello'], copre = false, visiera = false, n = 1;
     const g: Partial<Aspetto> = {};
     for (const c of capi) {
       Object.assign(forme, c.forme);
-      if (c.testa) cappello = c.testa;
+      if (c.testa) { cappello = c.testa; copre = !APERTI.has(c.id); visiera = !!c.visiera; }
       if (c.viso) g.viso = c.viso;
       if (c.schiena) g.schiena = c.schiena;
       if (c.posto === 'scia') g.scia = c.disegno;
@@ -102,7 +104,7 @@ export class Guardaroba {
       });
     }
     this.texture.needsUpdate = true;
-    return { sesso, texture: this.texture, forme, capelli, cappello, ...g };
+    return { sesso, texture: this.texture, forme, capelli, cappello, copre, visiera, ...g };
   }
   libera(): void { this.texture.dispose(); }
 }

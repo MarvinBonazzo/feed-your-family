@@ -6,7 +6,7 @@ const { Fn, attribute, cameraPosition, length, positionWorld, smoothstep, textur
 import { Penna } from '../penna';
 import { ACCENTO, ACCENTO_GIU } from './oggetti';
 
-const MAX = 64;
+const MAX = 64, ROSSO = '#d8202f';
 class Fila {
   readonly mesh: THREE.InstancedMesh;
   private n = 0;
@@ -26,33 +26,58 @@ class Fila {
   metti(x: number, z: number, w: number, d: number, a = 0, b = 0, c = 0): void { if (this.n >= MAX) return; this.m.makeScale(w, 1, d).setPosition(x, 0, z); this.mesh.setMatrixAt(this.n, this.m); this.dati.setXYZW(this.n++, a, b, c, 0); }
   fine(): void { this.mesh.count = this.n; this.mesh.visible = this.n > 0; this.mesh.instanceMatrix.needsUpdate = true; this.dati.needsUpdate = true; }
 }
+/** il foglietto: quattro riquadri per riga, due righe. Arancione = salta, blu = abbassati, rosso = di qui no, giallo = dagliele */
+const COL = 4, RIGHE = 2;
 function foglietto(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = 2048; c.height = 512;
-  const t = c.getContext('2d')!, p = new Penna(t, 3, 30, ACCENTO, 7);
-  // due frecce verso l'alto: "salta qui"
-  for (const y of [120, 290]) p.linea([[70, y + 130], [256, y], [442, y + 130]], { w: 58, c: '#ffffff', trema: 5 });
-  for (const y of [120, 290]) p.linea([[70, y + 130], [256, y], [442, y + 130]], { w: 36, c: ACCENTO, trema: 7, doppio: true });
-  // bersaglio: tondo e croce, rosso
-  const q = new Penna(t, 9, 22, '#d8202f', 7);
-  q.tondo(768, 256, 200, 200, { w: 40, c: '#ffffff' }).tondo(768, 256, 200, 200, { w: 24, c: '#d8202f', doppio: true });
-  q.linea([[660, 150], [876, 362]], { w: 30, c: '#d8202f' }).linea([[880, 156], [656, 366]], { w: 30, c: '#d8202f' });
-  // una sbarra e due frecce verso chi corre: "passaci sotto"
-  const g2 = new Penna(t, 4, 30, ACCENTO_GIU, 7);
-  for (const [c, w] of [['#ffffff', 56], [ACCENTO_GIU, 34]] as const) {
-    g2.linea([[1610, 70], [1974, 64]], { w: w + 6, c, trema: 5 });
-    for (const y of [170, 320]) g2.linea([[1622, y], [1792, y + 118], [1962, y]], { w, c, trema: 6, doppio: c !== '#ffffff' });
-  }
-  // l'ombra degli omini: uno scarabocchio, come tutto il resto di loro
+  c.width = 512 * COL; c.height = 512 * RIGHE;
+  const t = c.getContext('2d')!, BI = '#ffffff';
+  const su = (x: number, y: number, k: number, colore: string, seme: number, verso = 1): void => {
+    const p = new Penna(t, seme, 30, colore, 6);
+    for (const [w, c2] of [[98 * k, BI], [68 * k, colore]] as const) for (const d of [-95, 75]) p.linea([[x - 178 * k, y + (d + 62 * verso) * k], [x, y + (d - 62 * verso) * k], [x + 178 * k, y + (d + 62 * verso) * k]], { w, c: c2, trema: 5, doppio: c2 !== BI });
+  };
+  // 0,0: due frecce verso l'alto, "salta qui"
+  su(256, 256, 1.12, ACCENTO, 3);
+  // 1,0: una croce a pennellate, "di qui non si passa"
+  const q = new Penna(t, 9, 22, ROSSO, 7);
+  for (const [w, c2] of [[104, BI], [70, ROSSO]] as const) q.linea([[612, 108], [924, 404]], { w, c: c2, doppio: c2 !== BI }).linea([[920, 100], [616, 412]], { w, c: c2, doppio: c2 !== BI });
+  // 3,0: due frecce verso chi corre, "passaci sotto"
+  su(1792, 256, 1.12, ACCENTO_GIU, 4, -1);
+  // 2,0: l'ombra degli omini, uno scarabocchio come tutto il resto di loro
   const o = new Penna(t, 5, 16, '#3a3644', 6), g: [number, number][] = [];
   for (let i = 0; i < 30; i++) { const u = i / 29, x = 1064 + u * 432, h = 205 * Math.sqrt(1 - (u * 2 - 1) ** 2); g.push([x, 256 + (i % 2 ? h : -h)]); }
   o.linea(g, { w: 15 });
+  // 0,1 e 1,1: il bersaglio di chi lancia, con dentro cosa fare: saltare o abbassarsi
+  for (const [x, col, verso] of [[256, ACCENTO, 1], [768, ACCENTO_GIU, -1]] as const) {
+    const b = new Penna(t, 12, 22, col, 6);
+    b.pieno(b.giro(x, 768, 236, 236), BI); b.tondo(x, 768, 214, 214, { w: 40, c: col, doppio: true });
+    su(x, 768, 0.62, col, 13, verso);
+  }
+  // 2,1: lo scoppio dei fumetti, "a questo una spinta"
+  const y = new Penna(t, 21, 16, '#17151a', 5), v: [number, number][] = [];
+  for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2, r = i % 2 ? 150 : 218 + (i % 4) * 9; v.push([1280 + Math.cos(a) * r, 768 + Math.sin(a) * r]); }
+  y.pieno(v, '#ffd83a'); y.linea(v, { w: 20, chiuso: true });
   const x = new THREE.CanvasTexture(c); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x;
+}
+/** la traiettoria di ciò che vola: una fila di puntini dalla mano al bersaglio */
+class Traccia {
+  readonly mesh: THREE.InstancedMesh;
+  private n = 0;
+  private m = new THREE.Matrix4();
+  private c = [new THREE.Color(ACCENTO), new THREE.Color(ACCENTO_GIU)];
+  constructor() {
+    this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicNodeMaterial({ fog: false }), MAX);
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.mesh.frustumCulled = false; this.mesh.setColorAt(0, this.c[0]);
+  }
+  via(): void { this.n = 0; }
+  punto(x: number, y: number, z: number, r: number, giu: boolean): void { if (this.n >= MAX) return; this.m.makeScale(r, r, r).setPosition(x, y, z); this.mesh.setMatrixAt(this.n, this.m); this.mesh.setColorAt(this.n++, this.c[giu ? 1 : 0]); }
+  fine(): void { this.mesh.count = this.n; this.mesh.visible = this.n > 0; this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor!.needsUpdate = true; }
 }
 export class Segni {
   readonly gruppo = new THREE.Group();
   readonly ombre: Fila;
   readonly segni: Fila;
+  readonly traccia = new Traccia();
   constructor(lontano: number) {
     const sf = (): any => smoothstep(lontano * 0.95, lontano * 0.5, length((positionWorld as any).xz.sub((cameraPosition as any).xz)) as any);
     const a = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }), d = varying(attribute('dati', 'vec4') as any) as any;
@@ -63,16 +88,19 @@ export class Segni {
     })();
     this.ombre = new Fila(a, 0.014, -7);
     const b = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, fog: false }), foglio = foglietto(), e = varying(attribute('dati', 'vec4') as any) as any;
-    b.fragmentNode = Fn(() => { const c = texture(foglio, vec2(uv().x.add(e.x).div(4), uv().y)); return vec4(c.rgb, c.a.mul(e.y).mul(sf())); })();
+    b.fragmentNode = Fn(() => { const c = texture(foglio, vec2(uv().x.add(e.x).div(COL), uv().y.add(e.z.oneMinus()).div(RIGHE))); const d = length((positionWorld as any).xz.sub((cameraPosition as any).xz)) as any; /* appena superati svaniscono: conta quello che arriva */ return vec4(c.rgb, c.a.mul(e.y).mul(sf()).mul(smoothstep(3.6, 5.3, d))); })();
     this.segni = new Fila(b, 0.02, -6.5);
-    this.gruppo.add(this.ombre.mesh, this.segni.mesh);
+    this.gruppo.add(this.ombre.mesh, this.segni.mesh, this.traccia.mesh);
   }
-  via(): void { this.ombre.via(); this.segni.via(); }
-  fine(): void { this.ombre.fine(); this.segni.fine(); }
+  via(): void { this.ombre.via(); this.segni.via(); this.traccia.via(); }
+  fine(): void { this.ombre.fine(); this.segni.fine(); this.traccia.fine(); }
   ombra(x: number, z: number, w: number, d: number, forza = 0.62, tonda = false): void { this.ombre.metti(x, z, w + 0.55, d + 0.55, forza, tonda ? 0.95 : 0.55, tonda ? 1 : 0); }
-  freccia(x: number, z: number, forza: number): void { this.segni.metti(x, z, 1.15, 1.35, 0, forza); }
-  frecciaGiu(x: number, z: number, forza: number): void { this.segni.metti(x, z, 1.15, 1.35, 3, forza); }
+  // larghi quanto la corsia e allungati: visti di sbieco devono restare grossi
+  freccia(x: number, z: number, forza: number): void { this.segni.metti(x, z, 1.3, 2, 0, forza); }
+  frecciaGiu(x: number, z: number, forza: number): void { this.segni.metti(x, z, 1.3, 2, 3, forza); }
+  croce(x: number, z: number, forza: number): void { this.segni.metti(x, z, 1.05, 1.5, 1, forza); }
+  scoppio(x: number, z: number, forza: number): void { this.segni.metti(x, z, 1.15, 1.3, 2, forza, 1); }
   /** sotto a un omino a `y` metri da terra */
   scarabocchio(x: number, z: number, y: number): void { const k = Math.max(0.35, 1 - y * 0.35); this.segni.metti(x, z, 0.82 * k, 0.4 * k, 2, 0.6 * k); }
-  bersaglio(x: number, z: number, lato: number, forza: number): void { this.segni.metti(x, z, lato, lato, 1, forza); }
+  bersaglio(x: number, z: number, lato: number, forza: number, giu: boolean): void { this.segni.metti(x, z, lato, lato * 1.25, giu ? 1 : 0, forza, 1); }
 }

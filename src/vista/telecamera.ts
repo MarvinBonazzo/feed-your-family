@@ -37,7 +37,7 @@ export class Telecamera {
     this.x = verso(this.x, x * largo, 9, dt);
     this.y = verso(this.y, y * 0.5, y > this.y ? 7 : 11, dt);
     this.inclina = verso(this.inclina, Math.max(-1, Math.min(1, vx / 12)) * 0.035 * this.scosse, 8, dt);
-    this.campo = verso(this.campo, sat((v - 9) / 11) * 13, 2.5, dt);
+    this.campo = verso(this.campo, sat((v - 5.5) / 13) * 15, 2.5, dt);
     this.urto = Math.max(0, this.urto - dt * 2.8);
     this.spinta = Math.max(0, this.spinta - dt * 3.2);
     const t = this.tempo, u2 = this.urto * this.urto * this.scosse, passo = terra ? Math.sin(fase * Math.PI * 4) * 0.022 * this.scosse : 0, trema = (n: number): number => Math.sin(t * (51 + n * 17) + n) * u2;

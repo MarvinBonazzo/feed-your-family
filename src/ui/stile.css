@@ -92,6 +92,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (orientation: portrait) { .armadio .schede { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px 4px; overflow: visible; padding-bottom: 6px; } .armadio .schede button { font-size: 14.5px; padding: 6px 2px; min-height: 34px; } #hud .addosso span { width: min(6.6vw, 28px); } }
 .schede button[aria-selected=true] { background: var(--giallo); border-color: var(--nero); }
 .capi { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(94px, 1fr)); align-content: start; }
+.capo.caro canvas, .capo.caro img { opacity: .5; filter: saturate(.55); }
+.capo.caro span { opacity: .75; }
+.capo:not(.caro):not(.ho) .pr { color: #17151a; }
 .capo .pr { margin-top: auto; padding-top: 5px; }
 .capo { position: relative; background: #fff; border: 2.5px solid #bdb8c4; border-radius: var(--storto); padding: 6px 4px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: 15px; line-height: 1.05; min-height: 118px; }
 .capo canvas { width: 72px; height: 72px; }
@@ -99,7 +102,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .capo.ho .pr { color: var(--verde); }
 .capo.su { border-color: var(--nero); background: #fff3bd; }
 .capo.prova { border-color: var(--rosso); border-width: 3px; }
-.capo.caro canvas { opacity: .8; }
 
 /* ---- tabelle */
 .tabella { width: 100%; border-collapse: collapse; font-size: 18px; }

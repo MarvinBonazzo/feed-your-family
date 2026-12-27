@@ -111,6 +111,20 @@ export class Persona {
       o.parent!.getWorldQuaternion(qb).premultiply(inv).invert(); o.quaternion.copy(qb.multiply(qd)); o.updateMatrixWorld(true);
     }
   }
+  /** porta una mano in un punto del mondo piegando spalla e gomito; va chiamata dopo `aggiorna` */
+  afferra(l: 'l' | 'r', x: number, y: number, z: number): void {
+    const o1 = this.ossa.get(`upperarm_${l}`), o2 = this.ossa.get(`lowerarm_${l}`), o3 = this.ossa.get(`hand_${l}`);
+    if (!o1 || !o2 || !o3) return;
+    const A = o1.getWorldPosition(va), B = o2.getWorldPosition(vb), C = o3.getWorldPosition(vc), a = A.distanceTo(B), b = B.distanceTo(C);
+    const verso = vd.set(x, y, z).sub(A), d = Math.min(a + b - 0.004, Math.max(Math.abs(a - b) + 0.02, verso.length())); verso.normalize();
+    // il gomito cade in basso e un po' in fuori
+    const polo = ve.set(l === 'r' ? -0.45 : 0.45, -1, -0.35).applyQuaternion(this.gruppo.quaternion); polo.addScaledVector(verso, -polo.dot(verso)).normalize();
+    const avanti = (a * a + d * d - b * b) / (2 * d), lato = Math.sqrt(Math.max(0, a * a - avanti * avanti)), E = vf.copy(A).addScaledVector(verso, avanti).addScaledVector(polo, lato), T = vg.copy(A).addScaledVector(verso, d);
+    const gira = (o: THREE.Object3D, da: THREE.Vector3, a2: THREE.Vector3): void => { o.getWorldQuaternion(qb).premultiply(qa.setFromUnitVectors(da.normalize(), a2.normalize())); o.parent!.getWorldQuaternion(qc).invert(); o.quaternion.copy(qc.multiply(qb)); o.updateMatrixWorld(true); };
+    gira(o1, B.sub(A), vh.copy(E).sub(A));
+    o2.getWorldPosition(vb); o3.getWorldPosition(vc);
+    gira(o2, vc.sub(vb), vh.copy(T).sub(vb));
+  }
   viso(f: Partial<Record<Faccia, number>>): void { Object.assign(this.meta, { spavento: 0, rabbia: 0, sorriso: 0 }, f); }
   colpisci(mossa: THREE.Vector3, urto: THREE.Vector3, alto: number): void { this.crollo = new Crollo(this.corpo, this.ossa, mossa, urto, alto); this.viso({ spavento: 1 }); }
   aggiorna(dt: number, dist: number): void {
@@ -124,4 +138,4 @@ export class Persona {
     for (const m of this.visi) for (const [k, i] of Object.entries(m.morphTargetDictionary ?? {})) if (k in this.faccia) m.morphTargetInfluences![i] = this.faccia[k as Faccia] * (k === 'battito' ? 1 - this.faccia.spavento : 1);
   }
 }
-const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qd = new THREE.Quaternion();
+const va = new THREE.Vector3(), vb = new THREE.Vector3(), vc = new THREE.Vector3(), vd = new THREE.Vector3(), ve = new THREE.Vector3(), vf = new THREE.Vector3(), vg = new THREE.Vector3(), vh = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qd = new THREE.Quaternion();

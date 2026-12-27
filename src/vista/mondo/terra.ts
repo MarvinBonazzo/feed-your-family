@@ -61,7 +61,7 @@ export class Terra {
       const oltre = max(a.sub(lat), lat.sub(b)), largo = float(0.3), cord = smoothstep(float(0), aa, oltre).mul(smoothstep(largo.add(aa), largo.sub(aa), oltre)), passoC = s.div(2.4).add(oltre.mul(0.22)), fc = fwidth(passoC).mul(0.75).add(0.002), t1 = abs(fract(passoC).sub(0.5)), scuro = smoothstep(float(0.25).sub(fc), float(0.25).add(fc), t1);
       const lontana = smoothstep(0.05, 0.4, fc), tinta = mix(vec3(0.985, 0.975, 0.945), vec3(0.34, 0.31, 0.42), mix(scuro, float(0.5), lontana).mul(0.72)), orlo = smoothstep(float(0.035).add(aa), float(0.035).sub(aa), abs(oltre.sub(largo)));
       // tratti di pennarello di traverso: scorrono sotto ai piedi e fanno sentire quanto si va
-      const passoT = s.add(sin(lat.mul(1.7)).mul(0.1)).div(3.4), ft = fwidth(passoT).mul(0.8).add(0.002), t2 = abs(fract(passoT).sub(0.5)), tratto = smoothstep(float(0.022).add(ft), float(0.022).sub(ft).max(0), t2).mul(smoothstep(0.3, 0.06, ft)).mul(dentro).mul(sin(lat.mul(5.3).add(floor(passoT).mul(2.4))).mul(0.5).add(0.62).clamp(0, 1)), via2 = mix(via, via.mul(0.62), tratto.mul(0.75));
+      const passoT = s.add(sin(lat.mul(1.7)).mul(0.1)).div(2.6), ft = fwidth(passoT).mul(0.8).add(0.002), t2 = abs(fract(passoT).sub(0.5)), tratto = smoothstep(float(0.034).add(ft), float(0.034).sub(ft).max(0), t2).mul(smoothstep(0.3, 0.06, ft)).mul(dentro).mul(sin(lat.mul(5.3).add(floor(passoT).mul(2.4))).mul(0.5).add(0.62).clamp(0, 1)), via2 = mix(via, via.mul(0.46), tratto.mul(0.85));
       const c = mix(mix(mix(mix(base, via2, dentro), tinta, cord), vec3(0.055, 0.05, 0.07), orlo.mul(0.5)), vec3(0.055, 0.05, 0.07), riga.mul(0.86));
       void step;
       return vec4(nebbia(c), 1);

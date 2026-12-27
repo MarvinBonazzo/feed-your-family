@@ -123,12 +123,12 @@ export class Animatore {
       // il terreno fa tremare tutto, il braccio libero cerca l'equilibrio, la gamba davanti rimbalza
       const br = this.lato > 0 ? 'D' : 'S', scossa = Math.sin(u * 61) * 0.05, onda = Math.sin(u * 15);
       m.metti(`omero${br}`, 0.6 * this.lato, 0.45 + onda * 0.45, -0.55).metti(`avam${br}`, (0.25 + onda * 0.5) * this.lato, 0.75, -0.6).metti('collo', onda * 0.12 * this.lato, 1, 0.05 + scossa);
-      m.d[OSSO.vita * 3 + 1] += 0.55 * liscio(u / 0.5); m.d[OSSO.torace * 3 + 1] += 0.3 * liscio(u / 0.5);
+      m.d[OSSO.vita * 3 + 1] += 0.4 * liscio(u / 0.5); m.d[OSSO.torace * 3 + 1] += 0.25 * liscio(u / 0.5);
       m.d[(this.lato > 0 ? OSSO.cosciaD : OSSO.cosciaS) * 3 + 1] += 0.16 * Math.abs(Math.sin(u * 24)) + scossa;
       if (c.attacca) m.metti(this.lato > 0 ? 'cosciaD' : 'cosciaS', 0.1 * this.lato, 0.34, -1);
       m.h = SCIVOLA.h + 0.02 + 0.022 * Math.abs(Math.sin(u * 30));
       // di sbieco, come sulla terra battuta: da dietro si vedono le gambe che aprono la strada
-      m.gira(0, 0, this.lato * (1.05 - 0.75 * liscio(u / 0.5)));
+      m.gira(0, 0, this.lato * (1.05 - 0.2 * liscio(u / 0.5)));
       // rialzarsi comincia un attimo prima della fine
       if (u > 0.4) { m.verso(ACCOSCIATO, liscio((u - 0.4) / 0.13)); if (u > 0.52) { this.corsa(this.tmp, v); m.verso(this.tmp, liscio((u - 0.52) / 0.16)); } terra = u > 0.56; }
     } else if (c.modo === 'sale') {

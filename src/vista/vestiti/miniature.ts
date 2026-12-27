@@ -18,7 +18,7 @@ function carta(t: CanvasRenderingContext2D, cx: number, cy: number, R: number, d
     for (const [col, piu] of alone ? ([[N, R * 0.13], [c, 0]] as const) : ([[c, 0]] as const)) { t.fillStyle = col; g.forEach((a, i) => { const u = i / (g.length - 1), r = Math.max(0.6, (L * (1 + (sott - 1) * u) + piu) / 2); t.beginPath(); t.arc(a[0], a[1], r, 0, 7); t.fill(); }); }
   };
   return {
-    T, F, vede: () => !dietro, dietro, dt: 0, g: new Float32Array(60), pv: () => [cx, cy, -1], mondo: () => [0, 0, 0], catena,
+    copre: false, cerchio: () => {}, T, F, vede: () => !dietro, dietro, dt: 0, g: new Float32Array(60), pv: () => [cx, cy, -1], mondo: () => [0, 0, 0], catena,
     segno: (pp, w, c) => { p.linea(pp.map(q), { w: w * R * 4.35, c, trema: 0.4 }); },
     toppa: (a, r, c, ry) => { t.fillStyle = N; t.beginPath(); t.ellipse(a[0], a[1], (r + 0.014) * R * 4.35, ((ry ?? r) + 0.014) * R * 4.35, 0, 0, 7); t.fill(); t.fillStyle = c; t.beginPath(); t.ellipse(a[0], a[1], r * R * 4.35, (ry ?? r) * R * 4.35, 0, 0, 7); t.fill(); },
     ciuffo: (pp, w, c, s = 0.35, alone = true) => linea(pp, w, c, s, alone),
