@@ -1,0 +1,717 @@
+{
+ "impiegato": {
+  "file": "sorgenti_pesanti/persone/capo/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "passo",
+  "ciclo": [
+   1,
+   29
+  ],
+  "nf": 16,
+  "dura": 1.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "l_valigia": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "telefono": [
+    0.75,
+    0.0,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/capo",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/capo/taglio.png"
+   },
+   "l_valigia": "sorgenti_pesanti/cose/l_valigia",
+   "telefono": "sorgenti_pesanti/cose/telefono"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y",
+  "punta": {
+   "upperarm_r": [
+    -0.35,
+    -0.55,
+    -0.75
+   ],
+   "lowerarm_r": [
+    0.25,
+    -0.1,
+    1
+   ],
+   "hand_r": [
+    0.3,
+    0.1,
+    1
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "l_valigia",
+    "ossa": [
+     "hand_l"
+    ],
+    "a": [
+     0,
+     0,
+     -0.27
+    ],
+    "gira": [
+     0,
+     0,
+     90
+    ],
+    "scala": 1.35,
+    "meta": true,
+    "lod": ""
+   },
+   {
+    "cosa": "telefono",
+    "ossa": [
+     "hand_r"
+    ],
+    "a": [
+     0.03,
+     -0.02,
+     0.03
+    ],
+    "gira": [
+     0,
+     20,
+     90
+    ],
+    "scala": 1.1
+   }
+  ]
+ },
+ "cameriere": {
+  "file": "sorgenti_pesanti/persone/cameriere/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "passo",
+  "ciclo": [
+   1,
+   29
+  ],
+  "nf": 16,
+  "dura": 1.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "vassoio": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/cameriere",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/cameriere/taglio.png"
+   },
+   "vassoio": "sorgenti_pesanti/cose/vassoio"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y",
+  "punta": {
+   "upperarm_l": [
+    0.45,
+    -0.55,
+    -0.7
+   ],
+   "lowerarm_l": [
+    0.2,
+    -0.35,
+    1
+   ],
+   "hand_l": [
+    0.2,
+    -0.9,
+    0.3
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "vassoio",
+    "ossa": [
+     "hand_l"
+    ],
+    "a": [
+     0.04,
+     -0.08,
+     0.07
+    ],
+    "scala": 1.15,
+    "lod": ""
+   }
+  ]
+ },
+ "invitata": {
+  "file": "sorgenti_pesanti/persone/invitata/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "saluta",
+  "ciclo": [
+   1,
+   76
+  ],
+  "nf": 16,
+  "dura": 3.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "calice": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/invitata",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/invitata/taglio.png"
+   },
+   "calice": "sorgenti_pesanti/cose/calice"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y",
+  "sfuma": 4,
+  "punta": {
+   "upperarm_l": [
+    0.35,
+    -0.5,
+    -0.8
+   ],
+   "lowerarm_l": [
+    -0.1,
+    -0.8,
+    0.6
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "calice",
+    "ossa": [
+     "hand_l"
+    ],
+    "a": [
+     -0.02,
+     -0.08,
+     0.0
+    ],
+    "scala": 1.2,
+    "lod": ""
+   }
+  ]
+ },
+ "nonna": {
+  "file": "sorgenti_pesanti/persone/nonna/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "passo",
+  "ciclo": [
+   1,
+   29
+  ],
+  "nf": 16,
+  "dura": 1.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "l_pianta": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/nonna",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/nonna/taglio.png"
+   },
+   "l_pianta": "sorgenti_pesanti/cose/l_pianta"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 1.95
+  },
+  "verso": "-y",
+  "punta": {
+   "upperarm_l": [
+    0.15,
+    -0.45,
+    -0.9
+   ],
+   "upperarm_r": [
+    -0.15,
+    -0.45,
+    -0.9
+   ],
+   "lowerarm_l": [
+    -0.25,
+    -1,
+    0.1
+   ],
+   "lowerarm_r": [
+    0.25,
+    -1,
+    0.1
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "l_pianta",
+    "ossa": [
+     "hand_l",
+     "hand_r"
+    ],
+    "a": [
+     0,
+     -0.12,
+     -0.05
+    ],
+    "scala": 0.9,
+    "lod": ""
+   }
+  ]
+ },
+ "corridore": {
+  "file": "sorgenti_pesanti/persone/corridore/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "passo",
+  "ciclo": [
+   1,
+   29
+  ],
+  "nf": 16,
+  "dura": 0.72,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/corridore",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/corridore/taglio.png"
+   }
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y"
+ },
+ "traslocatore": {
+  "file": "sorgenti_pesanti/persone/traslocatore/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "saluta",
+  "ciclo": [
+   1,
+   76
+  ],
+  "nf": 16,
+  "dura": 3.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "scatola": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/traslocatore",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/traslocatore/taglio.png"
+   },
+   "scatola": "sorgenti_pesanti/cose/scatola"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y",
+  "sfuma": 4,
+  "punta": {
+   "upperarm_l": [
+    0.2,
+    -0.35,
+    -0.95
+   ],
+   "upperarm_r": [
+    -0.2,
+    -0.35,
+    -0.95
+   ],
+   "lowerarm_l": [
+    0.0,
+    -1,
+    0.1
+   ],
+   "lowerarm_r": [
+    0.0,
+    -1,
+    0.1
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "scatola",
+    "ossa": [
+     "hand_l",
+     "hand_r"
+    ],
+    "a": [
+     0,
+     -0.2,
+     -0.12
+    ],
+    "scala": 1.15,
+    "lod": ""
+   }
+  ]
+ },
+ "distratto": {
+  "file": "sorgenti_pesanti/persone/distratto/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "passo",
+  "ciclo": [
+   1,
+   29
+  ],
+  "nf": 16,
+  "dura": 1.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "telefono": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/distratto",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/distratto/taglio.png"
+   },
+   "telefono": "sorgenti_pesanti/cose/telefono"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y",
+  "punta": {
+   "upperarm_r": [
+    -0.1,
+    -0.45,
+    -0.9
+   ],
+   "lowerarm_r": [
+    0.25,
+    -0.8,
+    0.6
+   ],
+   "neck_01": [
+    0,
+    -0.45,
+    0.9,
+    0.7
+   ],
+   "head": [
+    0,
+    -0.55,
+    0.85,
+    0.8
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "telefono",
+    "ossa": [
+     "hand_r"
+    ],
+    "a": [
+     0.02,
+     -0.07,
+     0.03
+    ],
+    "gira": [
+     70,
+     0,
+     0
+    ],
+    "scala": 1.2
+   }
+  ]
+ },
+ "fattore": {
+  "file": "sorgenti_pesanti/persone/fattore/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "litiga",
+  "ciclo": [
+   1,
+   97
+  ],
+  "nf": 18,
+  "dura": 4.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "l_stivale": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/fattore",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/fattore/taglio.png"
+   },
+   "l_stivale": "sorgenti_pesanti/cose/l_stivale"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y",
+  "sfuma": 4,
+  "punta": {
+   "upperarm_l": [
+    0.25,
+    -0.4,
+    -0.9
+   ],
+   "lowerarm_l": [
+    -0.2,
+    -1,
+    0.3
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "l_stivale",
+    "ossa": [
+     "hand_l"
+    ],
+    "a": [
+     -0.12,
+     -0.05,
+     -0.1
+    ],
+    "scala": 0.8,
+    "lod": ""
+   }
+  ]
+ },
+ "zia": {
+  "file": "sorgenti_pesanti/persone/zia/persona.glb",
+  "solo": "_1(\\.|$)",
+  "azione": "passo",
+  "ciclo": [
+   1,
+   29
+  ],
+  "nf": 16,
+  "dura": 1.0,
+  "tri": 6500,
+  "alfa": true,
+  "posti": {
+   "pieno": [
+    0,
+    0,
+    0.75,
+    1
+   ],
+   "taglio": [
+    0.75,
+    0.5,
+    0.25,
+    0.5
+   ],
+   "l_torta": [
+    0.75,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "imma": {
+   "pieno": "sorgenti_pesanti/persone/zia",
+   "taglio": {
+    "c": "sorgenti_pesanti/persone/zia/taglio.png"
+   },
+   "l_torta": "sorgenti_pesanti/cose/l_torta"
+  },
+  "pelle": 2048,
+  "pelle_n": 1024,
+  "misura": {
+   "alta": 2.15
+  },
+  "verso": "-y",
+  "punta": {
+   "upperarm_l": [
+    0.15,
+    -0.4,
+    -0.9
+   ],
+   "upperarm_r": [
+    -0.15,
+    -0.4,
+    -0.9
+   ],
+   "lowerarm_l": [
+    -0.2,
+    -1,
+    0.15
+   ],
+   "lowerarm_r": [
+    0.2,
+    -1,
+    0.15
+   ]
+  },
+  "aggiungi": [
+   {
+    "cosa": "l_torta",
+    "ossa": [
+     "hand_l",
+     "hand_r"
+    ],
+    "a": [
+     0,
+     -0.1,
+     0.0
+    ],
+    "scala": 1.2,
+    "lod": ""
+   }
+  ]
+ }
+}

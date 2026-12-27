@@ -1,0 +1,332 @@
+{
+ "masso": {
+  "file": "sorgenti_pesanti/natura/boulder_01/boulder_01.gltf",
+  "tri": 3200,
+  "misura": {
+   "alta": 2.2
+  },
+  "stira": [
+   1.05,
+   1,
+   0.8
+  ],
+  "fondi": true
+ },
+ "scoglio": {
+  "file": "sorgenti_pesanti/natura/namaqualand_boulder_05/namaqualand_boulder_05.gltf",
+  "tri": 3600,
+  "misura": {
+   "larga": 4.6
+  },
+  "stira": [
+   1,
+   1.25,
+   1
+  ]
+ },
+ "roccia": {
+  "file": "sorgenti_pesanti/natura/rock_face_02/rock_face_02.gltf",
+  "tri": 3200,
+  "misura": {
+   "alta": 3.0
+  }
+ },
+ "tronco": {
+  "file": "sorgenti_pesanti/natura/dead_tree_trunk/dead_tree_trunk.gltf",
+  "tri": 3600,
+  "misura": {
+   "larga": 4.9
+  },
+  "stira": [
+   1,
+   2.2,
+   2.2
+  ],
+  "terra": false
+ },
+ "deriva": {
+  "file": "sorgenti_pesanti/natura/dead_tree_trunk_02/dead_tree_trunk_02.gltf",
+  "tri": 4600,
+  "misura": {
+   "larga": 7.2
+  }
+ },
+ "ceppo": {
+  "file": "sorgenti_pesanti/natura/tree_stump_01/tree_stump_01.gltf",
+  "tri": 4200,
+  "misura": {
+   "larga": 2.3
+  },
+  "stira": [
+   1,
+   1.7,
+   1
+  ]
+ },
+ "ceppo2": {
+  "file": "sorgenti_pesanti/natura/tree_stump_02/tree_stump_02.gltf",
+  "tri": 4200,
+  "misura": {
+   "larga": 2.3
+  },
+  "stira": [
+   1,
+   1.7,
+   1
+  ]
+ },
+ "radici": {
+  "file": "sorgenti_pesanti/natura/root_cluster_01/root_cluster_01.gltf",
+  "tri": 6500,
+  "misura": {
+   "larga": 4.9
+  },
+  "stira": [
+   1,
+   1.15,
+   0.75
+  ]
+ },
+ "ramo": {
+  "file": "sorgenti_pesanti/natura/dry_branches_medium_01/dry_branches_medium_01.gltf",
+  "tri": 9000,
+  "misura": {
+   "lunga": 2.8
+  },
+  "terra": false,
+  "tieni": [
+   0,
+   0.36,
+   0,
+   1,
+   0,
+   1
+  ]
+ },
+ "albero": {
+  "file": "sorgenti_pesanti/alberi/albero.blend",
+  "tri": 99999,
+  "misura": {
+   "alta": 7.2
+  },
+  "posti": {
+   "leaves": [
+    0.5,
+    0,
+    0.5,
+    1
+   ],
+   "branches": [
+    0,
+    0,
+    0.5,
+    0.5
+   ],
+   "": [
+    0,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "pelle": 2048,
+  "pelle_n": 1024
+ },
+ "albero_secco": {
+  "file": "sorgenti_pesanti/alberi/secco.blend",
+  "tri": 99999,
+  "misura": {
+   "alta": 7.0
+  },
+  "posti": {
+   "branches": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "trunk": [
+    0.5,
+    0,
+    0.5,
+    1
+   ]
+  }
+ },
+ "pino": {
+  "file": "sorgenti_pesanti/alberi/pino.blend",
+  "tri": 99999,
+  "misura": {
+   "alta": 7.4
+  },
+  "posti": {
+   "twigs": [
+    0.5,
+    0,
+    0.5,
+    1
+   ],
+   "branches_dead": [
+    0,
+    0,
+    0.5,
+    0.5
+   ],
+   "branches": [
+    0,
+    0.5,
+    0.5,
+    0.5
+   ]
+  },
+  "pelle": 2048,
+  "pelle_n": 1024
+ },
+ "alberello": {
+  "file": "sorgenti_pesanti/alberi/isola.blend",
+  "tri": 99999,
+  "misura": {
+   "alta": 3.6
+  },
+  "posti": {
+   "leaves": [
+    0.5,
+    0,
+    0.5,
+    1
+   ],
+   "branches": [
+    0,
+    0,
+    0.5,
+    0.5
+   ],
+   "": [
+    0,
+    0.5,
+    0.5,
+    0.5
+   ]
+  }
+ },
+ "basalto": {
+  "file": "sorgenti_pesanti/alberi/basalto.blend",
+  "tri": 9000,
+  "misura": {
+   "larga": 4.7
+  }
+ },
+ "stalattite": {
+  "file": "sorgenti_pesanti/alberi/stalattite.blend",
+  "tri": 4500,
+  "misura": {
+   "alta": 4.6
+  }
+ },
+ "iceberg": {
+  "file": "sorgenti_pesanti/alberi/iceberg.blend",
+  "tri": 4500,
+  "misura": {
+   "larga": 4.8
+  }
+ },
+ "cristallo": {
+  "file": "sorgenti_pesanti/alberi/cristallo.blend",
+  "tri": 5000,
+  "misura": {
+   "larga": 4.4
+  },
+  "luminosa": 1.1
+ },
+ "covone": {
+  "file": "sorgenti_pesanti/alberi/covone.blend",
+  "tri": 3000,
+  "misura": {
+   "larga": 1.9
+  }
+ },
+ "foglie": {
+  "file": "sorgenti_pesanti/alberi/foglie.blend",
+  "tri": 3000,
+  "misura": {
+   "alta": 3.0
+  },
+  "alfa": true,
+  "terra": false
+ },
+ "alga": {
+  "file": "sorgenti_pesanti/alberi/alga.blend",
+  "tri": 3000,
+  "misura": {
+   "alta": 5.0
+  },
+  "aperto": true
+ },
+ "corallo": {
+  "file": "sorgenti_pesanti/alberi/corallo.blend",
+  "tri": 9000,
+  "misura": {
+   "larga": 4.6
+  },
+  "posti": {
+   "corallo": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "rock": [
+    0.5,
+    0,
+    0.5,
+    1
+   ]
+  }
+ },
+ "luna": {
+  "file": "sorgenti_pesanti/alberi/luna.blend",
+  "tri": 5200,
+  "misura": {
+   "alta": 2.3
+  },
+  "terra": false
+ },
+ "anello": {
+  "file": "sorgenti_pesanti/alberi/anello.blend",
+  "tri": 5200,
+  "misura": {
+   "larga": 2.5
+  },
+  "terra": false,
+  "posti": {
+   "moon": [
+    0,
+    0,
+    0.5,
+    1
+   ],
+   "ghiaccio": [
+    0.5,
+    0,
+    0.5,
+    1
+   ]
+  }
+ },
+ "sasso": {
+  "file": "sorgenti_pesanti/alberi/sasso.blend",
+  "tri": 900,
+  "misura": {
+   "alta": 1.0
+  },
+  "terra": false
+ },
+ "zolla": {
+  "file": "sorgenti_pesanti/alberi/zolla.blend",
+  "tri": 3000,
+  "misura": {
+   "larga": 2.7
+  },
+  "terra": false
+ }
+}

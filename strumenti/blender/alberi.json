@@ -1,0 +1,42 @@
+{
+ "albero": {
+  "da": "tree_small_02",
+  "foglie": [
+   "leav"
+  ],
+  "legno": 1700,
+  "foglie_tri": 9500,
+  "ingrandisci": 4.4,
+  "foglie_n": 2600
+ },
+ "secco": {
+  "da": "tree_small_02",
+  "foglie": [
+   "leav"
+  ],
+  "legno": 2600,
+  "foglie_tri": 10,
+  "senza_foglie": true
+ },
+ "pino": {
+  "da": "fir_sapling_medium",
+  "pezzo": 0,
+  "foglie": [
+   "twig"
+  ],
+  "legno": 1500,
+  "foglie_tri": 9500,
+  "ingrandisci": 4.6,
+  "foglie_n": 3600
+ },
+ "isola": {
+  "da": "island_tree_02",
+  "foglie": [
+   "leav"
+  ],
+  "legno": 1500,
+  "foglie_tri": 6500,
+  "ingrandisci": 3.9,
+  "foglie_n": 1500
+ }
+}

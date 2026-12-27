@@ -1,0 +1,502 @@
+{
+ "pipistrello": {
+  "file": "sorgenti_pesanti/animali/glb/pipistrello1.glb",
+  "ciclo": [
+   1,
+   12
+  ],
+  "nf": 12,
+  "tri": 4200,
+  "misura": {
+   "larga": 2.1
+  },
+  "terra": false,
+  "verso": "-y",
+  "pelo": "pelo",
+  "assi": [
+   -2,
+   3,
+   -1
+  ],
+  "ruota": [
+   0,
+   -18,
+   0
+  ]
+ },
+ "lucertola": {
+  "file": "sorgenti_pesanti/animali/glb/lucertola.glb",
+  "azione": "WALK",
+  "ciclo": [
+   1,
+   40
+  ],
+  "nf": 18,
+  "tri": 6500,
+  "misura": {
+   "lunga": 4.2
+  },
+  "verso": "-y"
+ },
+ "corvo": {
+  "file": "sorgenti_pesanti/animali/glb/corvo.glb",
+  "ciclo": [
+   190,
+   206
+  ],
+  "nf": 14,
+  "tri": 4000,
+  "misura": {
+   "larga": 1.9
+  },
+  "terra": false,
+  "verso": "-y"
+ },
+ "komodo": {
+  "file": "sorgenti_pesanti/animali/glb/komodo.glb",
+  "respiro": {
+   "petto": 0.04,
+   "su": 0.09,
+   "lato": 0.2,
+   "collo": 0.22
+  },
+  "nf": 16,
+  "dura": 3.4,
+  "tri": 7000,
+  "misura": {
+   "lunga": 3.6
+  },
+  "verso": "-x"
+ },
+ "bisonte": {
+  "file": "sorgenti_pesanti/animali/glb/bisonte.glb",
+  "foto": 22,
+  "passo": {
+   "pancia": 0.4,
+   "ampio": 0.5
+  },
+  "nf": 16,
+  "dura": 0.62,
+  "liscia": 1,
+  "tri": 4200,
+  "misura": {
+   "alta": 2.0
+  },
+  "verso": "-x",
+  "pelo": "pelo"
+ },
+ "cervo": {
+  "file": "sorgenti_pesanti/animali/glb/renna.glb",
+  "passo": {
+   "pancia": 0.33,
+   "ampio": 0.42,
+   "piega": 0.6
+  },
+  "nf": 16,
+  "dura": 0.56,
+  "tri": 6600,
+  "misura": {
+   "alta": 2.25
+  },
+  "verso": "-x",
+  "pelo": "pelo",
+  "isole": 20
+ },
+ "orso": {
+  "file": "sorgenti_pesanti/animali/glb/orso.glb",
+  "ciclo": [
+   22,
+   117
+  ],
+  "nf": 20,
+  "sfuma": 5,
+  "lungo": 0.16,
+  "tri": 7000,
+  "misura": {
+   "alta": 1.75
+  },
+  "verso": "-y",
+  "pelo": "pelo",
+  "isole": 60
+ },
+ "cinghiale": {
+  "file": "sorgenti_pesanti/animali/glb/cinghiale2.glb",
+  "passo": {
+   "pancia": 0.38,
+   "ampio": 0.55,
+   "piega": 0.8
+  },
+  "nf": 14,
+  "dura": 0.42,
+  "tri": 4100,
+  "misura": {
+   "alta": 1.35
+  },
+  "verso": "-y",
+  "pelo": "pelo"
+ },
+ "muflone": {
+  "file": "sorgenti_pesanti/animali/glb/muflone.glb",
+  "ciclo": [
+   1,
+   30
+  ],
+  "nf": 16,
+  "liscia": 1,
+  "tri": 4900,
+  "misura": {
+   "alta": 1.75
+  },
+  "verso": "-x",
+  "pelo": "pelo"
+ },
+ "rinoceronte": {
+  "file": "sorgenti_pesanti/animali/glb/rinoceronte.glb",
+  "ciclo": [
+   1,
+   14.6
+  ],
+  "nf": 14,
+  "tri": 6500,
+  "misura": {
+   "alta": 1.9
+  },
+  "verso": "-y"
+ },
+ "squalo": {
+  "file": "sorgenti_pesanti/animali/glb/squalo2.glb",
+  "azione": "Swim",
+  "ciclo": [
+   1,
+   41
+  ],
+  "nf": 18,
+  "dura": 0.95,
+  "tri": 5000,
+  "misura": {
+   "lunga": 4.2
+  },
+  "verso": "-y",
+  "terra": false,
+  "liscia": 1
+ },
+ "tonno": {
+  "file": "sorgenti_pesanti/animali/glb/tonno.glb",
+  "ciclo": [
+   56,
+   84
+  ],
+  "nf": 14,
+  "dura": 0.5,
+  "tri": 3200,
+  "misura": {
+   "lunga": 1.7
+  },
+  "verso": "-y",
+  "terra": false
+ },
+ "delfino": {
+  "file": "sorgenti_pesanti/animali/glb/delfino.glb",
+  "ciclo": [
+   9,
+   51
+  ],
+  "nf": 18,
+  "dura": 1.0,
+  "tri": 5000,
+  "misura": {
+   "lunga": 2.9
+  },
+  "verso": "-y",
+  "terra": false,
+  "liscia": 1
+ },
+ "megattera": {
+  "file": "sorgenti_pesanti/animali/glb/megattera.glb",
+  "ciclo": [
+   60,
+   180
+  ],
+  "nf": 20,
+  "sfuma": 5,
+  "dura": 3.2,
+  "tri": 8000,
+  "misura": {
+   "lunga": 9.5
+  },
+  "verso": "-x",
+  "terra": false
+ },
+ "polpo": {
+  "file": "sorgenti_pesanti/animali/glb/polpo.glb",
+  "togli": "pPlane",
+  "ciclo": [
+   1,
+   49
+  ],
+  "nf": 18,
+  "dura": 2.4,
+  "liscia": 2,
+  "tri": 9000,
+  "misura": {
+   "larga": 3.6
+  },
+  "verso": "-y"
+ },
+ "tartaruga": {
+  "file": "sorgenti_pesanti/animali/glb/tartaruga.glb",
+  "ciclo": [
+   40,
+   100
+  ],
+  "nf": 18,
+  "sfuma": 5,
+  "dura": 2.2,
+  "tri": 6000,
+  "misura": {
+   "lunga": 2.0
+  },
+  "verso": "-y",
+  "terra": false
+ },
+ "orso_polare": {
+  "file": "sorgenti_pesanti/animali/glb/orsopolare.glb",
+  "ciclo": [
+   73,
+   119
+  ],
+  "nf": 18,
+  "dura": 1.9,
+  "tri": 7000,
+  "misura": {
+   "alta": 1.9
+  },
+  "verso": "-x",
+  "pelo": "pelo"
+ },
+ "tricheco": {
+  "file": "sorgenti_pesanti/animali/glb/tricheco2.glb",
+  "respiro": {
+   "petto": 0.05,
+   "su": 0.12,
+   "lato": 0.16,
+   "collo": 0.12
+  },
+  "nf": 16,
+  "dura": 3.0,
+  "tri": 7000,
+  "misura": {
+   "lunga": 3.1
+  },
+  "verso": "-y",
+  "ruota": [
+   0,
+   24,
+   0
+  ],
+  "liscia": 1,
+  "zone": [
+   {
+    "nome": "zanne",
+    "scatola": [
+     0,
+     1,
+     0,
+     0.12,
+     0.1,
+     0.62
+    ],
+    "colore": [
+     0.78,
+     0.72,
+     0.58
+    ],
+    "ruvida": 0.35
+   }
+  ],
+  "tinta": {
+   "*": [
+    1,
+    1,
+    1
+   ]
+  }
+ },
+ "pinguino": {
+  "file": "sorgenti_pesanti/animali/glb/pinguino.glb",
+  "azione": "Slide",
+  "ciclo": [
+   1,
+   24
+  ],
+  "nf": 14,
+  "dura": 0.8,
+  "tri": 3600,
+  "misura": {
+   "lunga": 1.2
+  },
+  "verso": "-y"
+ },
+ "lupo": {
+  "file": "sorgenti_pesanti/animali/glb/lupo.glb",
+  "azione": "Run",
+  "togli": "Fur",
+  "ciclo": [
+   1,
+   20
+  ],
+  "nf": 16,
+  "dura": 0.6,
+  "tri": 6500,
+  "misura": {
+   "alta": 1.3
+  },
+  "verso": "-y",
+  "pelo": "pelo"
+ },
+ "mucca": {
+  "file": "sorgenti_pesanti/animali/glb/mucca1.glb",
+  "ciclo": [
+   1,
+   96
+  ],
+  "nf": 20,
+  "sfuma": 5,
+  "dura": 4,
+  "tri": 7500,
+  "misura": {
+   "alta": 1.65
+  },
+  "verso": "-y",
+  "pelo": "pelo"
+ },
+ "aquila": {
+  "file": "sorgenti_pesanti/animali/glb/aquila3.glb",
+  "ciclo": [
+   18,
+   33.5
+  ],
+  "nf": 14,
+  "dura": 0.7,
+  "tri": 4200,
+  "misura": {
+   "larga": 2.3
+  },
+  "verso": "-y",
+  "terra": false,
+  "gira": 3
+ },
+ "oca": {
+  "file": "sorgenti_pesanti/animali/glb/gabbiano.glb",
+  "ciclo": [
+   1,
+   30
+  ],
+  "nf": 14,
+  "dura": 0.6,
+  "tri": 3600,
+  "misura": {
+   "larga": 1.9
+  },
+  "verso": "-x",
+  "terra": false,
+  "collo": [
+   -0.1,
+   1.5
+  ],
+  "gira": 5
+ },
+ "gufo": {
+  "file": "sorgenti_pesanti/animali/glb/gufo.glb",
+  "ciclo": [
+   1,
+   25
+  ],
+  "nf": 14,
+  "dura": 0.7,
+  "tri": 4200,
+  "misura": {
+   "larga": 2.1
+  },
+  "verso": "-y",
+  "terra": false
+ },
+ "gatto": {
+  "file": "sorgenti_pesanti/animali/glb/gatto3.glb",
+  "ciclo": [
+   1,
+   41
+  ],
+  "nf": 16,
+  "dura": 1.4,
+  "tri": 6000,
+  "misura": {
+   "lunga": 1.7
+  },
+  "verso": "-y",
+  "terra": false,
+  "pelo": "pelo"
+ },
+ "balena": {
+  "file": "sorgenti_pesanti/animali/glb/balenablu.glb",
+  "ciclo": [
+   1,
+   99
+  ],
+  "nf": 20,
+  "dura": 4,
+  "tri": 5000,
+  "misura": {
+   "lunga": 11
+  },
+  "verso": "-y",
+  "terra": false,
+  "liscia": 1
+ },
+ "manta": {
+  "file": "sorgenti_pesanti/animali/glb/manta.glb",
+  "ciclo": [
+   2,
+   101
+  ],
+  "nf": 18,
+  "dura": 2.2,
+  "tri": 5000,
+  "misura": {
+   "larga": 2.3
+  },
+  "verso": "-y",
+  "terra": false,
+  "liscia": 1
+ },
+ "tigre": {
+  "file": "sorgenti_pesanti/animali/glb/tigre.glb",
+  "ciclo": [
+   1,
+   13
+  ],
+  "nf": 13,
+  "dura": 0.55,
+  "tri": 6500,
+  "misura": {
+   "alta": 1.25
+  },
+  "verso": "-y",
+  "pelo": "pelo"
+ },
+ "cavallo": {
+  "file": "sorgenti_pesanti/animali/glb/cavallo.glb",
+  "ciclo": [
+   12,
+   65
+  ],
+  "nf": 16,
+  "dura": 0.9,
+  "tri": 6500,
+  "misura": {
+   "alta": 1.9
+  },
+  "verso": "-x",
+  "pelo": "pelo"
+ }
+}

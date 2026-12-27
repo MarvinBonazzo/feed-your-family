@@ -1,0 +1,191 @@
+{
+ "auto": {
+  "file": "sorgenti_pesanti/cose/auto/cosa.glb",
+  "solo": "^auto(\\.|$)",
+  "tri": 7000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/auto"
+  },
+  "misura": {
+   "lunga": 4.3
+  },
+  "verso": "-y",
+  "metallo": false,
+  "tinta": {
+   "*": [
+    1.35,
+    1.2,
+    1.0
+   ]
+  }
+ },
+ "tavolo": {
+  "file": "sorgenti_pesanti/cose/tavolo_a/cosa.glb",
+  "solo": "^tavolo_a(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/tavolo_a"
+  },
+  "misura": {
+   "larga": 2.2
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "divano": {
+  "file": "sorgenti_pesanti/cose/divano_a/cosa.glb",
+  "solo": "^divano_a(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/divano_a"
+  },
+  "misura": {
+   "larga": 2.3
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "pianoforte": {
+  "file": "sorgenti_pesanti/cose/pianoforte/cosa.glb",
+  "solo": "^pianoforte(\\.|$)",
+  "tri": 6000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/pianoforte"
+  },
+  "misura": {
+   "larga": 2.2
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "frigorifero": {
+  "file": "sorgenti_pesanti/cose/frigorifero/cosa.glb",
+  "solo": "^frigorifero(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/frigorifero"
+  },
+  "misura": {
+   "alta": 2.2
+  },
+  "verso": "-y",
+  "metallo": true
+ },
+ "armadio": {
+  "file": "sorgenti_pesanti/cose/armadio_a/cosa.glb",
+  "solo": "^armadio_a(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/armadio_a"
+  },
+  "misura": {
+   "alta": 2.6
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "pendola": {
+  "file": "sorgenti_pesanti/cose/pendola/cosa.glb",
+  "solo": "^pendola(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/pendola"
+  },
+  "misura": {
+   "alta": 2.5
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "materasso": {
+  "file": "sorgenti_pesanti/cose/materasso/cosa.glb",
+  "solo": "^materasso(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/materasso"
+  },
+  "misura": {
+   "larga": 2.2
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "cassa": {
+  "file": "sorgenti_pesanti/cose/cassa_a/cosa.glb",
+  "solo": "^cassa_a(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/cassa_a"
+  },
+  "misura": {
+   "larga": 1.8
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "valigia": {
+  "file": "sorgenti_pesanti/cose/l_valigia/cosa.glb",
+  "solo": "^l_valigia(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/l_valigia"
+  },
+  "misura": {
+   "larga": 1.6
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "bancone": {
+  "file": "sorgenti_pesanti/cose/bancone_a/cosa.glb",
+  "solo": "^bancone_a(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/bancone_a"
+  },
+  "misura": {
+   "larga": 2.4
+  },
+  "verso": "-y",
+  "metallo": false
+ },
+ "betoniera": {
+  "file": "sorgenti_pesanti/cose/betoniera/cosa.glb",
+  "solo": "^betoniera(\\.|$)",
+  "tri": 6500,
+  "imma": {
+   "": "sorgenti_pesanti/cose/betoniera"
+  },
+  "misura": {
+   "alta": 2.0
+  },
+  "verso": "-y",
+  "metallo": true
+ },
+ "tavolata": {
+  "file": "sorgenti_pesanti/cose/tavolata/cosa.glb",
+  "solo": "^tavolata(\\.|$)",
+  "tri": 9000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/tavolata"
+  },
+  "misura": {
+   "larga": 4.8
+  },
+  "verso": "-x",
+  "metallo": false
+ },
+ "scala": {
+  "file": "sorgenti_pesanti/cose/scala/cosa.glb",
+  "solo": "^scala(\\.|$)",
+  "tri": 5000,
+  "imma": {
+   "": "sorgenti_pesanti/cose/scala"
+  },
+  "misura": {
+   "larga": 3.4
+  },
+  "verso": "-y",
+  "metallo": false
+ }
+}
