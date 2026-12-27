@@ -59,7 +59,9 @@ export class Cartelli {
     const or = document.createElement('canvas');
     or.width = 2048;
     or.height = 256;
-    this.lavoro.push(() => { const o = or.getContext('2d')!; o.translate(0, 40); tema.orizzonte(new Foglio(o, 950, 216, 5.2, 77, parole)); this.orizzonte.needsUpdate = true; });
+    // il contesto si apre subito: un foglio che non ne ha uno la scheda grafica non riesce a leggerlo
+    const o = or.getContext('2d')!;
+    this.lavoro.push(() => { o.translate(0, 40); tema.orizzonte(new Foglio(o, 950, 216, 5.2, 77, parole)); this.orizzonte.needsUpdate = true; });
     this.orizzonte = new THREE.CanvasTexture(or);
     this.orizzonte.colorSpace = THREE.SRGBColorSpace;
     this.orizzonte.wrapS = THREE.RepeatWrapping;

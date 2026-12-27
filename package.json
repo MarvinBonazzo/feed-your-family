@@ -12,7 +12,9 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "arbitro": "node strumenti/arbitro.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "gioca:prova": "playwright test",
+    "verifica": "node strumenti/verifica.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^2.5.1",
